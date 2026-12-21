@@ -1,0 +1,22 @@
+import { SignupForm } from "@/components/auth/auth-forms";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { getI18n } from "@/i18n/server";
+
+export default async function SignupPage() {
+  const {
+    lang,
+    dict: { auth },
+  } = await getI18n();
+
+  return (
+    <Card className="rounded-2xl shadow-sm">
+      <CardHeader>
+        <CardTitle className="text-xl">{auth.signupTitle}</CardTitle>
+        <CardDescription>{auth.signupSubtitle}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <SignupForm lang={lang} auth={auth} />
+      </CardContent>
+    </Card>
+  );
+}

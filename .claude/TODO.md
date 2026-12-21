@@ -1,0 +1,24 @@
+# Pendientes
+
+## Siguiente paso (requiere al usuario)
+
+- [x] Crear proyecto Supabase Free y ejecutar `supabase/migrations/20261221000000_init.sql` en el SQL Editor.
+- [ ] Configurar Auth → URL Configuration (Site URL + Redirect URLs `/auth/callback`). Decidir si se desactiva "Confirm email" para la demo.
+- [x] Crear `.env.local` desde `.env.example` (verificado: tablas existen, anon bloqueado).
+- [ ] Probar flujo completo en local: registro → crear espacio → acuerdos → añadir segunda cuenta como miembro → salir/quitar.
+- [ ] Primer commit + repo remoto + deploy en Vercel Hobby.
+
+## Mejoras pendientes del MVP
+
+- [ ] Editar nombre/descripción/tipo de un espacio (hoy solo crear/borrar).
+- [ ] Página de perfil (nombre, idioma preferido).
+- [ ] Página `not-found` localizada.
+- [ ] Generar tipos de Supabase (`supabase gen types`) para tipar el cliente (hoy sin tipos → casts en `dal.ts`).
+- [ ] Revisión visual en móvil (guides/design-ui-rules.md).
+
+## Después del MVP
+
+- [ ] Invitaciones (en vez de añadir directo por email) con aceptación.
+- [ ] Historial / versiones de un acuerdo; estado (propuesto / aceptado / en revisión).
+- [ ] Plantillas por tipo de espacio (pareja, profesional).
+- [ ] Notificaciones según `guides/notification-rules.md`.

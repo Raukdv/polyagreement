@@ -1,0 +1,43 @@
+# Progreso — bitácora
+
+Entradas más recientes arriba.
+
+## 2026-12-21 — Supabase conectado y verificado
+
+- Usuario ejecutó la migración y puso URL + publishable key. Venían en `.env.example` (versionado): movidas a `.env.local` (ignorado) y `.env.example` vuelto a dejar vacío.
+- Verificado con la API REST como anónimo: las 4 tablas existen; `select` y la RPC `add_space_member` dan `42501 permission denied` (anon bloqueado, correcto).
+- Auth: proveedor email activo, registro abierto, `mailer_autoconfirm: false` ("Confirm email" sigue activo).
+- `next build` OK con env real (incluye el cambio de idioma por defecto). Smoke test `next start`: `/`→`/es`, cookie `NEXT_LOCALE=en` → `/en`, rutas públicas 200, `/es/spaces*` sin sesión → login.
+- Falta: prueba con usuario autenticado (registro real).
+
+## 2026-12-21 — Creación del proyecto Supabase
+
+- Revisada la configuración del proyecto nuevo con el usuario: Data API activada (necesaria), RLS automático activado.
+- Recomendado: nombre `polyagreement` y región East US (N. Virginia), junto a la región por defecto de Vercel (`iad1`).
+- La migración ahora otorga permisos explícitos y mínimos a `authenticated` (no depende de "Grant API access automatically").
+
+## 2026-12-21 — MVP v0 (código completo, sin Supabase real aún)
+
+Hecho:
+- Scaffold Next.js **16.5.3** + React 19.3 + TypeScript + Tailwind 4 + shadcn/ui (estilo `base-nova`, usa **Base UI**, no Radix; `cn` viene del paquete `cn` de shadcn).
+- Supabase: migración [`supabase/migrations/20261221000000_init.sql`](../supabase/migrations/20261221000000_init.sql)
+  - Tablas `profiles`, `spaces`, `space_members`, `agreements` con RLS en todas; sin acceso `anon`.
+  - Triggers: perfil al registrarse, sync email/nombre, owner como miembro inicial al crear espacio, `updated_at`, bloqueo de mover acuerdo/cambiar autor.
+  - Funciones `is_space_member`, `is_space_owner`, `shares_space_with` (security definer) y RPC `add_space_member(space_id, email)` que devuelve un código (`added`, `not_owner`, `user_not_found`, `already_member`).
+- i18n por ruta `/[lang]` (es por defecto, en). Diccionarios en `src/i18n/dictionaries/`. `getI18n()` usa `next/root-params`.
+- `src/proxy.ts` (antes "middleware"): prefijo de idioma (cookie `NEXT_LOCALE`, si no `es`), refresco de sesión Supabase, redirecciones optimistas (`/spaces` → login; login/signup → spaces).
+- Auth: login, registro (nombre, apellido, email, contraseña ≥ 8), logout, `/auth/callback` (PKCE `code` y `token_hash`).
+- Espacios: lista con contadores, crear (nombre, tipo relación/profesional/otro, descripción), borrar (owner).
+- Miembros: owner añade por email (cuenta existente), owner quita, miembro sale.
+- Acuerdos: 4 categorías en tarjetas; crear, editar (autor), borrar (autor u owner) con confirmación.
+- `README.md` con pasos de Supabase/Vercel; `.env.example`.
+- Verificado: `tsc`, `eslint` y `next build` OK. Smoke test con `next start`: `/`→`/es`, `/es` y `/en/login` renderizan, `/es/spaces` sin sesión → `/es/login`.
+- **No probado aún contra Supabase real** (falta crear el proyecto).
+
+Archivos clave: `src/proxy.ts`, `src/lib/dal.ts`, `src/lib/actions/*`, `src/app/[lang]/**`, `src/components/**`.
+
+## 2026-12-21 — Arranque
+
+- Leídas las 10 guías de `guides/`.
+- Visión y decisiones iniciales en `CONTEXT.md`. Stack: Next.js + Supabase en Vercel (Go descartado).
+- Creada `.claude/` como memoria local y `CLAUDE.md` raíz que la carga.

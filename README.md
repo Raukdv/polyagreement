@@ -1,0 +1,50 @@
+# PolyAgreement
+
+Web app to record agreements by **space** (a relationship, later a professional project):
+base agreements, negotiables, non-negotiables and boundaries.
+
+Stack: Next.js 16 (App Router, TypeScript) · Tailwind + shadcn/ui · Supabase (Auth + Postgres + RLS).
+Runs on free tiers: Vercel Hobby + Supabase Free.
+
+## Setup
+
+### 1. Supabase (free project)
+
+1. Create a new project at supabase.com.
+2. **SQL Editor** → paste and run [`supabase/migrations/20261221000000_init.sql`](supabase/migrations/20261221000000_init.sql).
+3. **Authentication → URL Configuration**
+   - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
+   - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.
+4. Optional for a private demo: **Authentication → Sign In / Providers → Email** → turn off *Confirm email*.
+   Supabase's built-in email sender only allows a few emails per hour.
+5. **Project Settings → API**: copy the project URL and the publishable key.
+
+### 2. Local
+
+```bash
+cp .env.example .env.local   # fill in the two Supabase values
+npm install
+npm run dev                  # http://localhost:3000 → redirects to /es
+```
+
+### 3. Vercel
+
+Import the repo, add the same env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+optionally `NEXT_PUBLIC_SITE_URL`), deploy.
+
+## Structure
+
+```
+src/
+  proxy.ts                 locale prefix, session refresh, optimistic auth redirects
+  app/[lang]/              all pages (es default, en)
+    (auth)/login, signup
+    (app)/spaces, spaces/[spaceId]
+  app/auth/callback/       auth email links
+  i18n/                    dictionaries es/en
+  lib/dal.ts               reads (through RLS)
+  lib/actions/             Server Actions (auth, spaces, agreements)
+supabase/migrations/       schema + RLS
+guides/                    project conventions
+.claude/                   project memory: context, progress, todo, notes
+```

@@ -1,0 +1,118 @@
+import "server-only";
+import { cache } from "react";
+import { notFound, redirect } from "next/navigation";
+import { z } from "zod";
+import type { Locale } from "@/i18n/config";
+import { createClient } from "@/lib/supabase/server";
+import type {
+  Agreement,
+  ProfileSummary,
+  SpaceDetail,
+  SpaceKind,
+  SpaceMember,
+  SpaceSummary,
+} from "@/lib/types";
+
+/**
+ * Data Access Layer. Every read goes through the signed-in user's Supabase
+ * session, so RLS decides what is visible.
+ */
+
+export const getSession = cache(async () => {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  return { supabase, userId: userId ?? null };
+});
+
+export async function requireUser(lang: Locale) {
+  const { supabase, userId } = await getSession();
+  if (!userId) redirect(`/${lang}/login`);
+  return { supabase, userId };
+}
+
+export async function getMyProfile(lang: Locale): Promise<ProfileSummary> {
+  const { supabase, userId } = await requireUser(lang);
+  const { data } = await supabase
+    .from("profiles")
+    .select("first_name, last_name, email")
+    .eq("id", userId)
+    .maybeSingle();
+  return data ?? { first_name: null, last_name: null, email: null };
+}
+
+type CountRow = { count: number }[] | null;
+
+/** Embedded many-to-one rows come back as an object; untyped clients infer an array. */
+function one<T>(value: unknown): T | null {
+  if (Array.isArray(value)) return (value[0] as T) ?? null;
+  return (value as T) ?? null;
+}
+
+export async function getSpaces(lang: Locale): Promise<SpaceSummary[]> {
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase
+    .from("spaces")
+    .select("id, owner_id, name, description, kind, space_members(count), agreements(count)")
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    owner_id: row.owner_id,
+    name: row.name,
+    description: row.description,
+    kind: row.kind as SpaceKind,
+    membersCount: (row.space_members as CountRow)?.[0]?.count ?? 0,
+    agreementsCount: (row.agreements as CountRow)?.[0]?.count ?? 0,
+  }));
+}
+
+export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDetail> {
+  if (!z.uuid().safeParse(spaceId).success) notFound();
+  const { supabase } = await requireUser(lang);
+
+  const { data: space, error } = await supabase
+    .from("spaces")
+    .select(
+      `id, owner_id, name, description, kind,
+       space_members ( user_id, role, created_at, profiles ( first_name, last_name, email ) ),
+       agreements ( id, space_id, author_id, category, title, description, created_at, updated_at,
+                    profiles ( first_name, last_name, email ) )`,
+    )
+    .eq("id", spaceId)
+    .order("created_at", { referencedTable: "space_members", ascending: true })
+    .order("created_at", { referencedTable: "agreements", ascending: true })
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!space) notFound();
+
+  const members: SpaceMember[] = (space.space_members ?? []).map((m) => ({
+    user_id: m.user_id,
+    role: m.role as SpaceMember["role"],
+    profile: one<ProfileSummary>(m.profiles),
+  }));
+
+  const agreements: Agreement[] = (space.agreements ?? []).map((a) => ({
+    id: a.id,
+    space_id: a.space_id,
+    author_id: a.author_id,
+    category: a.category as Agreement["category"],
+    title: a.title,
+    description: a.description,
+    updated_at: a.updated_at,
+    author: one<ProfileSummary>(a.profiles),
+  }));
+
+  return {
+    id: space.id,
+    owner_id: space.owner_id,
+    name: space.name,
+    description: space.description,
+    kind: space.kind as SpaceKind,
+    members,
+    agreements,
+  };
+}

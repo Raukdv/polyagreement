@@ -105,3 +105,26 @@ export function displayName(profile: ProfileSummary | null | undefined): string 
   if (full) return full;
   return profile.email?.split("@")[0] ?? "—";
 }
+
+export const NOTIFICATION_TYPES = ["space_added", "agreement_added", "base_added", "note_added"] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+/** One notification, ready for the bell (names resolved, no emails). */
+export type AppNotification = {
+  id: string;
+  type: NotificationType;
+  spaceId: string;
+  spaceName: string;
+  agreementId: string | null;
+  agreementTitle: string | null;
+  agreementCategory: AgreementCategory | null;
+  actorName: string | null;
+  count: number;
+  read: boolean;
+  createdAt: string;
+};
+
+export type NotificationFeed = {
+  unread: number;
+  items: AppNotification[];
+};

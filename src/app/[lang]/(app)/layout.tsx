@@ -3,12 +3,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { NotificationsBell } from "@/components/notifications-bell";
 import { SubmitButton } from "@/components/submit-button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { logout } from "@/lib/actions/auth";
-import { getMyProfile } from "@/lib/dal";
+import { getMyProfile, getNotifications } from "@/lib/dal";
 import { displayName } from "@/lib/types";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Brand href={`/${lang}/spaces`} name={dict.common.appName} />
           <div className="flex items-center gap-2">
             <LanguageSwitcher lang={lang} label={dict.common.language} />
+            <Suspense fallback={<div className="size-8 animate-pulse rounded-lg bg-muted" />}>
+              <NotificationsMenu lang={lang} dict={dict} />
+            </Suspense>
             <Suspense fallback={<div className="h-7 w-20 animate-pulse rounded-lg bg-muted" />}>
               <UserMenu lang={lang} dict={dict} />
             </Suspense>
@@ -31,6 +35,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-16">{children}</main>
     </>
   );
+}
+
+async function NotificationsMenu({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const feed = await getNotifications(lang);
+  return <NotificationsBell lang={lang} copy={dict.notifications} initial={feed} />;
 }
 
 async function UserMenu({ lang, dict }: { lang: Locale; dict: Dictionary }) {

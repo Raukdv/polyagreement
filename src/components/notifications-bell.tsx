@@ -1,0 +1,184 @@
+"use client";
+
+import { Bell, Handshake, MessageSquare, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState, useTransition } from "react";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import type { Locale } from "@/i18n/config";
+import type { Dictionary } from "@/i18n/get-dictionary";
+import { fetchNotifications, markAllNotificationsRead, markNotificationRead } from "@/lib/actions/notifications";
+import { categorySlug, type AppNotification, type NotificationFeed, type NotificationType } from "@/lib/types";
+import { cn } from "@/lib/utils";
+
+const POLL_MS = 60_000;
+
+const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
+  space_added: { icon: UserPlus, tone: "bg-rb-green-100 text-rb-green-800" },
+  agreement_added: { icon: Users, tone: "bg-rb-violet-100 text-rb-violet-800" },
+  base_added: { icon: Handshake, tone: "bg-rb-blue-100 text-rb-blue-800" },
+  note_added: { icon: MessageSquare, tone: "bg-rb-orange-100 text-rb-orange-800" },
+};
+
+type Copy = Dictionary["notifications"];
+
+function hrefFor(lang: Locale, n: AppNotification): string {
+  const space = `/${lang}/spaces/${n.spaceId}`;
+  if (!n.agreementId || !n.agreementCategory) return space;
+  return `${space}/${categorySlug(n.agreementCategory)}#agreement-${n.agreementId}`;
+}
+
+function messageFor(copy: Copy, n: AppNotification): string {
+  const template = n.type === "note_added" && n.count > 1 ? copy.note_added_many : copy[n.type];
+  return template
+    .replace("{actor}", n.actorName ?? copy.someone)
+    .replace("{space}", n.spaceName)
+    .replace("{agreement}", n.agreementTitle ?? "")
+    .replace("{count}", String(n.count));
+}
+
+function timeAgo(lang: Locale, iso: string, now: number): string {
+  const seconds = Math.round((new Date(iso).getTime() - now) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto" });
+  const steps: [Intl.RelativeTimeFormatUnit, number][] = [
+    ["day", 86_400],
+    ["hour", 3_600],
+    ["minute", 60],
+  ];
+  for (const [unit, size] of steps) {
+    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+  }
+  return rtf.format(0, "minute");
+}
+
+type Props = { lang: Locale; copy: Copy; initial: NotificationFeed };
+
+/**
+ * Bell with unread count. Server-rendered first, then refreshed every
+ * minute while the tab is visible, when the tab regains focus and when the
+ * list is opened. Notifications are created by the database, never here.
+ */
+export function NotificationsBell({ lang, copy, initial }: Props) {
+  const router = useRouter();
+  const [feed, setFeed] = useState(initial);
+  const [open, setOpen] = useState(false);
+  const [now, setNow] = useState<number | null>(null);
+  const [, startTransition] = useTransition();
+
+  const reload = useCallback(() => {
+    fetchNotifications(lang)
+      .then(setFeed)
+      .catch(() => {
+        // Offline or session expired: keep the last known list.
+      });
+  }, [lang]);
+
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState === "visible") reload();
+    };
+    const timer = window.setInterval(tick, POLL_MS);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [reload]);
+
+  function handleOpenChange(next: boolean) {
+    setOpen(next);
+    if (next) {
+      setNow(Date.now());
+      reload();
+    }
+  }
+
+  function openNotification(n: AppNotification) {
+    setOpen(false);
+    if (!n.read) {
+      setFeed((f) => ({
+        unread: Math.max(0, f.unread - 1),
+        items: f.items.map((item) => (item.id === n.id ? { ...item, read: true } : item)),
+      }));
+      startTransition(() => markNotificationRead(lang, n.id));
+    }
+    router.push(hrefFor(lang, n));
+  }
+
+  function markAll() {
+    setFeed((f) => ({ unread: 0, items: f.items.map((item) => ({ ...item, read: true })) }));
+    startTransition(() => markAllNotificationsRead(lang));
+  }
+
+  const unreadLabel = copy.unread.replace("{count}", String(feed.unread));
+
+  return (
+    <Popover open={open} onOpenChange={handleOpenChange}>
+      <PopoverTrigger
+        aria-label={feed.unread > 0 ? `${copy.open} (${unreadLabel})` : copy.open}
+        title={copy.title}
+        className="relative flex size-8 items-center justify-center rounded-lg text-muted-foreground transition outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground"
+      >
+        <Bell className="size-4" aria-hidden />
+        {feed.unread > 0 && (
+          <span
+            aria-hidden
+            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rb-red-700 px-1 text-[10px] leading-none font-semibold text-white"
+          >
+            {feed.unread > 9 ? "9+" : feed.unread}
+          </span>
+        )}
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 p-0">
+        <div className="flex items-center justify-between gap-2 border-b px-3 py-2.5">
+          <PopoverTitle className="text-sm">
+            {copy.title}
+            {feed.unread > 0 && <span className="ml-1.5 font-normal text-muted-foreground">· {unreadLabel}</span>}
+          </PopoverTitle>
+          {feed.unread > 0 && (
+            <button
+              type="button"
+              onClick={markAll}
+              className="rounded-md px-1.5 py-0.5 text-xs text-muted-foreground transition outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              {copy.markAll}
+            </button>
+          )}
+        </div>
+
+        {feed.items.length === 0 ? (
+          <p className="px-3 py-8 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        ) : (
+          <ul className="max-h-96 overflow-y-auto p-1">
+            {feed.items.map((n) => {
+              const { icon: Icon, tone } = ICONS[n.type];
+              return (
+                <li key={n.id}>
+                  <button
+                    type="button"
+                    onClick={() => openNotification(n)}
+                    className={cn(
+                      "flex w-full items-start gap-3 rounded-lg px-2 py-2 text-left transition outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50",
+                      !n.read && "bg-rb-violet-50",
+                    )}
+                  >
+                    <span className={cn("mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg", tone)}>
+                      <Icon className="size-3.5" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className={cn("line-clamp-2 text-sm", !n.read && "font-medium")}>{messageFor(copy, n)}</span>
+                      <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+                        {n.type === "space_added" ? null : `${n.spaceName} · `}
+                        {now !== null && timeAgo(lang, n.createdAt, now)}
+                      </span>
+                    </span>
+                    {!n.read && <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-rb-violet-600" />}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}

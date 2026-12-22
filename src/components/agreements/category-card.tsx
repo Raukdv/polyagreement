@@ -1,5 +1,6 @@
 import { ArrowRight, Plus } from "lucide-react";
 import Link from "next/link";
+import { CategoryInfo } from "@/components/agreements/category-info";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
 import { CategoryPreviewList } from "@/components/agreements/category-preview-list";
 import type { Locale } from "@/i18n/config";
@@ -41,9 +42,19 @@ export function CategoryCard({ lang, dict, spaceId, category, agreements }: Prop
           <Icon className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="font-medium">
-            {copy.label} <span className="text-muted-foreground">· {agreements.length}</span>
-          </h2>
+          <div className="flex items-center gap-1">
+            <h2 className="font-medium">
+              {copy.label} <span className="text-muted-foreground">· {agreements.length}</span>
+            </h2>
+            <CategoryInfo
+              category={category}
+              label={copy.label}
+              concept={copy.concept}
+              example={copy.example}
+              infoLabel={dict.agreements.infoLabel}
+              exampleLabel={dict.agreements.exampleLabel}
+            />
+          </div>
           <p className="text-xs text-muted-foreground">{copy.hint}</p>
         </div>
       </header>

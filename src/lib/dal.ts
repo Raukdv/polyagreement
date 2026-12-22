@@ -6,7 +6,11 @@ import type { Locale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import type {
   Agreement,
+  AgreementCategory,
   AgreementNote,
+  AppNotification,
+  NotificationFeed,
+  NotificationType,
   AgreementParticipant,
   ProfileSettings,
   ProfileSummary,
@@ -15,6 +19,7 @@ import type {
   SpaceMember,
   SpaceSummary,
 } from "@/lib/types";
+import { displayName } from "@/lib/types";
 
 /**
  * Data Access Layer. Every read goes through the signed-in user's Supabase
@@ -180,4 +185,60 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     members,
     agreements,
   };
+}
+
+const NOTIFICATIONS_LIMIT = 20;
+
+type NotificationRow = {
+  id: string;
+  type: NotificationType;
+  space_id: string;
+  agreement_id: string | null;
+  count: number;
+  read_at: string | null;
+  created_at: string;
+  actor: ProfileSummary | null;
+  spaces: { name: string } | null;
+  agreements: { title: string; category: AgreementCategory } | null;
+};
+
+/**
+ * Latest notifications of the signed-in person plus the unread count. RLS
+ * returns only their own; a space or agreement they can no longer see
+ * comes back as null and the notification is skipped.
+ */
+export async function getNotifications(lang: Locale): Promise<NotificationFeed> {
+  const { supabase } = await requireUser(lang);
+  const [{ data }, { count }] = await Promise.all([
+    supabase
+      .from("notifications")
+      .select(
+        `id, type, space_id, agreement_id, count, read_at, created_at,
+         actor:profiles!notifications_actor_id_fkey ( first_name, last_name, email ),
+         spaces ( name ),
+         agreements ( title, category )`,
+      )
+      .order("created_at", { ascending: false })
+      .limit(NOTIFICATIONS_LIMIT)
+      .overrideTypes<NotificationRow[], { merge: false }>(),
+    supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
+  ]);
+
+  const items: AppNotification[] = (data ?? [])
+    .filter((row) => row.spaces && (row.agreement_id === null || row.agreements))
+    .map((row) => ({
+      id: row.id,
+      type: row.type,
+      spaceId: row.space_id,
+      spaceName: row.spaces!.name,
+      agreementId: row.agreement_id,
+      agreementTitle: row.agreements?.title ?? null,
+      agreementCategory: row.agreements?.category ?? null,
+      actorName: row.actor ? displayName(row.actor) : null,
+      count: row.count,
+      read: row.read_at !== null,
+      createdAt: row.created_at,
+    }));
+
+  return { unread: count ?? 0, items };
 }

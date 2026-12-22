@@ -1,3 +1,4 @@
+import { CategoryInfo } from "@/components/agreements/category-info";
 import { ArrowLeft, Plus } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -97,9 +98,19 @@ async function CategoryView({
           <Icon className="size-6" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            {copy.label} <span className="text-muted-foreground">· {agreements.length}</span>
-          </h1>
+          <div className="flex items-center gap-1.5">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {copy.label} <span className="text-muted-foreground">· {agreements.length}</span>
+            </h1>
+            <CategoryInfo
+              category={category}
+              label={copy.label}
+              concept={copy.concept}
+              example={copy.example}
+              infoLabel={dict.agreements.infoLabel}
+              exampleLabel={dict.agreements.exampleLabel}
+            />
+          </div>
           <p className="text-sm text-muted-foreground">{copy.hint}</p>
         </div>
         <a href="#new-agreement" className={cn(buttonVariants({ size: "sm" }), "lg:hidden")}>

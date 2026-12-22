@@ -25,7 +25,7 @@ Estado: ✅ hecho · 🔜 siguiente · 🗓️ planificado · ❓ falta decidir
 
 ---
 
-## 🔜 Fase 1 — Entender y enterarse
+## ✅ Fase 1 — Entender y enterarse (hecho)
 
 ### 1.1 Globos informativos por categoría
 - Icono (i) junto a cada categoría con qué significa y un ejemplo, en una o dos frases.
@@ -33,13 +33,13 @@ Estado: ✅ hecho · 🔜 siguiente · 🗓️ planificado · ❓ falta decidir
 
 ### 1.2 Notificaciones
 - Campana con contador en la cabecera.
-- Avisos: te añaden a un espacio o a un acuerdo, nota nueva en un acuerdo tuyo, peticiones y respuestas de negociación, recordatorios.
+- Avisos: te añaden a un espacio o a un acuerdo, nuevo acuerdo base en tu espacio, nota nueva en un acuerdo donde participas. Las peticiones de negociación y los recordatorios se sumarán en sus fases.
 - Reglas: no avisar a quien hizo la acción, sin duplicados, se marcan como leídas al abrir lo que avisan.
 - Las genera la base de datos, nunca el navegador.
 
 ---
 
-## 🗓️ Fase 2 — Negociar
+## 🔜 Fase 2 — Negociar
 
 ### 2.1 Peticiones de negociación
 - En un negociable, cualquier persona del acuerdo puede proponer un texto nuevo y explicar el motivo.

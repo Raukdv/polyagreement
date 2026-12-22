@@ -16,6 +16,7 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
 2. **SQL Editor** → paste and run each file in [`supabase/migrations/`](supabase/migrations/), oldest first:
    - `20261221000000_init.sql` (profiles, spaces, members, agreements)
    - `20261222000000_agreement_participants_and_notes.sql` (people involved in each agreement, notes)
+   - `20261223000000_notifications.sql` (in-app notifications, created by database triggers)
 3. **Authentication → URL Configuration**
    - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.

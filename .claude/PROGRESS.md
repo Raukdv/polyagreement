@@ -2,6 +2,11 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Diff: puntuación aparte y Unicode normalizado
+
+- Probado por el usuario: "Corregir este acuerdo" funciona en producción (detalle largo de "Parejas románticas" corregido con diff y "Aplicar").
+- El diff mostraba falsos "repetidos" ("actualmente" → "actualmente,"): la puntuación iba pegada a la palabra. `tokenize` separa palabras, espacios y puntuación; ahora solo se resalta la coma. Además NFC en `diffWords` y en `normalizeText` (una "ó" guardada como o + tilde combinada ya no sale como cambio). `MAX_CELLS` 400k → 2,5M para que dos textos de 4000 caracteres sigan comparándose palabra a palabra. Afecta también a Negociados (mejor).
+
 ## 2026-12-22 — "Corregir este acuerdo" + explicación + diff legible
 
 - Probado por el usuario en producción: "Aplicar" funciona (insignias "Aplicada"). Las sugerencias sin botón eran detalles > 500 caracteres (se envían recortados).

@@ -3,7 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, defaultLocale, hasLocale, type Locale } from "@/i18n/config";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
-const PROTECTED_PREFIX = "/spaces";
+const HOME = "/spaces";
+const PROTECTED_PREFIXES = ["/spaces", "/profile"];
+
+function isProtected(subpath: string): boolean {
+  return PROTECTED_PREFIXES.some((prefix) => subpath === prefix || subpath.startsWith(`${prefix}/`));
+}
 const GUEST_ONLY = ["", "/login", "/signup"];
 
 /** Last language the person used (cookie), otherwise Spanish. Browser language is ignored on purpose. */
@@ -58,11 +63,11 @@ export async function proxy(request: NextRequest) {
     return redirect;
   };
 
-  if (!isSignedIn && subpath.startsWith(PROTECTED_PREFIX)) {
+  if (!isSignedIn && isProtected(subpath)) {
     return redirectTo("/login");
   }
   if (isSignedIn && GUEST_ONLY.includes(subpath)) {
-    return redirectTo(PROTECTED_PREFIX);
+    return redirectTo(HOME);
   }
 
   // Remember the active language for future visits without a prefix.

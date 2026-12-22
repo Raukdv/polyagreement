@@ -26,6 +26,10 @@ export type ProfileSummary = {
   email: string | null;
 };
 
+export type ProfileSettings = ProfileSummary & {
+  preferred_language: "es" | "en";
+};
+
 export type SpaceSummary = {
   id: string;
   owner_id: string;

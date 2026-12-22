@@ -8,6 +8,7 @@ import type {
   Agreement,
   AgreementNote,
   AgreementParticipant,
+  ProfileSettings,
   ProfileSummary,
   SpaceDetail,
   SpaceKind,
@@ -41,6 +42,17 @@ export async function getMyProfile(lang: Locale): Promise<ProfileSummary> {
     .eq("id", userId)
     .maybeSingle();
   return data ?? { first_name: null, last_name: null, email: null };
+}
+
+export async function getProfileSettings(lang: Locale): Promise<ProfileSettings> {
+  const { supabase, userId } = await requireUser(lang);
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("first_name, last_name, email, preferred_language")
+    .eq("id", userId)
+    .single();
+  if (error || !data) throw new Error(error?.message ?? "Profile not found");
+  return data as ProfileSettings;
 }
 
 type CountRow = { count: number }[] | null;

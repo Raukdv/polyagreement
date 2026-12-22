@@ -41,6 +41,37 @@ export async function createSpace(_prev: ActionState, formData: FormData): Promi
   redirect(`/${lang}/spaces/${data.id}`);
 }
 
+const updateSpaceSchema = createSpaceSchema.extend({ spaceId: z.uuid() });
+
+/** Only the owner can edit; RLS returns no rows for anyone else. */
+export async function updateSpace(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const parsed = updateSpaceSchema.safeParse({
+    spaceId: str(formData, "spaceId"),
+    name: str(formData, "name"),
+    description: str(formData, "description"),
+    kind: str(formData, "kind"),
+  });
+  if (!parsed.success) return fail(dict.errors.invalid);
+
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase
+    .from("spaces")
+    .update({
+      name: parsed.data.name,
+      description: parsed.data.description || null,
+      kind: parsed.data.kind,
+    })
+    .eq("id", parsed.data.spaceId)
+    .select("id");
+
+  if (error) return fail(dict.errors.generic);
+  if (!data?.length) return fail(dict.errors.notOwner);
+
+  refresh();
+  return ok(dict.spaces.updated);
+}
+
 export async function deleteSpace(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { lang, dict } = dictFor(formData);
   const spaceId = spaceIdSchema.safeParse(str(formData, "spaceId"));

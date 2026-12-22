@@ -1,16 +1,14 @@
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CategoryCard } from "@/components/agreements/category-card";
-import { ConfirmAction } from "@/components/confirm-action";
 import { MembersPanel } from "@/components/spaces/members-panel";
-import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { SpaceHeader } from "@/components/spaces/space-header";
+import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { deleteSpace } from "@/lib/actions/spaces";
 import { getSession, getSpace } from "@/lib/dal";
 import { AGREEMENT_CATEGORIES } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -50,34 +48,12 @@ async function SpaceDetail({
 
   return (
     <>
-      <header className="flex items-start gap-3">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight break-words">{space.name}</h1>
-            <Badge variant="secondary" className="font-mono text-[0.7rem] uppercase">
-              {dict.spaces.kinds[space.kind]}
-            </Badge>
-          </div>
-          {space.description && (
-            <p className="max-w-2xl text-sm whitespace-pre-line text-muted-foreground">{space.description}</p>
-          )}
-        </div>
-        {isOwner && (
-          <ConfirmAction
-            action={deleteSpace}
-            fields={{ lang, spaceId: space.id }}
-            title={dict.spaces.deleteTitle}
-            description={dict.spaces.deleteDescription}
-            confirmLabel={dict.common.delete}
-            cancelLabel={dict.common.cancel}
-            trigger={
-              <Button variant="ghost" size="icon-sm" aria-label={dict.common.delete} title={dict.common.delete}>
-                <Trash2 aria-hidden />
-              </Button>
-            }
-          />
-        )}
-      </header>
+      <SpaceHeader
+        lang={lang}
+        space={{ id: space.id, name: space.name, description: space.description, kind: space.kind }}
+        isOwner={isOwner}
+        copy={{ spaces: dict.spaces, common: dict.common }}
+      />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <div className="grid gap-4 md:grid-cols-2">

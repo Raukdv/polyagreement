@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -36,9 +37,14 @@ async function UserMenu({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   return (
     <form action={logout} className="flex items-center gap-2">
       <input type="hidden" name="lang" value={lang} />
-      <span className="hidden max-w-40 truncate text-sm text-muted-foreground sm:inline">
-        {displayName(profile)}
-      </span>
+      <Link
+        href={`/${lang}/profile`}
+        title={dict.profile.link}
+        className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground transition outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
+        <UserRound className="size-4" aria-hidden />
+        <span className="sr-only sm:not-sr-only sm:max-w-40 sm:truncate">{displayName(profile)}</span>
+      </Link>
       <SubmitButton variant="ghost" size="icon-sm" aria-label={dict.auth.logout} title={dict.auth.logout}>
         <LogOut aria-hidden />
       </SubmitButton>

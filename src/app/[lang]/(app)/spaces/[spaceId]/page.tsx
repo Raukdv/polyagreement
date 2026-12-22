@@ -5,12 +5,13 @@ import { Suspense } from "react";
 import { CategoryCard } from "@/components/agreements/category-card";
 import { NegotiatedLink } from "@/components/agreements/negotiated-link";
 import { MembersPanel } from "@/components/spaces/members-panel";
+import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { getSession, getSpace, getNegotiationLog } from "@/lib/dal";
+import { getSession, getSpace, getMyReminder, getNegotiationLog } from "@/lib/dal";
 import { AGREEMENT_CATEGORIES } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -43,10 +44,11 @@ async function SpaceDetail({
   params: Promise<{ spaceId: string }>;
 }) {
   const { spaceId } = await params;
-  const [space, { userId }, negotiated] = await Promise.all([
+  const [space, { userId }, negotiated, reminder] = await Promise.all([
     getSpace(lang, spaceId),
     getSession(),
     getNegotiationLog(lang, spaceId),
+    getMyReminder(lang, spaceId),
   ]);
   if (!userId) notFound();
   const isOwner = space.owner_id === userId;
@@ -80,7 +82,7 @@ async function SpaceDetail({
             className="md:col-span-2"
           />
         </div>
-        <div className="lg:order-none">
+        <div className="flex flex-col gap-4 lg:order-none">
           <MembersPanel
             lang={lang}
             dict={dict}
@@ -88,6 +90,12 @@ async function SpaceDetail({
             members={space.members}
             currentUserId={userId}
             isOwner={isOwner}
+          />
+          <ReminderPanel
+            lang={lang}
+            spaceId={space.id}
+            reminder={reminder}
+            copy={{ reminders: dict.reminders, common: dict.common }}
           />
         </div>
       </div>

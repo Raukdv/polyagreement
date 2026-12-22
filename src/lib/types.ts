@@ -158,6 +158,7 @@ export const NOTIFICATION_TYPES = [
   "negotiation_requested",
   "negotiation_accepted",
   "negotiation_rejected",
+  "reminder",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -171,6 +172,8 @@ export type AppNotification = {
   agreementTitle: string | null;
   agreementCategory: AgreementCategory | null;
   actorName: string | null;
+  /** Extra text (custom reminder title). */
+  detail: string | null;
   count: number;
   read: boolean;
   createdAt: string;
@@ -179,4 +182,17 @@ export type AppNotification = {
 export type NotificationFeed = {
   unread: number;
   items: AppNotification[];
+};
+
+export const REMINDER_FREQUENCIES = [7, 15, 30] as const;
+export type ReminderFrequency = (typeof REMINDER_FREQUENCIES)[number];
+
+/** The signed-in person's reminder for one space. */
+export type SpaceReminder = {
+  frequency_days: ReminderFrequency;
+  /** Null: the default title ("Review agreements") in the reader's language. */
+  title: string | null;
+  /** Date (YYYY-MM-DD, UTC) of the next reminder. */
+  next_run_on: string;
+  last_sent_at: string | null;
 };

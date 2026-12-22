@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CircleCheck, CircleX, Handshake, MessageSquare, Scale, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { AlarmClock, Bell, CircleCheck, CircleX, Handshake, MessageSquare, Scale, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
@@ -20,6 +20,7 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   negotiation_requested: { icon: Scale, tone: "bg-rb-yellow-100 text-rb-yellow-800" },
   negotiation_accepted: { icon: CircleCheck, tone: "bg-rb-green-100 text-rb-green-800" },
   negotiation_rejected: { icon: CircleX, tone: "bg-rb-red-100 text-rb-red-800" },
+  reminder: { icon: AlarmClock, tone: "bg-rb-teal-100 text-rb-teal-800" },
 };
 
 type Copy = Dictionary["notifications"];
@@ -36,7 +37,8 @@ function messageFor(copy: Copy, n: AppNotification): string {
     .replace("{actor}", n.actorName ?? copy.someone)
     .replace("{space}", n.spaceName)
     .replace("{agreement}", n.agreementTitle ?? "")
-    .replace("{count}", String(n.count));
+    .replace("{count}", String(n.count))
+    .replace("{title}", n.detail ?? copy.reminderDefault);
 }
 
 function timeAgo(lang: Locale, iso: string, now: number): string {
@@ -170,7 +172,7 @@ export function NotificationsBell({ lang, copy, initial }: Props) {
                     <span className="min-w-0 flex-1">
                       <span className={cn("line-clamp-2 text-sm", !n.read && "font-medium")}>{messageFor(copy, n)}</span>
                       <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        {n.type === "space_added" ? null : `${n.spaceName} · `}
+                        {n.type === "space_added" || n.type === "reminder" ? null : `${n.spaceName} · `}
                         {now !== null && timeAgo(lang, n.createdAt, now)}
                       </span>
                     </span>

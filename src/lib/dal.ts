@@ -14,6 +14,7 @@ import type {
   NegotiationVote,
   NotificationFeed,
   NotificationType,
+  SpaceReminder,
   AgreementParticipant,
   ProfileSettings,
   ProfileSummary,
@@ -233,6 +234,21 @@ export async function getNegotiationLog(lang: Locale, spaceId: string): Promise<
   }));
 }
 
+/** The signed-in person's reminder for a space, or null when it is off. */
+export async function getMyReminder(lang: Locale, spaceId: string): Promise<SpaceReminder | null> {
+  if (!z.uuid().safeParse(spaceId).success) notFound();
+  const { supabase, userId } = await requireUser(lang);
+  const { data, error } = await supabase
+    .from("space_reminders")
+    .select("frequency_days, title, next_run_on, last_sent_at")
+    .eq("space_id", spaceId)
+    .eq("user_id", userId)
+    .maybeSingle()
+    .overrideTypes<SpaceReminder | null, { merge: false }>();
+  if (error) throw new Error(error.message);
+  return data;
+}
+
 const NOTIFICATIONS_LIMIT = 20;
 
 type NotificationRow = {
@@ -244,6 +260,7 @@ type NotificationRow = {
   read_at: string | null;
   created_at: string;
   actor: ProfileSummary | null;
+  detail: string | null;
   spaces: { name: string } | null;
   agreements: { title: string; category: AgreementCategory } | null;
 };
@@ -259,7 +276,7 @@ export async function getNotifications(lang: Locale): Promise<NotificationFeed> 
     supabase
       .from("notifications")
       .select(
-        `id, type, space_id, agreement_id, count, read_at, created_at,
+        `id, type, space_id, agreement_id, count, read_at, created_at, detail,
          actor:profiles!notifications_actor_id_fkey ( first_name, last_name, email ),
          spaces ( name ),
          agreements ( title, category )`,
@@ -281,6 +298,7 @@ export async function getNotifications(lang: Locale): Promise<NotificationFeed> 
       agreementTitle: row.agreements?.title ?? null,
       agreementCategory: row.agreements?.category ?? null,
       actorName: row.actor ? displayName(row.actor) : null,
+      detail: row.detail,
       count: row.count,
       read: row.read_at !== null,
       createdAt: row.created_at,

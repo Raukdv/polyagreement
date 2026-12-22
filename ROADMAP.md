@@ -57,19 +57,16 @@ Decidido:
 
 ---
 
-## 🔜 Fase 3 — Recordatorios
+## ✅ Fase 3 — Recordatorios (hecho)
 
-- Recordatorios para una fecha (por ejemplo, "revisar este acuerdo mañana").
-- Llegan como notificación en la app; por correo cuando exista la Fase 4.
-- Programados dentro de Supabase (gratis). Las tareas programadas del plan gratuito de Vercel solo corren una vez al día.
-
-❓ Por decidir:
-- ¿Ligados a un acuerdo o también libres?
-- ¿Con hora exacta o solo día?
+- Recordatorio personal por espacio: cada persona activa el suyo y solo le llega a ella.
+- Frecuencias fijas: cada 7, 15 o 30 días, para no saturar la base de datos ni el correo.
+- Título «Revisar acuerdos» por defecto, o uno propio corto.
+- Un único proceso diario dentro de Supabase crea el aviso en la campana; el correo se sumará en la Fase 4.
 
 ---
 
-## 🗓️ Fase 4 — Correo propio
+## 🔜 Fase 4 — Correo propio
 
 - Enviar los correos desde un servicio propio (Sender, plan gratuito): los de inicio de sesión de Supabase y los de la app (notificaciones, recordatorios).
 - Sube el límite de correos por hora, que hoy es muy bajo.

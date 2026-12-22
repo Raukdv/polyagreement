@@ -2,6 +2,14 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — "Aplicar sugerencia" en la revisión con IA
+
+- Prompt v2 (invalida la caché: la siguiente revisión gasta 1): en `spelling` y `clarity` el modelo devuelve `field` (title/details) y `fixed` = el campo COMPLETO corregido, un issue por campo. Los textos se envían tal cual (saltos de línea conservados, `\r\n` → `\n`, trim) para poder reemplazar el campo entero.
+- Validación en servidor (`toFix`): un solo acuerdo, campo enviado completo (detalles > 500 caracteres recortados → sin botón), texto distinto, dentro de los límites (título 200, detalles 4000), y en ortografía una edición pequeña (Levenshtein ≤ máx(3, 25 % de caracteres)); el criterio por palabras se descartó porque rechazaba títulos cortos. Si no pasa, se muestra como sugerencia normal. `ReviewIssue.fix = { field, original, text }` (opcional: revisiones viejas no lo tienen).
+- Acción `applyReviewFix(reviewId, index)`: lee la revisión propia (RLS), comprueba que el acuerdo sigue en el mismo espacio, que lo escribió quien aplica (RLS de update = autor), que el campo sigue igual que al revisar, y escribe con compare-and-set (`.eq(columna, valor_actual)`); 55006 → negociación abierta. Sin migración: "Aplicada" se deduce comparando el texto actual con la corrección.
+- UI: cada corrección muestra el diff por palabras (tachado/añadido, `TextDiff side="both"`) y según el estado: botón "Aplicar" (diálogo con el diff; `ConfirmAction` admite contenido y variante), insignia "Aplicada", o aviso (solo el autor / negociación abierta / el acuerdo cambió).
+- Probado con salidas simuladas (títulos y detalles multilínea aceptados; fragmentos, reescrituras marcadas como ortografía, varios ids y detalles recortados rechazados). `tsc`, `lint`, `next build` OK. Pendiente: prueba del usuario.
+
 ## 2026-12-22 — Asistente de revisión con IA (Fase 6 del roadmap)
 
 - Decisiones del usuario: **Groq, todo en uno** (un modelo revisa ortografía, claridad, duplicados, contradicciones y categoría) y **5 revisiones por persona cada 24 h**.

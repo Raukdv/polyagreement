@@ -22,6 +22,8 @@
 - [x] Ejecutar `supabase/migrations/20261226000000_reminder_emails.sql` (verificado 2026-12-22 como anon: log y funciones bloqueados; esquemas `net` y `vault` no expuestos por la API).
 - [ ] Probar envío real (2026-12-22: aún NO probado; Vault estaba vacío, los secretos se crearon después; además la key de Resend quedó expuesta en una captura y el secreto `resend_api_key` se creó con los argumentos invertidos. El usuario dijo que se encarga luego (rotar key, borrar secreto mal creado, crear `resend_api_key`). No insistir; recordar solo al retomar el correo): forzar `next_run_on = current_date`, `select public.run_due_reminders();`, revisar `select status_code, content from net._http_response order by created desc limit 1;`.
 - [x] Probar recordatorios: activar/editar/desactivar; forzar envío en SQL Editor (`update space_reminders set next_run_on = current_date ...; select public.run_due_reminders();`).
+- [x] Ejecutar `supabase/migrations/20261227000000_ai_reviews.sql` (verificado 2026-12-22 como anon: tabla y 4 funciones bloqueadas).
+- [ ] (2026-12-22: key creada y en `.env.local`; estaba en `GROQ_MODEL` por error, renombrada a `GROQ_API_KEY`. Desde la red local Groq responde 403 "Access denied. Please check your network settings." en todo, incluso `/models`: bloqueo por red/región, no la key. Probar desde Vercel.) Crear API key en console.groq.com (opcional: Zero Data Retention en Settings → Data Controls) y ponerla como `GROQ_API_KEY` en `.env.local` y Vercel (nunca en chat). Probar revisión real; si el modelo por defecto falla, probar `GROQ_MODEL=llama-3.3-70b-versatile`.
 - [x] Probar negociación con 2 cuentas (proponer, aceptar → Negociados, rechazar → contrapropuesta, retirar, edición bloqueada).
 
 ## Mejoras pendientes del MVP
@@ -43,7 +45,7 @@
 - [x] Recordatorios (pg_cron en Supabase; notificación en app; el correo se añade al mismo job en la Fase 4).
 - [x] Correo de recordatorios con Resend (cambio de Sender a Resend, 2026-12-22). Pendiente opcional: SMTP de Resend para los correos de Supabase Auth.
 - [x] PDF bonito y detallado del espacio (`@react-pdf/renderer`, esqueleto propio). Pendiente prueba del usuario.
-- [ ] Agente IA de revisión (ortografía, sugerencias, duplicados/contradicciones), gratis y con control de uso.
+- [x] Agente IA de revisión con Groq (ortografía, claridad, duplicados, contradicciones, categoría), 5/24 h por persona. Pendiente prueba del usuario.
 
 - [ ] Probar a mano NeuroRelate, PolyLife y Blend (funciones, precios, idiomas, privacidad) para afinar diferencias.
 
@@ -51,7 +53,7 @@ Preguntas para el usuario antes de empezar:
 - ~~¿"Sender" es sender.net? ¿Hay dominio propio?~~ Resuelto: Resend + poly.lngeneralservices.com.
 - Negociación: ¿solo Negociables? ¿Un rechazo cierra la petición? ¿Caduca?
 - Recordatorios: ¿ligados a un acuerdo o libres? ¿Con hora o solo día?
-- IA: ¿aceptable enviar el texto de los acuerdos a un proveedor externo que no entrena (p. ej. Groq), o solo análisis dentro de Supabase?
+- ~~IA: ¿proveedor externo o solo Supabase?~~ Resuelto: Groq todo en uno, 5/24 h.
 
 ## Después del MVP
 

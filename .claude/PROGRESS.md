@@ -2,6 +2,17 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Asistente de revisión con IA (Fase 6 del roadmap)
+
+- Decisiones del usuario: **Groq, todo en uno** (un modelo revisa ortografía, claridad, duplicados, contradicciones y categoría) y **5 revisiones por persona cada 24 h**.
+- Docs de Groq devuelven 403 a fetch automático: límites exactos del plan gratuito sin verificar. Diseño conservador: modelo por env `GROQ_MODEL` (por defecto `openai/gpt-oss-120b`), `response_format: json_object`, `max_completion_tokens` 3000, entrada ≤ ~9.000 caracteres (detalles recortados a 500; si no cabe todo se revisa parcial y se avisa "X de Y"), timeout 45 s, JSON extraído de forma tolerante.
+- Migración `20261227000000_ai_reviews.sql`: tabla `space_reviews` (FK compuesta a `space_members`, `status` pending/done/failed, `result jsonb` ≤ 64 KB). Solo `select` propio para clientes; escritura vía RPC definer: `start_space_review` (lock por persona, cuota 5/24 h sin contar fallidas, tope global 200/24 h, pending > 5 min pasa a failed), `finish_space_review` (solo si sigue pending; null → failed, no cuenta), `space_reviews_left()`. `prune_space_reviews()` + job `polyagreement-prune-reviews` 14:00 UTC (fallidas > 1 día, todo > 90 días).
+- `src/lib/ai/review.ts` (server-only): ids cortos a1..aN (nunca ids reales, nombres, correos ni notas), hash sha256 (versión de prompt + modelo + idioma + items) para no repetir si nada cambió, prompt con defensa ante instrucciones en los datos, validación zod (tipos desconocidos e ids no enviados se descartan, máx. 25 issues). Errores: `not_configured`, `busy` (429/5xx/red), `failed`.
+- Acción `reviewSpace`: sin key → aviso sin reservar; espacio vacío → aviso; mismo hash que la última → "Nada cambió" sin gastar; si no, reserva → Groq → guarda. Falla → se libera (no cuenta).
+- UI: tarjeta "Revisión con IA" (naranja) junto a Negociados en el espacio; página `/[lang]/spaces/[spaceId]/review` con aviso de privacidad (qué se envía), revisiones restantes, botón, resumen, problemas agrupados por tipo con chips enlazados a cada acuerdo, aviso "al día / hubo cambios" y descargo "la IA puede equivocarse".
+- `.env.example` y README (paso 7, Vercel) con `GROQ_API_KEY`/`GROQ_MODEL` (solo servidor). ROADMAP: Fase 6 en pruebas.
+- Verificado: módulo probado con `fetch` simulado (mapeo de ids, descartes, 429 → busy, 400 → failed, sin JSON → failed); `tsc`, `lint`, `next build` OK; la key/URL/prompt de Groq no aparecen en `.next/static`; `/es|en/spaces/<uuid>/review` sin sesión → 307 login. Pendiente: migración, key en Vercel/`.env.local` y prueba real del usuario.
+
 ## 2026-12-22 — Exportar a PDF (Fase 5 del roadmap)
 
 - `@react-pdf/renderer` 4.9.2 (Next 16.5 ya lo trata como `serverExternalPackages`; sin cambios en `next.config`). Sin Chromium.

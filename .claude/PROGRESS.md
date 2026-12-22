@@ -2,6 +2,15 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Contraseña: cambio y recuperación
+
+- Cambio (perfil, `PasswordForm`): contraseña actual + nueva ×2 → `changePassword` (`src/lib/actions/profile.ts`) re-verifica la actual con `signInWithPassword`, `updateUser({ password })` y `signOut({ scope: "others" })`.
+- Recuperación:
+  - Login: enlace "¿Olvidaste tu contraseña?" → `/[lang]/forgot-password` (`requestPasswordReset`): `resetPasswordForEmail` con `redirectTo` `/auth/callback?next=/<lang>/reset-password`. Respuesta siempre igual (no revela si el correo tiene cuenta), salvo límite de envíos (429).
+  - `/[lang]/reset-password`: solo permite poner contraseña nueva si la sesión viene de un enlace de correo de la última hora (`hasRecentEmailLinkLogin` en `dal.ts`, lee `amr` del JWT: `recovery`/`otp`/`magiclink`). Si no → aviso "enlace no válido" + botón para pedir otro. `resetPassword` repite la comprobación, actualiza, cierra otras sesiones y lleva a `/spaces`.
+  - `/forgot-password` es solo para visitantes (proxy `GUEST_ONLY`).
+- `tsc`, `lint`, `next build` OK; smoke test de las páginas sin sesión OK. Probado por el usuario con correo real: funciona.
+
 ## 2026-12-21 — 404 traducida + cambio de correo
 
 - 404: `src/app/[lang]/not-found.tsx` (usa `NotFoundView` en `src/components/not-found-view.tsx`: marca, 4 fichas con los colores de las categorías, "Este acuerdo no está en la mesa", botones a espacios e inicio) + catch-all `src/app/[lang]/[...rest]/page.tsx` que llama `notFound()` para URLs sin ruta.

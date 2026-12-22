@@ -44,6 +44,10 @@
 
 - Cambio de correo: con "Confirm email" desactivado, Supabase aplica el cambio sin verificar que el nuevo correo es de la persona. Por eso se pide contraseña actual y el correo dos veces. Si la app se abre a más gente: reactivar "Confirm email" y "Secure email change".
 
+- Recuperación de contraseña: el enlace usa PKCE → hay que abrirlo en el mismo navegador donde se pidió. Para que funcione en otro dispositivo, cambiar la plantilla "Reset Password" de Supabase a `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/es/reset-password` (el callback ya soporta `token_hash`).
+- `/reset-password` confía en el claim `amr` del JWT (firmado) para saber que la sesión salió de un enlace de correo; no en cookies propias, que el navegador podría falsificar.
+- El correo integrado de Supabase manda muy pocos mensajes por hora: para más volumen, SMTP propio (p. ej. Resend, ver `guides/email-setup-guide.md`).
+
 ## Límites del plan gratuito
 
 - Vercel Hobby: solo uso no comercial.

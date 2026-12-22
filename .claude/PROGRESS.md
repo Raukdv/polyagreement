@@ -2,6 +2,13 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Contador de caracteres en los detalles (límite de la IA)
+
+- Pedido del usuario: contador en el formulario de los acuerdos que avise del límite útil para la IA. Aclarado: el umbral que cuesta una revisión extra es **500** (la revisión del espacio envía detalles completos solo hasta ahí); 4000 es el máximo.
+- `DetailsField` (`src/components/agreements/details-field.tsx`): textarea + contador `n / 500`; desde 400 muestra la pista "Hasta 500…"; pasado 500 se pone amarillo ("Detalle largo: si la IA sugiere cambios aquí, aplicarlos costará 1 revisión adicional («Corregir este acuerdo»)") y cuenta `n / 4000`; desde 3800 añade "Máximo 4000". Se reinicia con el `reset` del formulario. Usado en crear, editar y proponer negociación.
+- Constantes compartidas en `types.ts`: `AGREEMENT_DETAILS_MAX = 4000`, `AI_DETAILS_LIMIT = 500`; las usan la IA (`review.ts`) y las acciones de acuerdos y negociaciones.
+- `tsc`, `lint`, `next build` OK. Pendiente: revisión visual del usuario.
+
 ## 2026-12-22 — Diff: puntuación aparte y Unicode normalizado
 
 - Probado por el usuario: "Corregir este acuerdo" funciona en producción (detalle largo de "Parejas románticas" corregido con diff y "Aplicar").

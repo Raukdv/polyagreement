@@ -9,7 +9,7 @@ const PROTECTED_PREFIXES = ["/spaces", "/profile"];
 function isProtected(subpath: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => subpath === prefix || subpath.startsWith(`${prefix}/`));
 }
-const GUEST_ONLY = ["", "/login", "/signup"];
+const GUEST_ONLY = ["", "/login", "/signup", "/forgot-password"];
 
 /** Last language the person used (cookie), otherwise Spanish. Browser language is ignored on purpose. */
 function detectLocale(request: NextRequest): Locale {

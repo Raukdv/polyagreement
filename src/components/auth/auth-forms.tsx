@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { login, signup } from "@/lib/actions/auth";
+import { login, requestPasswordReset, resetPassword, signup } from "@/lib/actions/auth";
 import { initialActionState } from "@/lib/types";
 
 type Props = { lang: Locale; auth: Dictionary["auth"] };
@@ -24,7 +24,7 @@ function Field({ id, label, ...input }: { id: string; label: string } & React.Co
   );
 }
 
-export function LoginForm({ lang, auth }: Props) {
+export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: string }) {
   const [state, action] = useActionState(login, initialActionState);
   useActionToast(state);
 
@@ -38,7 +38,15 @@ export function LoginForm({ lang, auth }: Props) {
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="lang" value={lang} />
       <Field id="email" label={auth.email} type="email" autoComplete="email" required />
-      <Field id="password" label={auth.password} type="password" autoComplete="current-password" required />
+      <div className="flex flex-col gap-1.5">
+        <Field id="password" label={auth.password} type="password" autoComplete="current-password" required />
+        <Link
+          href={`/${lang}/forgot-password`}
+          className="w-fit self-end text-xs text-muted-foreground hover:text-foreground hover:underline"
+        >
+          {forgotLabel}
+        </Link>
+      </div>
       <SubmitButton className="mt-2 h-10">{auth.loginButton}</SubmitButton>
       <p className="text-center text-sm text-muted-foreground">
         {auth.noAccount}{" "}
@@ -86,6 +94,72 @@ export function SignupForm({ lang, auth }: Props) {
           {auth.goLogin}
         </Link>
       </p>
+    </form>
+  );
+}
+
+type PasswordCopy = { auth: Dictionary["auth"]; password: Dictionary["password"] };
+
+export function ForgotPasswordForm({ lang, copy }: { lang: Locale; copy: PasswordCopy }) {
+  const [state, action] = useActionState(requestPasswordReset, initialActionState);
+  useActionToast(state.status === "error" ? state : initialActionState);
+
+  const back = (
+    <Link href={`/${lang}/login`} className="text-center text-sm font-medium text-primary hover:underline">
+      {copy.password.backToLogin}
+    </Link>
+  );
+
+  if (state.status === "success") {
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="rounded-xl border bg-primary/5 p-4 text-sm text-pretty" role="status">
+          {state.message}
+        </div>
+        {back}
+      </div>
+    );
+  }
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="lang" value={lang} />
+      <Field id="email" label={copy.auth.email} type="email" autoComplete="email" required />
+      <SubmitButton className="mt-2 h-10">{copy.password.sendLink}</SubmitButton>
+      {back}
+    </form>
+  );
+}
+
+export function ResetPasswordForm({ lang, copy }: { lang: Locale; copy: PasswordCopy }) {
+  const [state, action] = useActionState(resetPassword, initialActionState);
+  useActionToast(state);
+
+  return (
+    <form action={action} className="flex flex-col gap-4">
+      <input type="hidden" name="lang" value={lang} />
+      <div className="flex flex-col gap-1.5">
+        <Field
+          id="password"
+          label={copy.password.new}
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          maxLength={72}
+        />
+        <p className="text-xs text-muted-foreground">{copy.password.hint}</p>
+      </div>
+      <Field
+        id="confirm"
+        label={copy.password.confirm}
+        type="password"
+        autoComplete="new-password"
+        required
+        minLength={8}
+        maxLength={72}
+      />
+      <SubmitButton className="mt-2 h-10">{copy.password.save}</SubmitButton>
     </form>
   );
 }

@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hasLocale } from "@/i18n/config";
+import { hasRecentEmailLinkLogin, requireUser } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
@@ -89,4 +90,61 @@ export async function savePreferredLanguage(lang: string): Promise<void> {
   const userId = data?.claims?.sub;
   if (!userId) return;
   await supabase.from("profiles").update({ preferred_language: lang }).eq("id", userId);
+}
+
+const newPasswordSchema = z
+  .object({
+    password: z.string().min(8).max(72),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"] });
+
+/** Shared validation for "new password + repeat" forms. */
+function parseNewPassword(formData: FormData, dict: ReturnType<typeof dictFor>["dict"]) {
+  const parsed = newPasswordSchema.safeParse({
+    password: formData.get("password"),
+    confirm: formData.get("confirm"),
+  });
+  if (parsed.success) return { password: parsed.data.password, error: null };
+  const mismatch = parsed.error.issues.some((i) => i.path[0] === "confirm");
+  return { password: null, error: mismatch ? dict.password.mismatch : dict.errors.weakPassword };
+}
+
+/**
+ * Sends the recovery email. Always answers the same way, so the form does
+ * not reveal which emails have an account.
+ */
+export async function requestPasswordReset(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const email = z.email().safeParse(str(formData, "email"));
+  if (!email.success) return fail(dict.errors.invalid);
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
+    redirectTo: `${await getOrigin()}/auth/callback?next=/${lang}/reset-password`,
+  });
+  if (error?.status === 429) return fail(dict.password.rateLimited);
+
+  return ok(dict.password.linkSent);
+}
+
+/** Sets a new password after opening the recovery link (no old password). */
+export async function resetPassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const { password, error: invalid } = parseNewPassword(formData, dict);
+  if (!password) return fail(invalid ?? dict.errors.invalid);
+
+  const { supabase } = await requireUser(lang);
+  if (!(await hasRecentEmailLinkLogin())) return fail(dict.password.invalidLink);
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    if (error.code === "same_password") return fail(dict.password.same);
+    if (error.code === "weak_password") return fail(dict.errors.weakPassword);
+    return fail(dict.errors.generic);
+  }
+
+  // Anyone else holding an old session is signed out.
+  await supabase.auth.signOut({ scope: "others" });
+  redirect(`/${lang}/spaces`);
 }

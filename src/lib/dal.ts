@@ -28,6 +28,30 @@ export const getSession = cache(async () => {
   return { supabase, userId: userId ?? null };
 });
 
+/** Sign-in methods that prove control of the account email. */
+const EMAIL_LINK_METHODS = new Set(["recovery", "otp", "magiclink"]);
+const EMAIL_LINK_MAX_AGE_SECONDS = 60 * 60;
+
+/**
+ * True when the current session was opened from an email link (password
+ * recovery) in the last hour. Read from the signed JWT `amr` claim, so it
+ * cannot be faked from the browser. Lets /reset-password set a new password
+ * without asking for the old one, but only after proving email access.
+ */
+export async function hasRecentEmailLinkLogin(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const amr = (data?.claims?.amr ?? []) as { method?: string; timestamp?: number }[];
+  const now = Math.floor(Date.now() / 1000);
+  return amr.some(
+    (entry) =>
+      entry.method !== undefined &&
+      EMAIL_LINK_METHODS.has(entry.method) &&
+      typeof entry.timestamp === "number" &&
+      now - entry.timestamp < EMAIL_LINK_MAX_AGE_SECONDS,
+  );
+}
+
 export async function requireUser(lang: Locale) {
   const { supabase, userId } = await getSession();
   if (!userId) redirect(`/${lang}/login`);

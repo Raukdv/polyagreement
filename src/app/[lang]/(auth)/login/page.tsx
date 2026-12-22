@@ -6,7 +6,7 @@ import { getI18n } from "@/i18n/server";
 export default async function LoginPage() {
   const {
     lang,
-    dict: { auth },
+    dict: { auth, password },
   } = await getI18n();
 
   return (
@@ -18,7 +18,7 @@ export default async function LoginPage() {
       <CardContent>
         {/* useSearchParams reads the URL at request time. */}
         <Suspense>
-          <LoginForm lang={lang} auth={auth} />
+          <LoginForm lang={lang} auth={auth} forgotLabel={password.forgotLink} />
         </Suspense>
       </CardContent>
     </Card>

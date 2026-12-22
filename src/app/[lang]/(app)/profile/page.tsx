@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { EmailForm } from "@/components/profile/email-form";
+import { PasswordForm } from "@/components/profile/password-form";
 import { ProfileForm } from "@/components/profile/profile-form";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -32,6 +33,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         copy={{ profile: dict.profile, auth: dict.auth, common: dict.common }}
       />
       <EmailForm lang={lang} email={profile.email} pendingEmail={profile.pending_email} copy={dict.profile} />
+      <PasswordForm lang={lang} copy={dict.password} />
     </div>
   );
 }

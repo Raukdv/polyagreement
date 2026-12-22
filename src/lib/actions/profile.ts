@@ -111,3 +111,54 @@ export async function updateEmail(_prev: ActionState, formData: FormData): Promi
   const applied = data.user?.email?.toLowerCase() === next;
   return ok(applied ? dict.profile.emailUpdated : dict.profile.emailPending);
 }
+
+const changePasswordSchema = z
+  .object({
+    current: z.string().min(1).max(72),
+    password: z.string().min(8).max(72),
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"] });
+
+/** Changes the password from the profile; the current one is required. */
+export async function changePassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const parsed = changePasswordSchema.safeParse({
+    current: formData.get("current"),
+    password: formData.get("password"),
+    confirm: formData.get("confirm"),
+  });
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    if (field === "confirm") return fail(dict.password.mismatch);
+    if (field === "password") return fail(dict.errors.weakPassword);
+    return fail(dict.errors.invalid);
+  }
+  if (parsed.data.password === parsed.data.current) return fail(dict.password.same);
+
+  const { supabase } = await requireUser(lang);
+  const { data: auth } = await supabase.auth.getUser();
+  const email = auth.user?.email;
+  if (!email) return fail(dict.errors.generic);
+
+  const { error: currentError } = await supabase.auth.signInWithPassword({
+    email,
+    password: parsed.data.current,
+  });
+  if (currentError) {
+    if (currentError.code === "invalid_credentials") return fail(dict.password.wrongCurrent);
+    if (currentError.status === 429) return fail(dict.password.rateLimited);
+    return fail(dict.errors.generic);
+  }
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    if (error.code === "same_password") return fail(dict.password.same);
+    if (error.code === "weak_password") return fail(dict.errors.weakPassword);
+    return fail(dict.errors.generic);
+  }
+
+  // Keep this session, end the rest.
+  await supabase.auth.signOut({ scope: "others" });
+  return ok(dict.password.changed);
+}

@@ -2,6 +2,14 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Globos informativos + notificaciones (Fase 1 del roadmap)
+
+- `src/components/ui/popover.tsx` (Base UI Popover, estilo shadcn). `CategoryInfo` (i) junto al nombre de la categoría en las cards del espacio y en la vista de categoría: concepto + ejemplo (`agreements.categories.*.concept/example`, es/en). Se abre con toque (móvil) y teclado; `relative z-10` para quedar sobre el stretched link de la card.
+- Migración `20261223000000_notifications.sql`: tabla `notifications` (user_id, type, space_id, agreement_id, actor_id, count, read_at). Solo la crean triggers `security definer` vía `public.notify()` (sin execute para clientes). Eventos: `space_added`, `agreement_added`, `base_added` (todo el espacio), `note_added` (nota compartida → quien puede leerla). Nunca avisa al autor de la acción. Anti-duplicado: si hay una no leída igual (usuario+tipo+espacio+acuerdo) se suma `count` y se actualiza actor/fecha. Limpieza al crear: leídas >30 días, todas >90 días. Al salir de un espacio/acuerdo se borran sus notificaciones. RLS: cada uno ve/borra las suyas; `update` solo de la columna `read_at`.
+- DAL `getNotifications()` (embed `profiles!notifications_actor_id_fkey`, porque la tabla tiene 2 FK a profiles). Acciones `fetchNotifications`, `markNotificationRead`, `markAllNotificationsRead` (`src/lib/actions/notifications.ts`).
+- `NotificationsBell` en la cabecera: contador (9+), lista de 20, iconos por tipo, tiempo relativo (`Intl.RelativeTimeFormat`), "Marcar todas como leídas". Se marca leída al hacer clic (navega al espacio o a `#agreement-id` en su categoría). Refresco: render inicial en servidor + cada 60 s con la pestaña visible + al volver a la pestaña + al abrir.
+- `tsc`, `lint`, `next build` OK. Migración ejecutada y verificada por REST como anon (tabla 42501, RPC `notify` denegada, embed de notificaciones y de `getSpace` sin PGRST201). Probado por el usuario con 2 cuentas: OK. ROADMAP: Fase 1 hecha, Fase 2 siguiente.
+
 ## 2026-12-22 — ROADMAP.md
 
 - Creado `ROADMAP.md` (raíz, público, en español) a partir del backlog del 2026-12-21: Fase 0 MVP hecho; fases 1–6 (globos + notificaciones, negociación + Negociados, recordatorios, correo Sender, PDF, IA); "Más adelante"; decisiones pendientes; diferenciación frente a competencia. Enlazado desde README.md.

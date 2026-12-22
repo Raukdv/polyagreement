@@ -13,6 +13,8 @@
 
 - [x] Ejecutar `supabase/migrations/20261222000000_agreement_participants_and_notes.sql` en el SQL Editor.
 - [x] Probar personas por acuerdo + notas con 2 cuentas.
+- [x] Ejecutar `supabase/migrations/20261223000000_notifications.sql` en el SQL Editor (verificado 2026-12-22: anon bloqueado, `notify()` sin execute, embeds sin ambigüedad).
+- [x] Probar globos informativos + notificaciones con 2 cuentas.
 
 ## Mejoras pendientes del MVP
 
@@ -27,8 +29,8 @@
 
 ## Backlog 2026-12-22 (detalle e investigación en NOTES.md → "Backlog")
 
-- [ ] Globos informativos por categoría (qué es + ejemplo, es/en; Popover para móvil).
-- [ ] Sistema de notificaciones (campana, triggers en BD, reglas de `guides/notification-rules.md`).
+- [x] Globos informativos por categoría (qué es + ejemplo, es/en; Popover para móvil).
+- [x] Sistema de notificaciones (campana, triggers en BD, reglas de `guides/notification-rules.md`).
 - [ ] Peticiones de negociación en Negociables + sección "Negociados" (log comparativo viejo vs nuevo; se aplica cuando todas las partes aceptan).
 - [ ] Recordatorios (pg_cron en Supabase; notificación en app y luego correo).
 - [ ] Correo con Sender (SMTP en Supabase Auth + API para correos de la app). Requiere dominio propio.
@@ -48,4 +50,4 @@ Preguntas para el usuario antes de empezar:
 - [ ] Invitaciones (en vez de añadir directo por email) con aceptación.
 - [ ] Historial / versiones de un acuerdo; estado (propuesto / aceptado / en revisión).
 - [ ] Plantillas por tipo de espacio (pareja, profesional).
-- [ ] Notificaciones según `guides/notification-rules.md`.
+- [x] Notificaciones según `guides/notification-rules.md`.

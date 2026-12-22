@@ -24,14 +24,20 @@
 - Una tabla con PK compuesta por dos FK (p. ej. `agreement_participants (agreement_id, user_id)`) PostgREST la trata como tabla puente many-to-many. Si ya hay FK directa entre esas dos tablas (`agreements.author_id → profiles`), el embed `profiles(...)` falla con `PGRST201` ("more than one relationship"). Solución: nombrar la FK: `profiles!agreements_author_id_fkey(...)`.
 - Truco para validar un `select` sin sesión: PostgREST resuelve relaciones antes de permisos → `PGRST20x` = embed mal; `42501` = embed bien.
 
-## Paleta (idea pendiente, pedida por el usuario 2026-12-21)
+## Paleta arcoíris (implementada 2026-12-21)
 
-- Quiere algo que englobe el espectro del arcoíris: mismos tonos pastel de la guía, pero variados. Se hace después de lo funcional.
-- Borrador: 7 tonos en OKLCH con misma luminosidad/croma y solo cambia el hue (rojo ~25, naranja ~55, amarillo ~95, verde ~150, turquesa ~195, azul ~250, violeta ~300).
-  - Fondo/chip: L≈0.93, C≈0.05. Icono/texto: L≈0.5, C≈0.14 (contraste AA). Borde/acento: L≈0.8, C≈0.09.
-  - Cada categoría un tono fijo (hoy: base sky, negociables amber, no negociables rose, límites violet) y cada espacio un tono del arcoíris para distinguirlos en la lista.
-  - Primario de marca: mantener violeta o degradado arcoíris solo como acento (logo, cabecera), nunca en texto.
-  - Modo oscuro: mismos hues, L≈0.3 fondos / L≈0.8 texto.
+- Tokens en `src/app/globals.css` (`@theme`): `--color-rb-{red,orange,yellow,green,teal,blue,violet}-{50,100,200,300,400,600,700,800}` en OKLCH. Misma L y C por escalón en los 7 tonos (solo cambia el hue: 20, 55, 90, 150, 195, 250, 300) → todos pesan igual.
+  - 50 superficie · 100 chip · 200 borde · 300 borde hover · 400 acento/punto · 600 acento fuerte · 700 texto/icono · 800 texto oscuro.
+  - Contraste WCAG calculado: 700 sobre 100 ≥ 5.2 (peor: teal), 800 sobre 50 ≥ 8.6. Todo AA.
+- Utilidades: `bg-rainbow` (franja 400, solo acentos finos) y `bg-rainbow-soft` (degradado 200, logo, chips de marca, halo de portada). Nunca detrás de texto largo.
+- `src/lib/rainbow.ts`: `RAINBOW[hue]` → clases (`surface`, `chip`, `ink`, `accent`, `dot`, `hover`, `border`) escritas completas para que Tailwind las detecte; `hueFor(id)` da un tono estable por id.
+- Asignación:
+  - Categorías fijas: base azul, negociables amarillo, no negociables rojo, límites violeta (`category-meta.ts`).
+  - Cada espacio y cada persona: tono estable por id (`hueFor`) → inicial en ficha de color en lista/cabecera del espacio, avatar en personas, punto en etiquetas de participantes.
+  - Marca: logo con `bg-rainbow-soft`; línea arcoíris de 2 px bajo la cabecera de la app; halo suave en la portada.
+  - Neutros con un toque violeta (`--muted`, `--border`, `--secondary`); `--primary` violeta oklch(0.5 0.15 295).
+- Avisos (pendiente/enlace caducado) usan `rb-yellow`.
+- Sin modo oscuro por ahora (no hay selector de tema; `.dark` de shadcn sin tocar).
 
 ## Seguridad / privacidad
 

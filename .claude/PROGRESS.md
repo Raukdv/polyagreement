@@ -2,6 +2,12 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Paleta arcoíris pastel
+
+- Paleta de 7 tonos con misma luminosidad/croma, utilidades `bg-rainbow`/`bg-rainbow-soft`, mapa `src/lib/rainbow.ts` (detalle en NOTES.md → Paleta).
+- Aplicada en: categorías (azul/amarillo/rojo/violeta), logo, línea bajo la cabecera, portada (halo + bordes de color en las 4 categorías), lista y cabecera de espacios (inicial con color propio), avatares de personas y puntos en participantes, 404, avisos amarillos.
+- `tsc`, `lint`, `next build` OK; clases verificadas en el CSS generado; contraste AA calculado. Revisado por el usuario: funciona.
+
 ## 2026-12-21 — Contraseña: cambio y recuperación
 
 - Cambio (perfil, `PasswordForm`): contraseña actual + nueva ×2 → `changePassword` (`src/lib/actions/profile.ts`) re-verifica la actual con `signInWithPassword`, `updateUser({ password })` y `signOut({ scope: "others" })`.

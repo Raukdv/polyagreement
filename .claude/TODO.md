@@ -21,7 +21,7 @@
 - [ ] Generar tipos de Supabase (`supabase gen types`) para tipar el cliente (hoy sin tipos → casts en `dal.ts`).
 - [ ] Revisión visual en móvil (guides/design-ui-rules.md).
 
-- [ ] Diseño: paleta arcoíris en tonos pastel (ver NOTES.md → "Paleta"). Después de lo funcional.
+- [x] Diseño: paleta arcoíris en tonos pastel (ver NOTES.md → "Paleta").
 
 ## Después del MVP
 

@@ -71,7 +71,7 @@ export type ReviewInput = {
 
 /** Same line breaks and no outer spaces: how texts are compared and fixed. */
 export function normalizeText(text: string | null | undefined) {
-  return (text ?? "").replace(/\r\n?/g, "\n").trim();
+  return (text ?? "").normalize("NFC").replace(/\r\n?/g, "\n").trim();
 }
 
 function clip(text: string, max: number) {

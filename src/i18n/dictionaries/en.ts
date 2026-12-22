@@ -284,6 +284,16 @@ export const en: Dictionary = {
     acceptedBy: "Accepted by",
     agreement: "Agreement",
   },
+  pdf: {
+    download: "Download PDF",
+    generatedOn: "Generated on {date}",
+    members: "People ({count})",
+    owner: "creator",
+    summary: "Summary",
+    involved: "Involves",
+    footer: "Generated for {name}. Includes what this person can see; never private notes.",
+    fileName: "agreements",
+  },
   reminders: {
     title: "Reminder",
     hint: "A periodic nudge to review this space's agreements. Only you get it.",

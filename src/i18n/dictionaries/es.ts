@@ -282,6 +282,16 @@ export const es = {
     acceptedBy: "Aceptaron",
     agreement: "Acuerdo",
   },
+  pdf: {
+    download: "Descargar PDF",
+    generatedOn: "Generado el {date}",
+    members: "Personas ({count})",
+    owner: "creador",
+    summary: "Resumen",
+    involved: "Involucra a",
+    footer: "Generado para {name}. Incluye lo que esa persona puede ver; nunca notas privadas.",
+    fileName: "acuerdos",
+  },
   reminders: {
     title: "Recordatorio",
     hint: "Un aviso cada cierto tiempo para revisar los acuerdos de este espacio. Solo te llega a ti.",

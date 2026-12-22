@@ -1,11 +1,11 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { FileDown, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConfirmAction } from "@/components/confirm-action";
 import { EditSpaceForm } from "@/components/spaces/create-space-form";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { deleteSpace } from "@/lib/actions/spaces";
@@ -15,21 +15,27 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   lang: Locale;
-  space: { id: string; name: string; description: string | null; kind: SpaceKind };
+  space: {
+    id: string;
+    name: string;
+    description: string | null;
+    kind: SpaceKind;
+  };
   isOwner: boolean;
-  copy: { spaces: Dictionary["spaces"]; common: Dictionary["common"] };
+  copy: {
+    spaces: Dictionary["spaces"];
+    common: Dictionary["common"];
+    pdf: Dictionary["pdf"];
+  };
 };
 
-/** Space title and description; the owner can edit or delete it here. */
+/** Space title and description; anyone can download the PDF, the owner can edit or delete it. */
 export function SpaceHeader({ lang, space, isOwner, copy }: Props) {
   const [editing, setEditing] = useState(false);
 
   if (editing && isOwner) {
     return (
-      <section
-        aria-labelledby="edit-space-title"
-        className="w-full max-w-2xl rounded-2xl border bg-card p-5 shadow-sm"
-      >
+      <section aria-labelledby="edit-space-title" className="w-full max-w-2xl rounded-2xl border bg-card p-5 shadow-sm">
         <h1 id="edit-space-title" className="mb-4 text-lg font-semibold">
           {copy.spaces.editTitle}
         </h1>
@@ -67,32 +73,44 @@ export function SpaceHeader({ lang, space, isOwner, copy }: Props) {
           <p className="max-w-2xl text-sm whitespace-pre-line text-muted-foreground">{space.description}</p>
         )}
       </div>
-      {isOwner && (
-        <div className="flex shrink-0 gap-1">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={copy.spaces.edit}
-            title={copy.spaces.edit}
-            onClick={() => setEditing(true)}
-          >
-            <Pencil aria-hidden />
-          </Button>
-          <ConfirmAction
-            action={deleteSpace}
-            fields={{ lang, spaceId: space.id }}
-            title={copy.spaces.deleteTitle}
-            description={copy.spaces.deleteDescription}
-            confirmLabel={copy.common.delete}
-            cancelLabel={copy.common.cancel}
-            trigger={
-              <Button variant="ghost" size="icon-sm" aria-label={copy.common.delete} title={copy.common.delete}>
-                <Trash2 aria-hidden />
-              </Button>
-            }
-          />
-        </div>
-      )}
+      <div className="flex shrink-0 gap-1">
+        {/* A plain link: the route answers with a file, not a page. */}
+        <a
+          href={`/${lang}/spaces/${space.id}/pdf`}
+          download
+          title={copy.pdf.download}
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+        >
+          <FileDown aria-hidden />
+          <span className="sr-only sm:not-sr-only">{copy.pdf.download}</span>
+        </a>
+        {isOwner && (
+          <>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={copy.spaces.edit}
+              title={copy.spaces.edit}
+              onClick={() => setEditing(true)}
+            >
+              <Pencil aria-hidden />
+            </Button>
+            <ConfirmAction
+              action={deleteSpace}
+              fields={{ lang, spaceId: space.id }}
+              title={copy.spaces.deleteTitle}
+              description={copy.spaces.deleteDescription}
+              confirmLabel={copy.common.delete}
+              cancelLabel={copy.common.cancel}
+              trigger={
+                <Button variant="ghost" size="icon-sm" aria-label={copy.common.delete} title={copy.common.delete}>
+                  <Trash2 aria-hidden />
+                </Button>
+              }
+            />
+          </>
+        )}
+      </div>
     </header>
   );
 }

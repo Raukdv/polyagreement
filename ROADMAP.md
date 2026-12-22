@@ -75,7 +75,7 @@ Decidido:
 
 ---
 
-## 🔜 Fase 5 — Exportar a PDF
+## ✅ Fase 5 — Exportar a PDF (hecho)
 
 - PDF cuidado y detallado de un espacio: portada (espacio, fecha, personas), las 4 categorías con sus acuerdos, personas y notas compartidas (nunca las privadas) y el historial de negociados.
 - Generado en el servidor sin navegador interno (más ligero y fiable en Vercel), con los colores de la app.
@@ -83,7 +83,7 @@ Decidido:
 
 ---
 
-## 🗓️ Fase 6 — Asistente de revisión con IA
+## 🔜 Fase 6 — Asistente de revisión con IA
 
 - Bajo demanda ("Revisar espacio"): ortografía, sugerencias de redacción y aviso de acuerdos duplicados o que se contradicen, dentro de una categoría o entre categorías.
 - **Privacidad primero**: son acuerdos personales.

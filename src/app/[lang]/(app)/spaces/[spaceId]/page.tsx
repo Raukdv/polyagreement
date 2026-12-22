@@ -59,7 +59,7 @@ async function SpaceDetail({
         lang={lang}
         space={{ id: space.id, name: space.name, description: space.description, kind: space.kind }}
         isOwner={isOwner}
-        copy={{ spaces: dict.spaces, common: dict.common }}
+        copy={{ spaces: dict.spaces, common: dict.common, pdf: dict.pdf }}
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">

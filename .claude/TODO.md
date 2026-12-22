@@ -15,6 +15,8 @@
 - [x] Probar personas por acuerdo + notas con 2 cuentas.
 - [x] Ejecutar `supabase/migrations/20261223000000_notifications.sql` en el SQL Editor (verificado 2026-12-22: anon bloqueado, `notify()` sin execute, embeds sin ambigüedad).
 - [x] Probar globos informativos + notificaciones con 2 cuentas.
+- [x] Ejecutar `supabase/migrations/20261224000000_negotiations.sql` en el SQL Editor (verificado 2026-12-22: 3 tablas bloqueadas para anon, RPC denegadas a anon, funciones internas sin execute, embeds de `getSpace`/log/notificaciones sin ambigüedad).
+- [x] Probar negociación con 2 cuentas (proponer, aceptar → Negociados, rechazar → contrapropuesta, retirar, edición bloqueada).
 
 ## Mejoras pendientes del MVP
 
@@ -31,7 +33,7 @@
 
 - [x] Globos informativos por categoría (qué es + ejemplo, es/en; Popover para móvil).
 - [x] Sistema de notificaciones (campana, triggers en BD, reglas de `guides/notification-rules.md`).
-- [ ] Peticiones de negociación en Negociables + sección "Negociados" (log comparativo viejo vs nuevo; se aplica cuando todas las partes aceptan).
+- [x] Peticiones de negociación en Negociables + sección "Negociados" (log comparativo viejo vs nuevo; se aplica cuando todas las partes aceptan).
 - [ ] Recordatorios (pg_cron en Supabase; notificación en app y luego correo).
 - [ ] Correo con Sender (SMTP en Supabase Auth + API para correos de la app). Requiere dominio propio.
 - [ ] PDF bonito y detallado del espacio (`@react-pdf/renderer`, esqueleto propio).

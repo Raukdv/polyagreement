@@ -2,6 +2,13 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Negociación + "Negociados" (Fase 2 del roadmap)
+
+- Decisiones del usuario: solo Negociables; un rechazo cierra la petición y cualquiera de las partes puede contraproponer; no caducan; una petición abierta por acuerdo.
+- Migración `20261224000000_negotiations.sql`: `negotiation_requests` (índice único parcial: 1 abierta por acuerdo; `parent_id` = contrapropuesta), `negotiation_votes` (PK request+user), `negotiation_log` (antes/después, `accepted_by uuid[]`). Partes = autor + participantes (`agreement_parties`), mínimo 2. Escritura solo por RPC `propose_negotiation`, `vote_negotiation`, `withdraw_negotiation` (security definer); `settle_negotiation` aplica el cambio cuando todas las partes actuales aceptaron (cierra la petición antes de actualizar para pasar el guard). Trigger `guard_agreement_negotiation` bloquea editar título/detalles/categoría con petición abierta (errcode 55006). Si sale una parte: se re-evalúa (si era quien propuso → retirada); se salta si el acuerdo o el espacio se están borrando. Quien entra con petición abierta recibe aviso. Notificaciones nuevas: `negotiation_requested/accepted/rejected`. RLS: peticiones y votos → partes (`is_agreement_involved`); log → todo el espacio.
+- App: `getSpace` trae la última petición por acuerdo (`limit 1` en la tabla embebida). `getNegotiationLog`. Acciones `src/lib/actions/negotiations.ts` (errores BD → mensajes). `AgreementNegotiation` en cada negociable para las partes: proponer (precargado), panel abierto con comparación Actual/Propuesta, estado de cada parte, Aceptar/Rechazar con comentario, Retirar; tras rechazo muestra quién y "Contraproponer". Botón editar oculto con petición abierta. Diff por palabras propio (`src/lib/diff.ts`, LCS, tope 400k celdas) + `ChangeComparison`/`TextDiff`. Página `/spaces/[id]/negotiated` (ruta estática, gana a `[category]`) + card "Negociados · n" en el espacio + enlace en Negociables.
+- `tsc`, `lint`, `next build` OK; diff verificado (reconstruye ambos textos). Migración ejecutada y verificada por REST como anon. Probado por el usuario con 2 cuentas: OK. ROADMAP: Fase 2 hecha, Fase 3 siguiente.
+
 ## 2026-12-22 — Globos informativos + notificaciones (Fase 1 del roadmap)
 
 - `src/components/ui/popover.tsx` (Base UI Popover, estilo shadcn). `CategoryInfo` (i) junto al nombre de la categoría en las cards del espacio y en la vista de categoría: concepto + ejemplo (`agreements.categories.*.concept/example`, es/en). Se abre con toque (móvil) y teclado; `relative z-10` para quedar sobre el stretched link de la card.

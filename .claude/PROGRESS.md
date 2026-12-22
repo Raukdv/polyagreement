@@ -2,6 +2,12 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Revisión con IA: respuestas cortadas y diagnóstico
+
+- En producción la primera revisión v2 falló con "failed" (sin detalle: no había log). Causa probable: la salida v2 (campo completo por corrección) supera `max_completion_tokens` y el JSON llega cortado (en modo JSON Groq responde 400 `json_validate_failed` con `failed_generation`).
+- Cambios en `src/lib/ai/review.ts`: `reasoning_effort: "low"` solo para `openai/gpt-oss*`; salida 3000 → 4000 tokens; máx. 20 problemas; `extractJson` rescata respuestas cortadas (cierra la lista tras el último problema completo), también desde `failed_generation`; logs en Vercel solo con códigos (`AI review: Groq answered 400 (json_validate_failed)`, `unreadable reply (finish length, tokens in/out)`, `reply did not match the expected shape`), nunca mensajes ni contenido.
+- Probado con respuestas simuladas (corte en 200 y en 400, 404, corte temprano, modelo llama sin `reasoning_effort`). `lint` y `next build` OK. Pendiente: prueba del usuario; si falla, mirar Vercel → Logs, buscar "AI review".
+
 ## 2026-12-22 — "Aplicar sugerencia" en la revisión con IA
 
 - Prompt v2 (invalida la caché: la siguiente revisión gasta 1): en `spelling` y `clarity` el modelo devuelve `field` (title/details) y `fixed` = el campo COMPLETO corregido, un issue por campo. Los textos se envían tal cual (saltos de línea conservados, `\r\n` → `\n`, trim) para poder reemplazar el campo entero.

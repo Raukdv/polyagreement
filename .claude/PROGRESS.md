@@ -2,6 +2,13 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Recordatorios (Fase 3 del roadmap)
+
+- Decisiones del usuario: sección en el espacio; personales (cada miembro activa el suyo); frecuencias fijas 7/15/30 días para no saturar Supabase/Sender (el usuario tiene otros proyectos demo con reminders); título «Revisar acuerdos» por defecto + propio opcional (≤80). Correo: cuando se conecte Sender (Fase 4), en el mismo job.
+- Migración `20261225000000_reminders.sql`: `space_reminders` (PK space+user, FK compuesta a `space_members` → se borra al salir). Trigger calcula `next_run_on` = hoy + frecuencia al activar o cambiar frecuencia. Grants por columna: el cliente solo escribe `space_id` (insert), `frequency_days`, `title`. `notify()` recreada con `p_detail` opcional (se borró la firma de 5 args para evitar ambigüedad) + columna `notifications.detail` + tipo `reminder`. `run_due_reminders()` (sin execute para clientes) avisa a los vencidos y reprograma (no acumula días perdidos). `pg_cron`: job `polyagreement-daily-reminders` a las 13:00 UTC (9:00 VE, 14:00 ES).
+- App: `getMyReminder`, acciones `saveReminder` (update o insert) / `deleteReminder`, `ReminderPanel` bajo Personas en el espacio (frecuencia en chips, título opcional, próximo envío, editar/desactivar). Campana: icono despertador, mensaje con el título.
+- `tsc`, `lint`, `next build` OK. Migración ejecutada y verificada por REST como anon. Probado por el usuario: OK. ROADMAP: Fase 3 hecha, Fase 4 (correo) siguiente.
+
 ## 2026-12-22 — Negociación + "Negociados" (Fase 2 del roadmap)
 
 - Decisiones del usuario: solo Negociables; un rechazo cierra la petición y cualquiera de las partes puede contraproponer; no caducan; una petición abierta por acuerdo.

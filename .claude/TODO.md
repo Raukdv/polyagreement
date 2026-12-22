@@ -16,6 +16,8 @@
 - [x] Ejecutar `supabase/migrations/20261223000000_notifications.sql` en el SQL Editor (verificado 2026-12-22: anon bloqueado, `notify()` sin execute, embeds sin ambigüedad).
 - [x] Probar globos informativos + notificaciones con 2 cuentas.
 - [x] Ejecutar `supabase/migrations/20261224000000_negotiations.sql` en el SQL Editor (verificado 2026-12-22: 3 tablas bloqueadas para anon, RPC denegadas a anon, funciones internas sin execute, embeds de `getSpace`/log/notificaciones sin ambigüedad).
+- [x] Ejecutar `supabase/migrations/20261225000000_reminders.sql` en el SQL Editor (verificado 2026-12-22 como anon: tabla e insert bloqueados, `run_due_reminders` y `notify` sin execute, columna `detail` existe, embeds sin ambigüedad). El job de pg_cron no se puede ver por REST: confirmar con `select * from cron.job`.
+- [x] Probar recordatorios: activar/editar/desactivar; forzar envío en SQL Editor (`update space_reminders set next_run_on = current_date ...; select public.run_due_reminders();`).
 - [x] Probar negociación con 2 cuentas (proponer, aceptar → Negociados, rechazar → contrapropuesta, retirar, edición bloqueada).
 
 ## Mejoras pendientes del MVP
@@ -34,7 +36,7 @@
 - [x] Globos informativos por categoría (qué es + ejemplo, es/en; Popover para móvil).
 - [x] Sistema de notificaciones (campana, triggers en BD, reglas de `guides/notification-rules.md`).
 - [x] Peticiones de negociación en Negociables + sección "Negociados" (log comparativo viejo vs nuevo; se aplica cuando todas las partes aceptan).
-- [ ] Recordatorios (pg_cron en Supabase; notificación en app y luego correo).
+- [x] Recordatorios (pg_cron en Supabase; notificación en app; el correo se añade al mismo job en la Fase 4).
 - [ ] Correo con Sender (SMTP en Supabase Auth + API para correos de la app). Requiere dominio propio.
 - [ ] PDF bonito y detallado del espacio (`@react-pdf/renderer`, esqueleto propio).
 - [ ] Agente IA de revisión (ortografía, sugerencias, duplicados/contradicciones), gratis y con control de uso.

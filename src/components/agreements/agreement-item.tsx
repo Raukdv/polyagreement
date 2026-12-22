@@ -3,6 +3,7 @@
 import { Lock, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { EditAgreementForm } from "@/components/agreements/agreement-form";
+import { AgreementNegotiation } from "@/components/agreements/agreement-negotiation";
 import { AgreementNotes } from "@/components/agreements/agreement-notes";
 import { AgreementParticipants } from "@/components/agreements/agreement-participants";
 import { ConfirmAction } from "@/components/confirm-action";
@@ -10,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { deleteAgreement } from "@/lib/actions/agreements";
-import { displayName, takesParticipants, type Agreement, type SpaceMember } from "@/lib/types";
+import { displayName, isNegotiable, takesParticipants, type Agreement, type SpaceMember } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -26,6 +27,7 @@ type Props = {
     agreements: Dictionary["agreements"];
     notes: Dictionary["notes"];
     participants: Dictionary["participants"];
+    negotiation: Dictionary["negotiation"];
     common: Dictionary["common"];
   };
 };
@@ -48,6 +50,9 @@ export function AgreementItem({
     !takesParticipants(agreement.category) ||
     isAuthor ||
     agreement.participants.some((p) => p.user_id === currentUserId);
+  // An open negotiation locks direct edits (the database enforces it too).
+  const negotiationOpen = agreement.negotiation?.status === "open";
+  const showNegotiation = isNegotiable(agreement.category) && involved;
 
   return (
     <li
@@ -75,7 +80,7 @@ export function AgreementItem({
             )}
           </div>
           <div className="flex shrink-0 gap-0.5">
-            {canEdit && (
+            {canEdit && !negotiationOpen && (
               <Button
                 variant="ghost"
                 size="icon-xs"
@@ -103,6 +108,15 @@ export function AgreementItem({
             )}
           </div>
         </div>
+      )}
+      {showNegotiation && !editing && (
+        <AgreementNegotiation
+          lang={lang}
+          agreement={agreement}
+          members={members}
+          currentUserId={currentUserId}
+          copy={copy}
+        />
       )}
       <AgreementParticipants
         lang={lang}

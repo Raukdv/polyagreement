@@ -1,5 +1,5 @@
 import { CategoryInfo } from "@/components/agreements/category-info";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Plus, History } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -51,6 +51,7 @@ async function CategoryView({
     agreements: dict.agreements,
     notes: dict.notes,
     participants: dict.participants,
+    negotiation: dict.negotiation,
     common: dict.common,
   };
   const spaceHref = `/${lang}/spaces/${space.id}`;
@@ -112,6 +113,15 @@ async function CategoryView({
             />
           </div>
           <p className="text-sm text-muted-foreground">{copy.hint}</p>
+          {category === "negotiable" && (
+            <Link
+              href={`${spaceHref}/negotiated`}
+              className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-rb-green-800 underline-offset-4 hover:underline"
+            >
+              <History className="size-4" aria-hidden />
+              {dict.negotiated.open}
+            </Link>
+          )}
         </div>
         <a href="#new-agreement" className={cn(buttonVariants({ size: "sm" }), "lg:hidden")}>
           <Plus aria-hidden />

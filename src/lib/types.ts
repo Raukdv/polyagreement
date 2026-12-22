@@ -69,6 +69,48 @@ export type AgreementNote = {
   author: ProfileSummary | null;
 };
 
+export type NegotiationStatus = "open" | "accepted" | "rejected" | "withdrawn";
+
+export type NegotiationVote = {
+  user_id: string;
+  decision: "accept" | "reject";
+  comment: string | null;
+  created_at: string;
+};
+
+/** A proposal to change a negotiable agreement. Visible to its parties only. */
+export type NegotiationRequest = {
+  id: string;
+  proposer_id: string;
+  parent_id: string | null;
+  proposed_title: string;
+  proposed_description: string | null;
+  reason: string | null;
+  status: NegotiationStatus;
+  created_at: string;
+  resolved_at: string | null;
+  votes: NegotiationVote[];
+};
+
+/** Only negotiable agreements can be negotiated. */
+export function isNegotiable(category: AgreementCategory): boolean {
+  return category === "negotiable";
+}
+
+/** An accepted negotiation: the agreement before and after. Visible to the whole space. */
+export type NegotiationLogEntry = {
+  id: string;
+  agreement_id: string;
+  agreement_title: string;
+  proposer_id: string | null;
+  old_title: string;
+  old_description: string | null;
+  new_title: string;
+  new_description: string | null;
+  accepted_by: string[];
+  created_at: string;
+};
+
 export type Agreement = {
   id: string;
   space_id: string;
@@ -82,6 +124,8 @@ export type Agreement = {
   participants: AgreementParticipant[];
   /** Only the notes the current user may read (RLS). */
   notes: AgreementNote[];
+  /** Latest negotiation request, if the current user is a party (RLS). */
+  negotiation: NegotiationRequest | null;
 };
 
 export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount"> & {
@@ -106,7 +150,15 @@ export function displayName(profile: ProfileSummary | null | undefined): string 
   return profile.email?.split("@")[0] ?? "—";
 }
 
-export const NOTIFICATION_TYPES = ["space_added", "agreement_added", "base_added", "note_added"] as const;
+export const NOTIFICATION_TYPES = [
+  "space_added",
+  "agreement_added",
+  "base_added",
+  "note_added",
+  "negotiation_requested",
+  "negotiation_accepted",
+  "negotiation_rejected",
+] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
 /** One notification, ready for the bell (names resolved, no emails). */

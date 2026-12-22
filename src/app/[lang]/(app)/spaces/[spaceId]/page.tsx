@@ -3,13 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CategoryCard } from "@/components/agreements/category-card";
+import { NegotiatedLink } from "@/components/agreements/negotiated-link";
 import { MembersPanel } from "@/components/spaces/members-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { getSession, getSpace } from "@/lib/dal";
+import { getSession, getSpace, getNegotiationLog } from "@/lib/dal";
 import { AGREEMENT_CATEGORIES } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +43,11 @@ async function SpaceDetail({
   params: Promise<{ spaceId: string }>;
 }) {
   const { spaceId } = await params;
-  const [space, { userId }] = await Promise.all([getSpace(lang, spaceId), getSession()]);
+  const [space, { userId }, negotiated] = await Promise.all([
+    getSpace(lang, spaceId),
+    getSession(),
+    getNegotiationLog(lang, spaceId),
+  ]);
   if (!userId) notFound();
   const isOwner = space.owner_id === userId;
 
@@ -67,6 +72,13 @@ async function SpaceDetail({
               agreements={space.agreements.filter((a) => a.category === category)}
             />
           ))}
+          <NegotiatedLink
+            lang={lang}
+            spaceId={space.id}
+            count={negotiated.length}
+            copy={dict.negotiated}
+            className="md:col-span-2"
+          />
         </div>
         <div className="lg:order-none">
           <MembersPanel

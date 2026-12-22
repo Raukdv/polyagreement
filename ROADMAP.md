@@ -33,13 +33,13 @@ Estado: ✅ hecho · 🔜 siguiente · 🗓️ planificado · ❓ falta decidir
 
 ### 1.2 Notificaciones
 - Campana con contador en la cabecera.
-- Avisos: te añaden a un espacio o a un acuerdo, nuevo acuerdo base en tu espacio, nota nueva en un acuerdo donde participas. Las peticiones de negociación y los recordatorios se sumarán en sus fases.
+- Avisos: te añaden a un espacio o a un acuerdo, nuevo acuerdo base en tu espacio, nota nueva en un acuerdo donde participas, propuestas de negociación y sus respuestas. Los recordatorios se sumarán en su fase.
 - Reglas: no avisar a quien hizo la acción, sin duplicados, se marcan como leídas al abrir lo que avisan.
 - Las genera la base de datos, nunca el navegador.
 
 ---
 
-## 🔜 Fase 2 — Negociar
+## ✅ Fase 2 — Negociar (hecho)
 
 ### 2.1 Peticiones de negociación
 - En un negociable, cualquier persona del acuerdo puede proponer un texto nuevo y explicar el motivo.
@@ -49,14 +49,15 @@ Estado: ✅ hecho · 🔜 siguiente · 🗓️ planificado · ❓ falta decidir
 ### 2.2 Sección "Negociados"
 - Historial de cada negociación aprobada: texto anterior frente al nuevo, con las diferencias marcadas, fecha y quién aceptó.
 
-❓ Por decidir:
-- ¿Solo en Negociables o también en otras categorías?
-- ¿Un rechazo cierra la petición o se puede contraproponer?
-- ¿Las peticiones caducan?
+Decidido:
+- Solo en Negociables (lo no negociable y los límites no se cambian negociando).
+- Un rechazo cierra la petición; cualquiera de las partes puede contraproponer.
+- Las peticiones no caducan; quien propone puede retirarlas.
+- Una petición abierta por acuerdo; mientras tanto el acuerdo no se puede editar.
 
 ---
 
-## 🗓️ Fase 3 — Recordatorios
+## 🔜 Fase 3 — Recordatorios
 
 - Recordatorios para una fecha (por ejemplo, "revisar este acuerdo mañana").
 - Llegan como notificación en la app; por correo cuando exista la Fase 4.

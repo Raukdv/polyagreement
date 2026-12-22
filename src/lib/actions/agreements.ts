@@ -83,6 +83,8 @@ export async function updateAgreement(_prev: ActionState, formData: FormData): P
     .eq("id", parsed.data.agreementId)
     .select("id");
 
+  // 55006: an open negotiation locks the agreement (database trigger).
+  if (error?.code === "55006") return fail(dict.negotiation.editLocked);
   if (error) return fail(dict.errors.generic);
   if (!data?.length) return fail(dict.errors.notFound);
 

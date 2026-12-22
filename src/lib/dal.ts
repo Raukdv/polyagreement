@@ -9,6 +9,9 @@ import type {
   AgreementCategory,
   AgreementNote,
   AppNotification,
+  NegotiationLogEntry,
+  NegotiationRequest,
+  NegotiationVote,
   NotificationFeed,
   NotificationType,
   AgreementParticipant,
@@ -131,13 +134,19 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
                     profiles!agreements_author_id_fkey ( first_name, last_name, email ),
                     agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email ) ),
                     agreement_notes ( id, agreement_id, author_id, body, is_private, created_at, updated_at,
-                                      profiles ( first_name, last_name, email ) ) )`,
+                                      profiles ( first_name, last_name, email ) ),
+                    negotiation_requests ( id, proposer_id, parent_id, proposed_title, proposed_description,
+                                           reason, status, created_at, resolved_at,
+                                           negotiation_votes ( user_id, decision, comment, created_at ) ) )`,
     )
     .eq("id", spaceId)
     .order("created_at", { referencedTable: "space_members", ascending: true })
     .order("created_at", { referencedTable: "agreements", ascending: true })
     .order("created_at", { referencedTable: "agreements.agreement_participants", ascending: true })
     .order("created_at", { referencedTable: "agreements.agreement_notes", ascending: true })
+    // Only the latest request per agreement (open, or the last one closed).
+    .order("created_at", { referencedTable: "agreements.negotiation_requests", ascending: false })
+    .limit(1, { referencedTable: "agreements.negotiation_requests" })
     .maybeSingle();
 
   if (error) throw new Error(error.message);
@@ -174,6 +183,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
         author: one<ProfileSummary>(n.profiles),
       }),
     ),
+    negotiation: toNegotiation(a.negotiation_requests),
   }));
 
   return {
@@ -185,6 +195,42 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     members,
     agreements,
   };
+}
+
+type NegotiationRow = Omit<NegotiationRequest, "votes"> & { negotiation_votes: NegotiationVote[] | null };
+
+function toNegotiation(rows: NegotiationRow[] | null | undefined): NegotiationRequest | null {
+  const row = rows?.[0];
+  if (!row) return null;
+  const { negotiation_votes, ...rest } = row;
+  return {
+    ...rest,
+    votes: [...(negotiation_votes ?? [])].sort((x, y) => x.created_at.localeCompare(y.created_at)),
+  };
+}
+
+/**
+ * Accepted negotiations of a space, newest first ("Negotiated" section).
+ * RLS: every member of the space.
+ */
+export async function getNegotiationLog(lang: Locale, spaceId: string): Promise<NegotiationLogEntry[]> {
+  if (!z.uuid().safeParse(spaceId).success) notFound();
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase
+    .from("negotiation_log")
+    .select(
+      `id, agreement_id, proposer_id, old_title, old_description, new_title, new_description,
+       accepted_by, created_at, agreements ( title )`,
+    )
+    .eq("space_id", spaceId)
+    .order("created_at", { ascending: false })
+    .overrideTypes<(Omit<NegotiationLogEntry, "agreement_title"> & { agreements: { title: string } | null })[], { merge: false }>();
+
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(({ agreements, ...entry }) => ({
+    ...entry,
+    agreement_title: agreements?.title ?? entry.new_title,
+  }));
 }
 
 const NOTIFICATIONS_LIMIT = 20;

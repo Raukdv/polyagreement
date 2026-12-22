@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Handshake, MessageSquare, UserPlus, Users, type LucideIcon } from "lucide-react";
+import { Bell, CircleCheck, CircleX, Handshake, MessageSquare, Scale, UserPlus, Users, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
@@ -17,6 +17,9 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   agreement_added: { icon: Users, tone: "bg-rb-violet-100 text-rb-violet-800" },
   base_added: { icon: Handshake, tone: "bg-rb-blue-100 text-rb-blue-800" },
   note_added: { icon: MessageSquare, tone: "bg-rb-orange-100 text-rb-orange-800" },
+  negotiation_requested: { icon: Scale, tone: "bg-rb-yellow-100 text-rb-yellow-800" },
+  negotiation_accepted: { icon: CircleCheck, tone: "bg-rb-green-100 text-rb-green-800" },
+  negotiation_rejected: { icon: CircleX, tone: "bg-rb-red-100 text-rb-red-800" },
 };
 
 type Copy = Dictionary["notifications"];

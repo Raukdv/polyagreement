@@ -35,6 +35,8 @@
 - [ ] PDF bonito y detallado del espacio (`@react-pdf/renderer`, esqueleto propio).
 - [ ] Agente IA de revisión (ortografía, sugerencias, duplicados/contradicciones), gratis y con control de uso.
 
+- [ ] Probar a mano NeuroRelate, PolyLife y Blend (funciones, precios, idiomas, privacidad) para afinar diferencias.
+
 Preguntas para el usuario antes de empezar:
 - ¿"Sender" es sender.net? ¿Hay dominio propio para enviar correo?
 - Negociación: ¿solo Negociables? ¿Un rechazo cierra la petición? ¿Caduca?

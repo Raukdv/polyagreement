@@ -39,6 +39,33 @@
 - Avisos (pendiente/enlace caducado) usan `rb-yellow`.
 - Sin modo oscuro por ahora (no hay selector de tema; `.dark` de shadcn sin tocar).
 
+## Competencia / mercado (búsqueda web 2026-12-21)
+
+Fuentes mayormente páginas de los propios productos y fichas de tiendas: tomar como orientativo. El buscador usado es de EE. UU.; las tiendas de apps no se revisaron a fondo.
+
+- **EE. UU. / inglés (lo más cercano):**
+  - **NeuroRelate** (neurorelate.app): herramienta para escribir acuerdos (límites, horarios, qué hacer en momentos difíciles) como documento vivo que se actualiza; guías para poliamor y parejas neurodivergentes; también para terapeutas; plan gratis. **Competidor más directo.**
+  - **PolyLife** (polylife.co): citas + gestión de pareja(s): constelaciones, calendario compartido con conflictos, acuerdos co-escritos, check-ins de seguridad. (Existió "The Poly Life", app de 2014 con calendario/chat.)
+  - **Blend** (tryblend.app): app de citas ENM; su web dice que permite redactar acuerdos compartidos, firmados y que evolucionan (no confirmado en su página de soporte).
+  - **Nymph**: citas; acuerdos/límites en el perfil. **#Open**: comunidad/citas ENM, sin función de acuerdos confirmada. "Relationship Menu" (iOS): sin detalle.
+  - Apps de pareja genéricas (Cupla, Avocado, Taskbuddy, apps de preguntas): calendario, tareas, conversación; no gestionan acuerdos.
+- **Europa:** no se encontró app dedicada.
+  - Plantillas legales de "relationship contract" (Genie AI para Alemania e Inglaterra/Gales): documentos estáticos, foco legal.
+  - España: **Gorkarekin** "Mapa de Acuerdos Conscientes" (test web con deslizadores sí/no para negociar límites; monogamia, abiertas, poliamor, anarquía relacional). Psicólogos recomiendan registro escrito + revisiones periódicas.
+- **Latinoamérica / Venezuela:** no se encontró app dedicada a acuerdos.
+  - Contenido en español: artículos y cursos (p. ej. Gotitas de Poliamor), apps de pareja de preguntas o tareas.
+  - Venezuela: nada específico.
+  - Brasil: cultura de los "combinados"; parejas usan "contratos" en documentos y los revisan cuando algo falla → necesidad real sin herramienta.
+- **Profesional:** "working agreements" de equipo = plantillas (Confluence/Atlassian Team Playbook, ClickUp Docs, Backlog). Sin flujo de negociación ni historial de cambios.
+
+**Hueco que puede ocupar PolyAgreement:**
+- En español (y es/en), sin estar atado a una app de citas.
+- Espacios con N personas, no solo parejas; participantes por acuerdo; 4 categorías claras.
+- Negociación con aceptación de todas las partes + historial "Negociados" (no se vio en ningún competidor).
+- Mismo modelo para acuerdos profesionales; PDF exportable.
+
+Pendiente: probar a mano NeuroRelate, PolyLife y Blend (funciones reales, precios, idiomas, privacidad).
+
 ## Backlog pedido el 2026-12-21 (investigación inicial)
 
 Orden sugerido (de menos a más dependencias): globos informativos → notificaciones → peticiones de negociación + "Negociados" → recordatorios → correo con Sender → PDF → agente IA.

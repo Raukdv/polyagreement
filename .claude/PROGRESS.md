@@ -2,6 +2,11 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Estudio rápido de competencia
+
+- Búsqueda web de apps/webs con el mismo concepto en EE. UU., Europa, Latinoamérica y Venezuela (+ Brasil y herramientas profesionales). Resultado en NOTES.md → "Competencia / mercado".
+- Lo más cercano: NeuroRelate, PolyLife, Blend (inglés). En español/Latinoamérica/Venezuela no se encontró app dedicada.
+
 ## 2026-12-21 — Backlog nuevo + investigación inicial
 
 - Usuario hizo push. Pidió anotar para mañana: agente IA gratis, PDF, correo con Sender, globos informativos, notificaciones, negociación + "Negociados", recordatorios.

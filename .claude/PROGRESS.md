@@ -2,6 +2,11 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Favicon con el logo
+
+- Pedido del usuario: el logo de la cabecera (cuadro redondeado con arcoíris suave + `Handshake` de lucide) como icono general.
+- `src/app/icon.svg` (degradado `bg-rainbow-soft` a 135° en hex, trazos de lucide), `src/app/favicon.ico` (reemplaza el de Next; PNG 16/32/48 dentro del ICO, generado con sharp), `src/app/apple-icon.png` (180×180, a sangre: iOS redondea). Next añade los `<link>` solos (verificado con `next start`: favicon.ico, icon.svg `sizes="any"`, apple-touch-icon).
+
 ## 2026-12-22 — Bug: trigger de recordatorios desplegado era un borrador antiguo
 
 - Al probar el correo, `run_due_reminders()` devolvía 0 aunque se forzaba `next_run_on = current_date`. Causa (verificado en la BD con `pg_get_functiondef`): el `schedule_space_reminder` desplegado era una versión anterior que en todo UPDATE restauraba `next_run_on` y `last_sent_at` antiguos. Efecto latente grave: el job no podía reprogramar → un recordatorio vencido se enviaría **cada día**.

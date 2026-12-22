@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — "Corregir este acuerdo" + explicación + diff legible
+
+- Probado por el usuario en producción: "Aplicar" funciona (insignias "Aplicada"). Las sugerencias sin botón eran detalles > 500 caracteres (se envían recortados).
+- Explicación en esas tarjetas: detalle largo revisado en parte (`partialNote`) o cambio demasiado grande (`manualNote`).
+- Botón "Corregir este acuerdo" (solo el autor; gasta 1 de las 5 revisiones): `fixAgreement` envía ese acuerdo completo (título + detalles hasta 4000) con un prompt propio (ortografía: solo errores; claridad: solo lo confuso), valida cada campo como en la revisión (Levenshtein en ortografía) y guarda `{ agreementId, type, fixes[] }`. Caché por hash (texto + tipo + modelo): mismo texto → sin coste. La página muestra cada corrección con diff y "Aplicar"; también la encuentra después de aplicada (texto actual = corrección) para mostrar "Aplicada" y no volver a ofrecer el botón.
+- Migración `20261228000000_agreement_fixes.sql`: `space_reviews.kind` ('space' | 'agreement', por defecto 'space'); `start_space_review` recreada con `p_kind` (default) y misma cuota compartida. "Última revisión" filtra `kind = 'space'`. **Hay que ejecutarla antes de desplegar** (el código filtra por `kind`).
+- `applyReviewFix` admite las dos fuentes (issue de revisión o campo de corrección de acuerdo). Acciones refactorizadas con `reserve()` / `release()`.
+- Diff inline: margen entre lo tachado y lo añadido (antes "estaestá").
+- Probado con respuestas simuladas (detalle de 783 caracteres enviado completo con saltos de línea; reescritura como ortografía rechazada; claridad aceptada; forma inválida → 0 correcciones). `tsc`, `lint`, `next build` OK.
+
 ## 2026-12-22 — Revisión con IA: respuestas cortadas y diagnóstico
 
 - En producción la primera revisión v2 falló con "failed" (sin detalle: no había log). Causa probable: la salida v2 (campo completo por corrección) supera `max_completion_tokens` y el JSON llega cortado (en modo JSON Groq responde 400 `json_validate_failed` con `failed_generation`).

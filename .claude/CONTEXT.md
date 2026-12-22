@@ -58,3 +58,9 @@ Guías heredadas del proyecto InfoManager en [`../guides/`](../guides/):
 - 2026-12-21 — Tipos de espacio: `relationship`, `professional`, `other`.
 - 2026-12-21 — Categorías técnicas: `base`, `negotiable`, `non_negotiable`, `boundary`
   (visible: Acuerdos base / Negociables / No negociables / Límites — Base agreements / Negotiables / Non-negotiables / Boundaries).
+
+## Entornos
+
+- Producción (demo): https://polyagreement.vercel.app (Vercel Hobby, región iad1).
+- Repo: https://github.com/Raukdv/polyagreement (público, rama `main`; cada push a `main` despliega).
+- Local: `npm run dev` en http://localhost:3000 con `.env.local`.

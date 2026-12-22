@@ -2,6 +2,12 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Deploy en Vercel Hobby
+
+- Usuario desplegó desde el panel de Vercel: https://polyagreement.vercel.app (región `iad1`, HTTPS + HSTS).
+- Verificado con curl: `/`→`/es`; portada, login, signup y forgot-password 200; `/es/spaces` y `/es/profile` sin sesión → login; `/es/nope` 404; `/en/reset-password` sin sesión muestra "enlace no válido"; `/auth/callback` sin código → login con error. Versión con la paleta arcoíris (última).
+- Variables y URLs de Auth en Supabase las configuró el usuario (no verificables desde fuera).
+
 ## 2026-12-21 — Repo en GitHub revisado
 
 - Remoto `origin` = github.com/Raukdv/polyagreement, **público**, rama `main`. El usuario ya había subido todo: local y remoto iguales (`9222eb2`).

@@ -8,7 +8,8 @@
 - [ ] Probar flujo completo en local: registro → crear espacio → acuerdos → añadir segunda cuenta como miembro → salir/quitar.
 - [x] Primer commit en `main` (37c0302).
 - [x] Repo remoto (GitHub Raukdv/polyagreement, público).
-- [ ] Deploy en Vercel Hobby + configurar URLs de Auth en Supabase para el dominio de Vercel.
+- [x] Deploy en Vercel Hobby: https://polyagreement.vercel.app
+- [ ] Probar en producción: registro/login, recuperación de contraseña (enlace debe llevar al dominio de Vercel, no a localhost).
 
 - [x] Ejecutar `supabase/migrations/20261222000000_agreement_participants_and_notes.sql` en el SQL Editor.
 - [x] Probar personas por acuerdo + notas con 2 cuentas.

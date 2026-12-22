@@ -3,12 +3,12 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/dal";
-import { AGREEMENT_CATEGORIES, takesParticipants, type ActionState } from "@/lib/types";
+import { AGREEMENT_CATEGORIES, AGREEMENT_DETAILS_MAX, takesParticipants, type ActionState } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
 
 const contentSchema = z.object({
   title: z.string().min(1).max(200),
-  description: z.string().max(4000),
+  description: z.string().max(AGREEMENT_DETAILS_MAX),
 });
 
 const createSchema = contentSchema.extend({

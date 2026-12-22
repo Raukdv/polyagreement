@@ -246,3 +246,12 @@ export type SpaceReview = {
   created_at: string;
   result: ReviewResult;
 };
+
+/** Most characters an agreement's details can have (form, actions, database). */
+export const AGREEMENT_DETAILS_MAX = 4000;
+/**
+ * Details up to this length go whole into a space AI review, so its fixes
+ * apply directly. Longer details are sent cut, and fixing them takes a
+ * separate "Fix this agreement" request (one more daily review).
+ */
+export const AI_DETAILS_LIMIT = 500;

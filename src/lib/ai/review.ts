@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import {
   AGREEMENT_CATEGORIES,
+  AGREEMENT_DETAILS_MAX,
+  AI_DETAILS_LIMIT,
   REVIEW_ISSUE_TYPES,
   type Agreement,
   type ReviewFix,
@@ -31,10 +33,10 @@ const MAX_OUTPUT_TOKENS = 4_000;
 /** Characters of agreement text per review (~3k tokens), to fit free-tier limits. */
 const INPUT_BUDGET = 9_000;
 /** Details longer than this are sent cut in a space review (no one-click fix). */
-export const DETAILS_MAX = 500;
+export const DETAILS_MAX = AI_DETAILS_LIMIT;
 const MAX_ISSUES = 20;
 const TITLE_MAX = 200;
-const DETAILS_LIMIT = 4_000;
+const DETAILS_LIMIT = AGREEMENT_DETAILS_MAX;
 /** A spelling fix may edit at most this share of the characters; more is a rewrite. */
 const SPELLING_MAX_CHANGE = 0.25;
 

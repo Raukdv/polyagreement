@@ -2,11 +2,11 @@
 
 import { Plus } from "lucide-react";
 import { useActionState, useId, useRef } from "react";
+import { DetailsField } from "@/components/agreements/details-field";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -34,13 +34,13 @@ function Fields({ copy, defaults }: { copy: Copy; defaults?: Pick<Agreement, "ti
         aria-label={copy.agreements.titleField}
         className="h-9"
       />
-      <Textarea
+      <DetailsField
         name="description"
-        maxLength={4000}
         rows={3}
         defaultValue={defaults?.description ?? ""}
         placeholder={copy.agreements.detailsPlaceholder}
         aria-label={copy.agreements.detailsField}
+        copy={copy.agreements}
       />
     </>
   );
@@ -87,13 +87,13 @@ export function NewAgreementForm({
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={detailsId}>{copy.agreements.detailsField}</Label>
-        <Textarea
+        <DetailsField
           id={detailsId}
           name="description"
-          maxLength={4000}
           rows={6}
           placeholder={copy.agreements.detailsPlaceholder}
           className="min-h-32"
+          copy={copy.agreements}
         />
       </div>
 

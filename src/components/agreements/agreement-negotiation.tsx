@@ -6,6 +6,7 @@ import { ChangeComparison } from "@/components/agreements/change-comparison";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DetailsField } from "@/components/agreements/details-field";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
@@ -147,14 +148,14 @@ function ProposeForm({
         placeholder={copy.agreements.titlePlaceholder}
         className="h-9 bg-background"
       />
-      <Textarea
+      <DetailsField
         name="description"
-        maxLength={4000}
         rows={3}
         defaultValue={defaults.description ?? ""}
         aria-label={copy.agreements.detailsField}
         placeholder={copy.agreements.detailsPlaceholder}
         className="bg-background"
+        copy={copy.agreements}
       />
       <Textarea
         name="reason"

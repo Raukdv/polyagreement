@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { requireUser } from "@/lib/dal";
-import type { ActionState } from "@/lib/types";
+import { AGREEMENT_DETAILS_MAX, type ActionState } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
 
 type DbError = { code?: string; message?: string } | null;
@@ -24,7 +24,7 @@ function negotiationError(dict: Dictionary, error: NonNullable<DbError>): Action
 const proposeSchema = z.object({
   agreementId: z.uuid(),
   title: z.string().min(1).max(200),
-  description: z.string().max(4000),
+  description: z.string().max(AGREEMENT_DETAILS_MAX),
   reason: z.string().max(1000),
   parentId: z.uuid().nullable(),
 });

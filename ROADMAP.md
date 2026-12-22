@@ -83,7 +83,7 @@ Decidido:
 
 ---
 
-## 🧪 Fase 6 — Asistente de revisión con IA (en pruebas)
+## ✅ Fase 6 — Asistente de revisión con IA
 
 - Bajo demanda ("Revisar ahora"), en una vista propia de cada espacio: ortografía, claridad, duplicados, contradicciones y acuerdos que parecen estar en otra categoría, dentro de una categoría o entre categorías.
 - **Proveedor: Groq** (plan gratuito), un solo modelo para todo. No entrena con lo enviado y no lo guarda por defecto.

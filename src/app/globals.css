@@ -48,6 +48,81 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Rainbow pastel palette. Same lightness and chroma per step across all
+ * seven hues, so every color carries the same visual weight; only the hue
+ * changes. Steps: 50 surface · 100 chip · 200 border · 300 hover border ·
+ * 400 accent/dot · 600 strong accent · 700 text/icon (AA on 50–100) · 800 dark text.
+ * Usage: bg-rb-blue-100 text-rb-blue-700, border-l-rb-red-400, etc.
+ */
+@theme {
+  --color-rb-red-50: oklch(0.98 0.014 20);
+  --color-rb-red-100: oklch(0.95 0.04 20);
+  --color-rb-red-200: oklch(0.905 0.068 20);
+  --color-rb-red-300: oklch(0.855 0.095 20);
+  --color-rb-red-400: oklch(0.79 0.12 20);
+  --color-rb-red-600: oklch(0.6 0.14 20);
+  --color-rb-red-700: oklch(0.47 0.13 20);
+  --color-rb-red-800: oklch(0.38 0.1 20);
+  --color-rb-orange-50: oklch(0.98 0.014 55);
+  --color-rb-orange-100: oklch(0.95 0.04 55);
+  --color-rb-orange-200: oklch(0.905 0.068 55);
+  --color-rb-orange-300: oklch(0.855 0.095 55);
+  --color-rb-orange-400: oklch(0.79 0.12 55);
+  --color-rb-orange-600: oklch(0.6 0.14 55);
+  --color-rb-orange-700: oklch(0.47 0.13 55);
+  --color-rb-orange-800: oklch(0.38 0.1 55);
+  --color-rb-yellow-50: oklch(0.98 0.014 90);
+  --color-rb-yellow-100: oklch(0.95 0.04 90);
+  --color-rb-yellow-200: oklch(0.905 0.068 90);
+  --color-rb-yellow-300: oklch(0.855 0.095 90);
+  --color-rb-yellow-400: oklch(0.79 0.12 90);
+  --color-rb-yellow-600: oklch(0.6 0.14 90);
+  --color-rb-yellow-700: oklch(0.47 0.13 90);
+  --color-rb-yellow-800: oklch(0.38 0.1 90);
+  --color-rb-green-50: oklch(0.98 0.014 150);
+  --color-rb-green-100: oklch(0.95 0.04 150);
+  --color-rb-green-200: oklch(0.905 0.068 150);
+  --color-rb-green-300: oklch(0.855 0.095 150);
+  --color-rb-green-400: oklch(0.79 0.12 150);
+  --color-rb-green-600: oklch(0.6 0.14 150);
+  --color-rb-green-700: oklch(0.47 0.13 150);
+  --color-rb-green-800: oklch(0.38 0.1 150);
+  --color-rb-teal-50: oklch(0.98 0.014 195);
+  --color-rb-teal-100: oklch(0.95 0.04 195);
+  --color-rb-teal-200: oklch(0.905 0.068 195);
+  --color-rb-teal-300: oklch(0.855 0.095 195);
+  --color-rb-teal-400: oklch(0.79 0.12 195);
+  --color-rb-teal-600: oklch(0.6 0.14 195);
+  --color-rb-teal-700: oklch(0.47 0.13 195);
+  --color-rb-teal-800: oklch(0.38 0.1 195);
+  --color-rb-blue-50: oklch(0.98 0.014 250);
+  --color-rb-blue-100: oklch(0.95 0.04 250);
+  --color-rb-blue-200: oklch(0.905 0.068 250);
+  --color-rb-blue-300: oklch(0.855 0.095 250);
+  --color-rb-blue-400: oklch(0.79 0.12 250);
+  --color-rb-blue-600: oklch(0.6 0.14 250);
+  --color-rb-blue-700: oklch(0.47 0.13 250);
+  --color-rb-blue-800: oklch(0.38 0.1 250);
+  --color-rb-violet-50: oklch(0.98 0.014 300);
+  --color-rb-violet-100: oklch(0.95 0.04 300);
+  --color-rb-violet-200: oklch(0.905 0.068 300);
+  --color-rb-violet-300: oklch(0.855 0.095 300);
+  --color-rb-violet-400: oklch(0.79 0.12 300);
+  --color-rb-violet-600: oklch(0.6 0.14 300);
+  --color-rb-violet-700: oklch(0.47 0.13 300);
+  --color-rb-violet-800: oklch(0.38 0.1 300);
+}
+
+/* Rainbow strip for small brand accents (logo, header line). Never behind text. */
+@utility bg-rainbow {
+  background-image: linear-gradient(90deg, var(--color-rb-red-400), var(--color-rb-orange-400), var(--color-rb-yellow-400), var(--color-rb-green-400), var(--color-rb-teal-400), var(--color-rb-blue-400), var(--color-rb-violet-400));
+}
+
+@utility bg-rainbow-soft {
+  background-image: linear-gradient(135deg, var(--color-rb-red-200), var(--color-rb-orange-200), var(--color-rb-yellow-200), var(--color-rb-green-200), var(--color-rb-teal-200), var(--color-rb-blue-200), var(--color-rb-violet-200));
+}
+
 :root {
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -55,18 +130,18 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.47 0.17 285);
+  --primary: oklch(0.5 0.15 295);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
+  --secondary: oklch(0.965 0.01 300);
+  --secondary-foreground: oklch(0.25 0.02 300);
+  --muted: oklch(0.97 0.006 300);
+  --muted-foreground: oklch(0.53 0.015 300);
+  --accent: oklch(0.965 0.01 300);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.7 0.12 285);
+  --border: oklch(0.92 0.008 300);
+  --input: oklch(0.9 0.01 300);
+  --ring: oklch(0.79 0.12 300);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);

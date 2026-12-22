@@ -1,18 +1,19 @@
-import { ArrowRight, Fence, Handshake, House, MessagesSquare, ShieldAlert } from "lucide-react";
+import { ArrowRight, House } from "lucide-react";
 import Link from "next/link";
+import { CATEGORY_META } from "@/components/agreements/category-meta";
 import { Brand } from "@/components/brand";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { cn } from "@/lib/utils";
 
-/** Category colors, as a quiet nod to what the app holds. */
+/** The four category tiles, as a quiet nod to what the app holds. */
 const TILES = [
-  { icon: Handshake, className: "bg-sky-100 text-sky-700 -rotate-6" },
-  { icon: MessagesSquare, className: "bg-amber-100 text-amber-700 rotate-3" },
-  { icon: ShieldAlert, className: "bg-rose-100 text-rose-700 -rotate-3" },
-  { icon: Fence, className: "bg-violet-100 text-violet-700 rotate-6" },
-];
+  { category: "base", tilt: "-rotate-6" },
+  { category: "negotiable", tilt: "rotate-3" },
+  { category: "non_negotiable", tilt: "-rotate-3" },
+  { category: "boundary", tilt: "rotate-6" },
+] as const;
 
 /** Localized 404 page body, shared by the not-found boundaries. */
 export function NotFoundView({ lang, dict }: { lang: Locale; dict: Dictionary }) {
@@ -25,14 +26,17 @@ export function NotFoundView({ lang, dict }: { lang: Locale; dict: Dictionary })
       <main className="flex flex-1 items-center justify-center px-4 pb-16">
         <div className="flex w-full max-w-lg flex-col items-center gap-6 text-center">
           <div className="flex gap-2" aria-hidden>
-            {TILES.map(({ icon: Icon, className }, i) => (
-              <span
-                key={i}
-                className={cn("flex size-12 items-center justify-center rounded-2xl shadow-sm sm:size-14", className)}
-              >
-                <Icon className="size-5 sm:size-6" />
-              </span>
-            ))}
+            {TILES.map(({ category, tilt }) => {
+              const { icon: Icon, chip } = CATEGORY_META[category];
+              return (
+                <span
+                  key={category}
+                  className={cn("flex size-12 items-center justify-center rounded-2xl shadow-sm sm:size-14", chip, tilt)}
+                >
+                  <Icon className="size-5 sm:size-6" />
+                </span>
+              );
+            })}
           </div>
 
           <div className="flex flex-col gap-3">

@@ -16,7 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
+      <header className="sticky top-0 z-30 bg-background/85 backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <Brand href={`/${lang}/spaces`} name={dict.common.appName} />
           <div className="flex items-center gap-2">
@@ -26,6 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </Suspense>
           </div>
         </div>
+        <div aria-hidden className="h-0.5 bg-rainbow opacity-70" />
       </header>
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-16">{children}</main>
     </>

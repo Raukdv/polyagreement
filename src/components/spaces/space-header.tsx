@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { deleteSpace } from "@/lib/actions/spaces";
+import { RAINBOW, hueFor } from "@/lib/rainbow";
 import type { SpaceKind } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type Props = {
   lang: Locale;
@@ -45,6 +47,15 @@ export function SpaceHeader({ lang, space, isOwner, copy }: Props) {
 
   return (
     <header className="flex items-start gap-3">
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-12 shrink-0 items-center justify-center rounded-2xl text-xl font-semibold uppercase",
+          RAINBOW[hueFor(space.id)].chip,
+        )}
+      >
+        {space.name.slice(0, 1)}
+      </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold tracking-tight break-words">{space.name}</h1>

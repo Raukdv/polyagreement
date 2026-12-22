@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { removeMember } from "@/lib/actions/spaces";
+import { RAINBOW, hueFor } from "@/lib/rainbow";
 import { displayName, type SpaceMember } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type Props = {
   lang: Locale;
@@ -32,7 +34,7 @@ export function MembersPanel({ lang, dict, spaceId, members, currentUserId, isOw
 
           return (
             <li key={member.user_id} className="flex items-center gap-3 rounded-xl bg-muted/50 px-3 py-2">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-medium text-primary uppercase">
+              <span className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-medium uppercase", RAINBOW[hueFor(member.user_id)].chip)}>
                 {name.slice(0, 1)}
               </span>
               <div className="min-w-0 flex-1">

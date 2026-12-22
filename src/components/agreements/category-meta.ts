@@ -1,45 +1,21 @@
-import { Handshake, MessagesSquare, ShieldAlert, Fence, type LucideIcon } from "lucide-react";
+import { Fence, Handshake, MessagesSquare, ShieldAlert, type LucideIcon } from "lucide-react";
+import { RAINBOW, type HueClasses, type RainbowHue } from "@/lib/rainbow";
 import type { AgreementCategory } from "@/lib/types";
 
-type CategoryStyle = {
-  icon: LucideIcon;
-  /** Soft background + text for chips and icon badges. */
-  chip: string;
-  /** Left accent border for cards. */
-  accent: string;
-  /** Small bullet in previews. */
-  dot: string;
-  /** Border on hover/focus for access cards. */
-  hover: string;
+type CategoryStyle = HueClasses & { icon: LucideIcon; hue: RainbowHue };
+
+/**
+ * Each category keeps one fixed hue of the rainbow. Red, yellow, blue and
+ * violet are far apart, so the four read as different at a glance. Spaces
+ * and people get a stable hue from the whole rainbow (see hueFor).
+ */
+const CATEGORY_HUES: Record<AgreementCategory, { icon: LucideIcon; hue: RainbowHue }> = {
+  base: { icon: Handshake, hue: "blue" },
+  negotiable: { icon: MessagesSquare, hue: "yellow" },
+  non_negotiable: { icon: ShieldAlert, hue: "red" },
+  boundary: { icon: Fence, hue: "violet" },
 };
 
-export const CATEGORY_META: Record<AgreementCategory, CategoryStyle> = {
-  base: {
-    icon: Handshake,
-    chip: "bg-sky-100 text-sky-800",
-    accent: "border-l-sky-400",
-    dot: "bg-sky-400",
-    hover: "hover:border-sky-300 focus-visible:border-sky-300",
-  },
-  negotiable: {
-    icon: MessagesSquare,
-    chip: "bg-amber-100 text-amber-800",
-    accent: "border-l-amber-400",
-    dot: "bg-amber-400",
-    hover: "hover:border-amber-300 focus-visible:border-amber-300",
-  },
-  non_negotiable: {
-    icon: ShieldAlert,
-    chip: "bg-rose-100 text-rose-800",
-    accent: "border-l-rose-400",
-    dot: "bg-rose-400",
-    hover: "hover:border-rose-300 focus-visible:border-rose-300",
-  },
-  boundary: {
-    icon: Fence,
-    chip: "bg-violet-100 text-violet-800",
-    accent: "border-l-violet-400",
-    dot: "bg-violet-400",
-    hover: "hover:border-violet-300 focus-visible:border-violet-300",
-  },
-};
+export const CATEGORY_META = Object.fromEntries(
+  Object.entries(CATEGORY_HUES).map(([category, { icon, hue }]) => [category, { icon, hue, ...RAINBOW[hue] }]),
+) as Record<AgreementCategory, CategoryStyle>;

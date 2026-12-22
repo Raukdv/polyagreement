@@ -36,7 +36,7 @@ async function ResetPassword({ lang, dict }: { lang: Locale; dict: Dictionary })
   if (!allowed) {
     return (
       <div className="flex flex-col gap-4">
-        <p className="flex gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-pretty text-amber-900" role="alert">
+        <p className="flex gap-2 rounded-xl border border-rb-yellow-200 bg-rb-yellow-50 p-4 text-sm text-pretty text-rb-yellow-800" role="alert">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           {dict.password.invalidLink}
         </p>

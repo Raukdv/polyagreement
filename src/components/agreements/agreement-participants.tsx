@@ -8,7 +8,9 @@ import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { addParticipant, removeParticipant } from "@/lib/actions/agreements";
+import { RAINBOW, hueFor } from "@/lib/rainbow";
 import { displayName, initialActionState, type Agreement, type SpaceMember } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 type Copy = { participants: Dictionary["participants"]; common: Dictionary["common"] };
 
@@ -41,7 +43,8 @@ export function AgreementParticipants({ lang, agreement, members, currentUserId,
     <div className="mt-2 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-1.5">
         <Users className="size-3.5 text-muted-foreground" aria-label={copy.participants.title} />
-        <span className="rounded-full bg-muted px-2 py-0.5 text-xs">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs">
+          <span aria-hidden className={cn("size-1.5 rounded-full", RAINBOW[hueFor(agreement.author_id)].dot)} />
           {displayName(agreement.author)}{" "}
           <span className="text-muted-foreground">({copy.participants.author})</span>
         </span>
@@ -105,7 +108,8 @@ function ParticipantChip({
   const label = isSelf ? copy.participants.leave : `${copy.participants.remove}: ${name}`;
 
   return (
-    <span className="inline-flex items-center gap-0.5 rounded-full bg-muted py-0.5 pr-0.5 pl-2 text-xs">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted py-0.5 pr-0.5 pl-2 text-xs">
+      <span aria-hidden className={cn("size-1.5 rounded-full", RAINBOW[hueFor(userId)].dot)} />
       {name}
       {canRemove ? (
         <form action={action} className="contents">

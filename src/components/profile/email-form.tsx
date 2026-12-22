@@ -46,7 +46,7 @@ export function EmailForm({ lang, email, pendingEmail, copy }: Props) {
           <span className="min-w-0 truncate font-medium">{email}</span>
         </p>
         {pendingEmail && (
-          <p className="flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          <p className="flex items-center gap-2 rounded-lg bg-rb-yellow-50 px-3 py-2 text-sm text-rb-yellow-800">
             <Clock className="size-4 shrink-0" aria-hidden />
             <span>{copy.emailPendingNotice}</span>
             <span className="min-w-0 truncate font-medium">{pendingEmail}</span>

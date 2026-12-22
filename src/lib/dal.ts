@@ -15,6 +15,7 @@ import type {
   NotificationFeed,
   NotificationType,
   SpaceReminder,
+  SpaceReview,
   AgreementParticipant,
   ProfileSettings,
   ProfileSummary,
@@ -247,6 +248,34 @@ export async function getMyReminder(lang: Locale, spaceId: string): Promise<Spac
     .overrideTypes<SpaceReminder | null, { merge: false }>();
   if (error) throw new Error(error.message);
   return data;
+}
+
+/**
+ * The signed-in person's latest finished AI review of a space and how many
+ * reviews they have left in the rolling 24 hours.
+ */
+export async function getMyReview(
+  lang: Locale,
+  spaceId: string,
+): Promise<{ review: SpaceReview | null; left: number }> {
+  if (!z.uuid().safeParse(spaceId).success) notFound();
+  const { supabase, userId } = await requireUser(lang);
+  const [{ data, error }, { data: left, error: leftError }] = await Promise.all([
+    supabase
+      .from("space_reviews")
+      .select("id, content_hash, lang, model, created_at, result")
+      .eq("space_id", spaceId)
+      .eq("user_id", userId)
+      .eq("status", "done")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .overrideTypes<SpaceReview | null, { merge: false }>(),
+    supabase.rpc("space_reviews_left"),
+  ]);
+  if (error) throw new Error(error.message);
+  if (leftError) throw new Error(leftError.message);
+  return { review: data, left: typeof left === "number" ? left : 0 };
 }
 
 const NOTIFICATIONS_LIMIT = 20;

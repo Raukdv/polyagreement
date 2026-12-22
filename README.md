@@ -20,6 +20,7 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
    - `20261224000000_negotiations.sql` (negotiation requests on negotiables + "Negotiated" log)
    - `20261225000000_reminders.sql` (personal reminders per space; enables `pg_cron` and schedules one daily job)
    - `20261226000000_reminder_emails.sql` (reminder emails through Resend, sent by the same daily job via `pg_net`)
+   - `20261227000000_ai_reviews.sql` (AI reviews: saved results, 5 per person per 24 h, daily cleanup job)
 3. **Authentication → URL Configuration**
    - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.
@@ -36,6 +37,10 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
    ```
 
    Without them, reminders still arrive in the app's notification bell.
+7. Optional, AI review ([Groq](https://console.groq.com), free tier): create an API key and set `GROQ_API_KEY` as a
+   server env var (local `.env.local` and Vercel; never `NEXT_PUBLIC_`). Only agreement titles, details and categories
+   are sent, never names, emails or notes. Groq does not train on API data; for extra privacy, turn on
+   *Zero Data Retention* in the Groq console (Settings → Data Controls) if your plan offers it.
 
 ### 2. Local
 
@@ -48,7 +53,7 @@ npm run dev                  # http://localhost:3000 → redirects to /es
 ### 3. Vercel
 
 Import the repo, add the same env vars (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
-optionally `NEXT_PUBLIC_SITE_URL`), deploy.
+optionally `NEXT_PUBLIC_SITE_URL`, `GROQ_API_KEY`, `GROQ_MODEL`), deploy.
 
 ## Structure
 

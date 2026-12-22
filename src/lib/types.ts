@@ -196,3 +196,35 @@ export type SpaceReminder = {
   next_run_on: string;
   last_sent_at: string | null;
 };
+
+export const REVIEW_ISSUE_TYPES = ["spelling", "clarity", "duplicate", "contradiction", "category"] as const;
+export type ReviewIssueType = (typeof REVIEW_ISSUE_TYPES)[number];
+
+/** Reviews a person can ask for in any rolling 24 hours (enforced in the database). */
+export const REVIEWS_PER_DAY = 5;
+
+export type ReviewIssue = {
+  type: ReviewIssueType;
+  /** Real agreement ids, already checked against the space. */
+  agreementIds: string[];
+  message: string;
+  suggestion: string | null;
+};
+
+export type ReviewResult = {
+  summary: string;
+  issues: ReviewIssue[];
+  /** Agreements sent for review, and agreements in the space at that moment. */
+  reviewed: number;
+  total: number;
+};
+
+/** The signed-in person's latest finished review of a space. */
+export type SpaceReview = {
+  id: string;
+  content_hash: string;
+  lang: string;
+  model: string | null;
+  created_at: string;
+  result: ReviewResult;
+};

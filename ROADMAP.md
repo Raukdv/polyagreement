@@ -83,17 +83,12 @@ Decidido:
 
 ---
 
-## 🔜 Fase 6 — Asistente de revisión con IA
+## 🧪 Fase 6 — Asistente de revisión con IA (en pruebas)
 
-- Bajo demanda ("Revisar espacio"): ortografía, sugerencias de redacción y aviso de acuerdos duplicados o que se contradicen, dentro de una categoría o entre categorías.
-- **Privacidad primero**: son acuerdos personales.
-  - Duplicados y parecidos se detectan dentro de Supabase, sin enviar el texto a terceros.
-  - Para ortografía y sugerencias, solo un proveedor gratuito que no entrene con lo enviado.
-  - Nunca se envían nombres ni correos. Aviso y consentimiento antes del primer uso.
-- **Sin gastos sorpresa**: solo al pulsar el botón, resultado guardado (no se repite si nada cambió) y cuota diaria por persona.
-
-❓ Por decidir:
-- ¿Se acepta enviar el texto de los acuerdos a un proveedor externo que no entrena, o solo el análisis dentro de Supabase?
+- Bajo demanda ("Revisar ahora"), en una vista propia de cada espacio: ortografía, claridad, duplicados, contradicciones y acuerdos que parecen estar en otra categoría, dentro de una categoría o entre categorías.
+- **Proveedor: Groq** (plan gratuito), un solo modelo para todo. No entrena con lo enviado y no lo guarda por defecto.
+- **Privacidad primero**: solo se envían títulos, detalles y categorías de los acuerdos, con identificadores cortos. Nunca nombres, correos, notas ni ids reales. Aviso visible antes de revisar; el resultado solo lo ve quien lo pidió.
+- **Sin gastos sorpresa**: solo al pulsar el botón; si nada cambió se muestra la revisión guardada sin gastar; 5 revisiones por persona cada 24 h y un tope global diario; texto y respuesta acotados para caber en el plan gratuito.
 
 ---
 

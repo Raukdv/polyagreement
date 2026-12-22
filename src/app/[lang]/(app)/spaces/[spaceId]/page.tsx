@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CategoryCard } from "@/components/agreements/category-card";
 import { NegotiatedLink } from "@/components/agreements/negotiated-link";
+import { ReviewLink } from "@/components/review/review-link";
 import { MembersPanel } from "@/components/spaces/members-panel";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
@@ -74,13 +75,8 @@ async function SpaceDetail({
               agreements={space.agreements.filter((a) => a.category === category)}
             />
           ))}
-          <NegotiatedLink
-            lang={lang}
-            spaceId={space.id}
-            count={negotiated.length}
-            copy={dict.negotiated}
-            className="md:col-span-2"
-          />
+          <NegotiatedLink lang={lang} spaceId={space.id} count={negotiated.length} copy={dict.negotiated} />
+          <ReviewLink lang={lang} spaceId={space.id} copy={dict.review} />
         </div>
         <div className="flex flex-col gap-4 lg:order-none">
           <MembersPanel

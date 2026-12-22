@@ -2,6 +2,11 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — ROADMAP.md
+
+- Creado `ROADMAP.md` (raíz, público, en español) a partir del backlog del 2026-12-21: Fase 0 MVP hecho; fases 1–6 (globos + notificaciones, negociación + Negociados, recordatorios, correo Sender, PDF, IA); "Más adelante"; decisiones pendientes; diferenciación frente a competencia. Enlazado desde README.md.
+- Si cambia el orden o el alcance del backlog, actualizar también ROADMAP.md.
+
 ## 2026-12-21 — Estudio rápido de competencia
 
 - Búsqueda web de apps/webs con el mismo concepto en EE. UU., Europa, Latinoamérica y Venezuela (+ Brasil y herramientas profesionales). Resultado en NOTES.md → "Competencia / mercado".

@@ -2,6 +2,14 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Involucrados pueden sumar personas a un acuerdo
+
+- Situación previa (comprobada en RLS): cualquier miembro ya crea sus propios acuerdos y al crearlos puede involucrar a cualquier otro miembro; después solo autor o creador del espacio añadían/quitaban; cada quien puede salirse.
+- Decisiones del usuario: (1) también las personas ya involucradas en un acuerdo pueden sumar a otros miembros; quitar a otros sigue siendo del autor/creador; (2) al espacio solo añade su creador (sin cambios); (3) **sin aceptar/rechazar**: se añade directo, aviso en la campana, puede salirse (coherente con "espacio para documentar lo ya hablado").
+- Migración `20261229000000_participants_add_by_involved.sql`: helper `is_agreement_participant()` (definer, la política lee su propia tabla) y política de insert `can_manage_agreement OR is_agreement_participant`. Los acuerdos base siguen sin involucrados (trigger existente); la FK compuesta exige que sea miembro.
+- UI: `AgreementParticipants` separa `canAdd` (autor, creador o involucrado → botón +) de `canManage` (quitar a otros).
+- `tsc`, `lint`, `next build` OK. Pendiente: ejecutar migración y prueba con 2 cuentas.
+
 ## 2026-12-22 — Contador de caracteres en los detalles (límite de la IA)
 
 - Pedido del usuario: contador en el formulario de los acuerdos que avise del límite útil para la IA. Aclarado: el umbral que cuesta una revisión extra es **500** (la revisión del espacio envía detalles completos solo hasta ahí); 4000 es el máximo.

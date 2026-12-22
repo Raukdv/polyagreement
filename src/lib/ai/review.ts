@@ -27,11 +27,11 @@ const PROMPT_VERSION = 2;
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const TIMEOUT_MS = 45_000;
-const MAX_OUTPUT_TOKENS = 3_000;
+const MAX_OUTPUT_TOKENS = 4_000;
 /** Characters of agreement text per review (~3k tokens), to fit free-tier limits. */
 const INPUT_BUDGET = 9_000;
 const DETAILS_MAX = 500;
-const MAX_ISSUES = 25;
+const MAX_ISSUES = 20;
 const TITLE_MAX = 200;
 const DETAILS_LIMIT = 4_000;
 /** A spelling fix may edit at most this share of the characters; more is a rewrite. */
@@ -159,21 +159,33 @@ const outputSchema = z.object({
     .catch([]),
 });
 
-/** Finds the JSON object in the reply, even if the model wrapped it in text. */
-function extractJson(content: string): unknown {
-  const text = content.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+function tryParse(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
-    const start = text.indexOf("{");
-    const end = text.lastIndexOf("}");
-    if (start === -1 || end <= start) return null;
-    try {
-      return JSON.parse(text.slice(start, end + 1));
-    } catch {
-      return null;
-    }
+    return null;
   }
+}
+
+/**
+ * Finds the JSON object in the reply, even if the model wrapped it in text or
+ * the reply was cut off: then it keeps the issues that arrived complete.
+ */
+function extractJson(content: string): unknown {
+  const text = content.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  const start = text.indexOf("{");
+  if (start === -1) return null;
+  const whole = tryParse(text) ?? tryParse(text.slice(start, text.lastIndexOf("}") + 1));
+  if (whole) return whole;
+
+  // Cut off: close the issues list after the last complete issue.
+  let end = text.lastIndexOf("}");
+  for (let tries = 0; end > start && tries < 200; tries++) {
+    const salvaged = tryParse(`${text.slice(start, end + 1)}]}`);
+    if (salvaged) return salvaged;
+    end = text.lastIndexOf("}", end - 1);
+  }
+  return null;
 }
 
 /**
@@ -226,7 +238,10 @@ function toFix(
 
 function toResult(raw: unknown, input: ReviewInput): ReviewResult {
   const parsed = outputSchema.safeParse(raw);
-  if (!parsed.success) throw new ReviewError("failed");
+  if (!parsed.success) {
+    console.error("AI review: reply did not match the expected shape");
+    throw new ReviewError("failed");
+  }
 
   const issues: ReviewIssue[] = [];
   for (const issue of parsed.data.issues) {
@@ -260,15 +275,18 @@ export async function runReview(input: ReviewInput, lang: Locale): Promise<Revie
   const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey) throw new ReviewError("not_configured");
 
+  const model = reviewModel();
   let response: Response;
   try {
     response = await fetch(GROQ_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        model: reviewModel(),
+        model,
         temperature: 0.2,
         max_completion_tokens: MAX_OUTPUT_TOKENS,
+        // Reasoning models spend output tokens thinking; keep it short.
+        ...(model.startsWith("openai/gpt-oss") ? { reasoning_effort: "low" } : {}),
         response_format: { type: "json_object" },
         messages: [
           { role: "system", content: systemPrompt(lang) },
@@ -284,16 +302,30 @@ export async function runReview(input: ReviewInput, lang: Locale): Promise<Revie
 
   if (response.status === 429 || response.status >= 500) throw new ReviewError("busy");
   if (!response.ok) {
-    // Status only: the body may echo the request.
-    console.error(`AI review: Groq answered ${response.status}`);
+    const body = (await response.json().catch(() => null)) as {
+      error?: { code?: string; type?: string; failed_generation?: string };
+    } | null;
+    // Codes only, never messages: they may echo the agreements.
+    console.error(
+      `AI review: Groq answered ${response.status} (${body?.error?.code ?? body?.error?.type ?? "no code"})`,
+    );
+    // JSON mode rejects a reply cut off by the token limit, but returns it.
+    const partial = body?.error?.failed_generation ? extractJson(body.error.failed_generation) : null;
+    if (partial) return toResult(partial, input);
     throw new ReviewError("failed");
   }
 
   const data = (await response.json().catch(() => null)) as {
-    choices?: { message?: { content?: string | null } }[];
+    choices?: { message?: { content?: string | null }; finish_reason?: string }[];
+    usage?: { prompt_tokens?: number; completion_tokens?: number };
   } | null;
-  const content = data?.choices?.[0]?.message?.content;
-  if (!content) throw new ReviewError("failed");
-
-  return toResult(extractJson(content), input);
+  const choice = data?.choices?.[0];
+  const raw = choice?.message?.content ? extractJson(choice.message.content) : null;
+  if (!raw) {
+    console.error(
+      `AI review: unreadable reply (finish ${choice?.finish_reason ?? "?"}, tokens in ${data?.usage?.prompt_tokens ?? "?"} / out ${data?.usage?.completion_tokens ?? "?"})`,
+    );
+    throw new ReviewError("failed");
+  }
+  return toResult(raw, input);
 }

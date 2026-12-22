@@ -86,3 +86,60 @@ export async function deleteAgreement(_prev: ActionState, formData: FormData): P
   refresh();
   return ok(dict.agreements.deleted);
 }
+
+const participantSchema = z.object({
+  agreementId: z.uuid(),
+  userId: z.uuid(),
+});
+
+function readParticipant(formData: FormData) {
+  return participantSchema.safeParse({
+    agreementId: str(formData, "agreementId"),
+    userId: str(formData, "userId"),
+  });
+}
+
+/** Author or space owner involves another space member in an agreement. */
+export async function addParticipant(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const parsed = readParticipant(formData);
+  if (!parsed.success) return fail(dict.errors.invalid);
+
+  const { supabase } = await requireUser(lang);
+  // space_id is filled in by a database trigger from the agreement.
+  const { error } = await supabase.from("agreement_participants").insert({
+    agreement_id: parsed.data.agreementId,
+    user_id: parsed.data.userId,
+  });
+
+  if (error) {
+    if (error.code === "23505") return fail(dict.participants.already);
+    if (error.code === "42501") return fail(dict.errors.notAllowed);
+    if (error.code === "23503") return fail(dict.participants.notMember);
+    return fail(dict.errors.generic);
+  }
+
+  refresh();
+  return ok(dict.participants.added);
+}
+
+/** Author or space owner removes someone; a participant can remove themselves. */
+export async function removeParticipant(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const parsed = readParticipant(formData);
+  if (!parsed.success) return fail(dict.errors.invalid);
+
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase
+    .from("agreement_participants")
+    .delete()
+    .eq("agreement_id", parsed.data.agreementId)
+    .eq("user_id", parsed.data.userId)
+    .select("user_id");
+
+  if (error) return fail(dict.errors.generic);
+  if (!data?.length) return fail(dict.errors.notAllowed);
+
+  refresh();
+  return ok(dict.participants.removed);
+}

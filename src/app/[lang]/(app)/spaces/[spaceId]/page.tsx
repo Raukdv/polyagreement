@@ -89,6 +89,7 @@ async function SpaceDetail({
               spaceId={space.id}
               category={category}
               agreements={space.agreements.filter((a) => a.category === category)}
+              members={space.members}
               currentUserId={userId}
               isOwner={isOwner}
             />

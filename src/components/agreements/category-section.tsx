@@ -3,7 +3,7 @@ import { AgreementItem } from "@/components/agreements/agreement-item";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import type { Agreement, AgreementCategory } from "@/lib/types";
+import type { Agreement, AgreementCategory, SpaceMember } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -12,15 +12,17 @@ type Props = {
   spaceId: string;
   category: AgreementCategory;
   agreements: Agreement[];
+  members: SpaceMember[];
   currentUserId: string;
   isOwner: boolean;
 };
 
-export function CategorySection({ lang, dict, spaceId, category, agreements, currentUserId, isOwner }: Props) {
+export function CategorySection({ lang, dict, spaceId, category, agreements, members, currentUserId, isOwner }: Props) {
   const meta = CATEGORY_META[category];
   const Icon = meta.icon;
   const copy = dict.agreements.categories[category];
   const formCopy = { agreements: dict.agreements, common: dict.common };
+  const itemCopy = { ...formCopy, notes: dict.notes, participants: dict.participants };
 
   return (
     <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
@@ -52,7 +54,10 @@ export function CategorySection({ lang, dict, spaceId, category, agreements, cur
                 accent={meta.accent}
                 canEdit={isAuthor}
                 canDelete={isAuthor || isOwner}
-                copy={formCopy}
+                members={members}
+                currentUserId={currentUserId}
+                isOwner={isOwner}
+                copy={itemCopy}
               />
             );
           })}

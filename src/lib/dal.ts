@@ -6,6 +6,8 @@ import type { Locale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import type {
   Agreement,
+  AgreementNote,
+  AgreementParticipant,
   ProfileSummary,
   SpaceDetail,
   SpaceKind,
@@ -79,11 +81,16 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
       `id, owner_id, name, description, kind,
        space_members ( user_id, role, created_at, profiles ( first_name, last_name, email ) ),
        agreements ( id, space_id, author_id, category, title, description, created_at, updated_at,
-                    profiles ( first_name, last_name, email ) )`,
+                    profiles!agreements_author_id_fkey ( first_name, last_name, email ),
+                    agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email ) ),
+                    agreement_notes ( id, agreement_id, author_id, body, is_private, created_at, updated_at,
+                                      profiles ( first_name, last_name, email ) ) )`,
     )
     .eq("id", spaceId)
     .order("created_at", { referencedTable: "space_members", ascending: true })
     .order("created_at", { referencedTable: "agreements", ascending: true })
+    .order("created_at", { referencedTable: "agreements.agreement_participants", ascending: true })
+    .order("created_at", { referencedTable: "agreements.agreement_notes", ascending: true })
     .maybeSingle();
 
   if (error) throw new Error(error.message);
@@ -104,6 +111,22 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     description: a.description,
     updated_at: a.updated_at,
     author: one<ProfileSummary>(a.profiles),
+    participants: (a.agreement_participants ?? []).map(
+      (p): AgreementParticipant => ({ user_id: p.user_id, profile: one<ProfileSummary>(p.profiles) }),
+    ),
+    // RLS already hides notes the user may not read.
+    notes: (a.agreement_notes ?? []).map(
+      (n): AgreementNote => ({
+        id: n.id,
+        agreement_id: n.agreement_id,
+        author_id: n.author_id,
+        body: n.body,
+        is_private: n.is_private,
+        created_at: n.created_at,
+        updated_at: n.updated_at,
+        author: one<ProfileSummary>(n.profiles),
+      }),
+    ),
   }));
 
   return {

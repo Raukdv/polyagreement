@@ -1,14 +1,16 @@
 "use client";
 
-import { Pencil, Trash2 } from "lucide-react";
+import { Lock, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { EditAgreementForm } from "@/components/agreements/agreement-form";
+import { AgreementNotes } from "@/components/agreements/agreement-notes";
+import { AgreementParticipants } from "@/components/agreements/agreement-participants";
 import { ConfirmAction } from "@/components/confirm-action";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { deleteAgreement } from "@/lib/actions/agreements";
-import { displayName, type Agreement } from "@/lib/types";
+import { displayName, takesParticipants, type Agreement, type SpaceMember } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -17,11 +19,35 @@ type Props = {
   accent: string;
   canEdit: boolean;
   canDelete: boolean;
-  copy: { agreements: Dictionary["agreements"]; common: Dictionary["common"] };
+  members: SpaceMember[];
+  currentUserId: string;
+  isOwner: boolean;
+  copy: {
+    agreements: Dictionary["agreements"];
+    notes: Dictionary["notes"];
+    participants: Dictionary["participants"];
+    common: Dictionary["common"];
+  };
 };
 
-export function AgreementItem({ lang, agreement, accent, canEdit, canDelete, copy }: Props) {
+export function AgreementItem({
+  lang,
+  agreement,
+  accent,
+  canEdit,
+  canDelete,
+  members,
+  currentUserId,
+  isOwner,
+  copy,
+}: Props) {
   const [editing, setEditing] = useState(false);
+  const isAuthor = agreement.author_id === currentUserId;
+  // UI hint only; RLS is what actually hides the notes.
+  const involved =
+    !takesParticipants(agreement.category) ||
+    isAuthor ||
+    agreement.participants.some((p) => p.user_id === currentUserId);
 
   return (
     <li className={cn("rounded-xl border border-l-4 bg-background p-3", accent)}>
@@ -36,9 +62,11 @@ export function AgreementItem({ lang, agreement, accent, canEdit, canDelete, cop
                 {agreement.description}
               </p>
             )}
-            <p className="mt-2 text-xs text-muted-foreground">
-              {copy.agreements.by} {displayName(agreement.author)}
-            </p>
+            {!takesParticipants(agreement.category) && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {copy.agreements.by} {displayName(agreement.author)}
+              </p>
+            )}
           </div>
           <div className="flex shrink-0 gap-0.5">
             {canEdit && (
@@ -69,6 +97,29 @@ export function AgreementItem({ lang, agreement, accent, canEdit, canDelete, cop
             )}
           </div>
         </div>
+      )}
+      <AgreementParticipants
+        lang={lang}
+        agreement={agreement}
+        members={members}
+        currentUserId={currentUserId}
+        canManage={isAuthor || isOwner}
+        copy={copy}
+      />
+      {involved ? (
+        <AgreementNotes
+          lang={lang}
+          agreementId={agreement.id}
+          notes={agreement.notes}
+          currentUserId={currentUserId}
+          isOwner={isOwner}
+          copy={copy}
+        />
+      ) : (
+        <p className="mt-2 flex items-center gap-1.5 border-t pt-2 text-xs text-muted-foreground">
+          <Lock className="size-3.5" aria-hidden />
+          {copy.participants.notesLocked}
+        </p>
       )}
     </li>
   );

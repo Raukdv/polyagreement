@@ -26,6 +26,27 @@ export type SpaceMember = {
   profile: ProfileSummary | null;
 };
 
+export type AgreementParticipant = {
+  user_id: string;
+  profile: ProfileSummary | null;
+};
+
+/** Base agreements apply to the whole space; the rest involve specific people. */
+export function takesParticipants(category: AgreementCategory): boolean {
+  return category !== "base";
+}
+
+export type AgreementNote = {
+  id: string;
+  agreement_id: string;
+  author_id: string;
+  body: string;
+  is_private: boolean;
+  created_at: string;
+  updated_at: string;
+  author: ProfileSummary | null;
+};
+
 export type Agreement = {
   id: string;
   space_id: string;
@@ -35,6 +56,10 @@ export type Agreement = {
   description: string | null;
   updated_at: string;
   author: ProfileSummary | null;
+  /** People involved besides the author. Always empty for base agreements. */
+  participants: AgreementParticipant[];
+  /** Only the notes the current user may read (RLS). */
+  notes: AgreementNote[];
 };
 
 export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount"> & {

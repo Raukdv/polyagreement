@@ -19,12 +19,23 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
    - `20261223000000_notifications.sql` (in-app notifications, created by database triggers)
    - `20261224000000_negotiations.sql` (negotiation requests on negotiables + "Negotiated" log)
    - `20261225000000_reminders.sql` (personal reminders per space; enables `pg_cron` and schedules one daily job)
+   - `20261226000000_reminder_emails.sql` (reminder emails through Resend, sent by the same daily job via `pg_net`)
 3. **Authentication → URL Configuration**
    - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.
 4. Optional for a private demo: **Authentication → Sign In / Providers → Email** → turn off *Confirm email*.
    Supabase's built-in email sender only allows a few emails per hour.
 5. **Project Settings → API**: copy the project URL and the publishable key.
+6. Optional, reminder emails ([Resend](https://resend.com), free plan): verify your domain in Resend, create an API key
+   with *sending access*, then store three secrets in **Supabase Vault** from the SQL Editor (never in code):
+
+   ```sql
+   select vault.create_secret('<resend-api-key>', 'resend_api_key');
+   select vault.create_secret('PolyAgreement <reminders@your-domain.com>', 'email_from');
+   select vault.create_secret('https://<your-vercel-domain>', 'site_url');
+   ```
+
+   Without them, reminders still arrive in the app's notification bell.
 
 ### 2. Local
 

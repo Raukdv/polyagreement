@@ -2,7 +2,7 @@
 
 PolyAgreement es una app web para registrar y mantener vivos los acuerdos de una relación (o de un equipo): acuerdos base, negociables, no negociables y límites, agrupados por espacios con una o varias personas.
 
-- Demo: https://polyagreement.vercel.app
+- Demo: https://poly.lngeneralservices.com
 - Stack: Next.js 16 + Supabase (RLS en todas las tablas) en Vercel.
 - Regla de oro: **coste 0** (Vercel Hobby + Supabase Free + servicios con plan gratuito). Uso personal y de un grupo pequeño.
 
@@ -66,18 +66,16 @@ Decidido:
 
 ---
 
-## 🔜 Fase 4 — Correo propio
+## ✅ Fase 4 — Correo propio (hecho)
 
-- Enviar los correos desde un servicio propio (Sender, plan gratuito): los de inicio de sesión de Supabase y los de la app (notificaciones, recordatorios).
-- Sube el límite de correos por hora, que hoy es muy bajo.
-
-❓ Por decidir:
-- Confirmar que el servicio es sender.net.
-- Hace falta un **dominio propio** para enviar (un `*.vercel.app` no sirve como remitente).
+- Los recordatorios llegan también por correo, con Resend (plan gratuito) desde un dominio propio verificado.
+- Un único envío por día con todos los correos y un tope diario, para no gastar la cuota.
+- La clave del servicio vive cifrada en Supabase, nunca en el código.
+- Más adelante: enviar también los correos de inicio de sesión y recuperación por el mismo servicio.
 
 ---
 
-## 🗓️ Fase 5 — Exportar a PDF
+## 🔜 Fase 5 — Exportar a PDF
 
 - PDF cuidado y detallado de un espacio: portada (espacio, fecha, personas), las 4 categorías con sus acuerdos, personas y notas compartidas (nunca las privadas) y el historial de negociados.
 - Generado en el servidor sin navegador interno (más ligero y fiable en Vercel), con los colores de la app.

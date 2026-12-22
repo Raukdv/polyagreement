@@ -295,7 +295,7 @@ export const es = {
     turnOffDescription: "Dejarás de recibirlo. Puedes activarlo de nuevo cuando quieras.",
     on: "Activo",
     next: "Próximo: {date}",
-    delivery: "Llega como aviso en la campana. El envío por correo se activará más adelante.",
+    delivery: "Llega como aviso en la campana y a tu correo.",
     enabled: "Recordatorio activado",
     saved: "Recordatorio actualizado",
     disabled: "Recordatorio desactivado",

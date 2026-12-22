@@ -297,7 +297,7 @@ export const en: Dictionary = {
     turnOffDescription: "You'll stop getting it. You can turn it on again anytime.",
     on: "On",
     next: "Next: {date}",
-    delivery: "It arrives as a notification in the bell. Email delivery will come later.",
+    delivery: "It arrives in the notification bell and in your email.",
     enabled: "Reminder turned on",
     saved: "Reminder updated",
     disabled: "Reminder turned off",

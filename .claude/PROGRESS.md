@@ -2,6 +2,17 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Editar espacio + página de perfil
+
+- Editar espacio (solo creador): lápiz junto al título → formulario en la misma página (nombre, tipo, descripción). `SpaceHeader` (cliente) reemplaza la cabecera; `updateSpace` en `src/lib/actions/spaces.ts`; campos compartidos crear/editar (`SpaceFields` en `create-space-form.tsx`).
+- Perfil `/[lang]/profile`: nombre, apellido (opcional), correo solo lectura, idioma preferido.
+  - `updateProfile` (`src/lib/actions/profile.ts`) actualiza metadata de auth (el trigger `handle_user_updated` copia nombres desde ahí) y luego `profiles`. Si cambia el idioma, redirige a `/<nuevo>/profile` (el proxy guarda la cookie).
+  - `getProfileSettings` en `dal.ts`; tipo `ProfileSettings`.
+  - Cabecera: el nombre (icono en móvil) enlaza al perfil.
+- Proxy protege ahora `/spaces` y `/profile` (`PROTECTED_PREFIXES`, coincidencia exacta o con `/`).
+- `tsc`, `lint`, `next build` OK. Smoke test: `/es/profile` y `/es/spaces/x/base` sin sesión → login.
+- Probado por el usuario: funciona.
+
 ## 2026-12-21 — Vista independiente por categoría
 
 - Pedido: en la página del espacio, las 4 categorías se veían raras con acuerdos largos dentro. Ahora son cards de acceso a una vista propia.

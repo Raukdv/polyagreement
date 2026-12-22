@@ -16,6 +16,7 @@ import type {
   NotificationType,
   SpaceReminder,
   SpaceReview,
+  AgreementFix,
   AgreementParticipant,
   ProfileSettings,
   ProfileSummary,
@@ -257,25 +258,38 @@ export async function getMyReminder(lang: Locale, spaceId: string): Promise<Spac
 export async function getMyReview(
   lang: Locale,
   spaceId: string,
-): Promise<{ review: SpaceReview | null; left: number }> {
+): Promise<{ review: SpaceReview | null; left: number; agreementFixes: AgreementFix[] }> {
   if (!z.uuid().safeParse(spaceId).success) notFound();
   const { supabase, userId } = await requireUser(lang);
-  const [{ data, error }, { data: left, error: leftError }] = await Promise.all([
+  const [{ data, error }, { data: left, error: leftError }, { data: fixes, error: fixesError }] = await Promise.all([
     supabase
       .from("space_reviews")
       .select("id, content_hash, lang, model, created_at, result")
       .eq("space_id", spaceId)
       .eq("user_id", userId)
+      .eq("kind", "space")
       .eq("status", "done")
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle()
       .overrideTypes<SpaceReview | null, { merge: false }>(),
     supabase.rpc("space_reviews_left"),
+    // "Fix this agreement" corrections of this space.
+    supabase
+      .from("space_reviews")
+      .select("id, content_hash, result")
+      .eq("space_id", spaceId)
+      .eq("user_id", userId)
+      .eq("kind", "agreement")
+      .eq("status", "done")
+      .order("created_at", { ascending: false })
+      .limit(50)
+      .overrideTypes<AgreementFix[], { merge: false }>(),
   ]);
   if (error) throw new Error(error.message);
   if (leftError) throw new Error(leftError.message);
-  return { review: data, left: typeof left === "number" ? left : 0 };
+  if (fixesError) throw new Error(fixesError.message);
+  return { review: data, left: typeof left === "number" ? left : 0, agreementFixes: fixes ?? [] };
 }
 
 const NOTIFICATIONS_LIMIT = 20;

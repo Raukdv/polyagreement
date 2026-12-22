@@ -229,6 +229,14 @@ export type ReviewResult = {
   total: number;
 };
 
+/** "Fix this agreement": the AI correction of one whole agreement. */
+export type AgreementFix = {
+  id: string;
+  /** Hash of the agreement text it was made from; another hash means it changed. */
+  content_hash: string;
+  result: { agreementId: string; type: "spelling" | "clarity"; fixes: ReviewFix[] };
+};
+
 /** The signed-in person's latest finished review of a space. */
 export type SpaceReview = {
   id: string;

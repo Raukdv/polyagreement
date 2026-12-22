@@ -18,7 +18,14 @@ export function TextDiff({ before, after, side, className }: Props) {
         if (part.kind === "same") return <span key={index}>{part.text}</span>;
         if (side !== "after" && part.kind === "removed") {
           return (
-            <del key={index} className="rounded-sm bg-rb-red-100 text-rb-red-800 decoration-rb-red-600/60">
+            <del
+              key={index}
+              className={cn(
+                "rounded-sm bg-rb-red-100 text-rb-red-800 decoration-rb-red-600/60",
+                // Inline view: a gap so "esta" + "está" do not read as one word.
+                side === "both" && "me-1",
+              )}
+            >
               {part.text}
             </del>
           );

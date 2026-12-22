@@ -4,12 +4,13 @@ import { Suspense } from "react";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
 import { TextDiff } from "@/components/agreements/text-diff";
 import { ApplyFix } from "@/components/review/apply-fix";
+import { FixAgreementButton } from "@/components/review/fix-agreement-button";
 import { ReviewForm } from "@/components/review/review-form";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { buildReviewInput, normalizeText } from "@/lib/ai/review";
+import { buildAgreementFixInput, buildReviewInput, DETAILS_MAX, normalizeText } from "@/lib/ai/review";
 import { getMyReview, getSession, getSpace } from "@/lib/dal";
 import { RAINBOW, type RainbowHue } from "@/lib/rainbow";
 import {
@@ -17,6 +18,7 @@ import {
   REVIEWS_PER_DAY,
   categorySlug,
   type Agreement,
+  type AgreementFix,
   type ReviewFix,
   type ReviewIssueType,
 } from "@/lib/types";
@@ -52,7 +54,7 @@ async function ReviewView({
   params: Promise<{ spaceId: string }>;
 }) {
   const { spaceId } = await params;
-  const [space, { review, left }, { userId }] = await Promise.all([
+  const [space, { review, left, agreementFixes }, { userId }] = await Promise.all([
     getSpace(lang, spaceId),
     getMyReview(lang, spaceId),
     getSession(),
@@ -204,12 +206,28 @@ async function ReviewView({
                             userId={userId}
                           />
                         ) : (
-                          issue.suggestion && (
-                            <p className="rounded-xl bg-muted/50 px-3 py-2 text-sm break-words">
-                              <span className="font-medium">{t.suggestion}: </span>
-                              {issue.suggestion}
-                            </p>
-                          )
+                          <>
+                            {issue.suggestion && (
+                              <p className="rounded-xl bg-muted/50 px-3 py-2 text-sm break-words">
+                                <span className="font-medium">{t.suggestion}: </span>
+                                {issue.suggestion}
+                              </p>
+                            )}
+                            {(issue.type === "spelling" || issue.type === "clarity") &&
+                              issue.agreementIds.length === 1 && (
+                                <WholeAgreementFix
+                                  lang={lang}
+                                  dict={dict}
+                                  reviewId={review.id}
+                                  index={issues.indexOf(issue)}
+                                  type={issue.type}
+                                  agreement={byId.get(issue.agreementIds[0])}
+                                  agreementFixes={agreementFixes}
+                                  userId={userId}
+                                  left={left}
+                                />
+                              )}
+                          </>
                         )}
                       </li>
                     ))}
@@ -288,6 +306,86 @@ function FixBlock({
         <TextDiff before={fix.original} after={fix.text} side="both" />
       </p>
       {footer}
+    </>
+  );
+}
+
+/**
+ * For a spelling or clarity suggestion that cannot be applied on its own:
+ * why, and "Fix this agreement" (the whole agreement, one daily request).
+ * Once there is a correction for the current text, its fixes show here.
+ */
+function WholeAgreementFix({
+  lang,
+  dict,
+  reviewId,
+  index,
+  type,
+  agreement,
+  agreementFixes,
+  userId,
+  left,
+}: {
+  lang: Locale;
+  dict: Dictionary;
+  reviewId: string;
+  index: number;
+  type: "spelling" | "clarity";
+  agreement: Agreement | undefined;
+  agreementFixes: AgreementFix[];
+  userId: string | null;
+  left: number;
+}) {
+  if (!agreement) return null;
+  const t = dict.review;
+  const long = normalizeText(agreement.description).length > DETAILS_MAX;
+  const note = <p className="text-xs text-muted-foreground">{long ? t.partialNote : t.manualNote}</p>;
+
+  // The newest correction made from the current text, or already applied to it.
+  const hash = buildAgreementFixInput(agreement, type).hash;
+  const current = (field: ReviewFix["field"]) =>
+    normalizeText(field === "title" ? agreement.title : agreement.description);
+  const done = agreementFixes.find(
+    (row) =>
+      row.result.agreementId === agreement.id &&
+      row.result.type === type &&
+      (row.content_hash === hash || row.result.fixes.some((fix) => current(fix.field) === fix.text)),
+  );
+  if (done) {
+    if (done.result.fixes.length === 0) return <p className="text-xs text-muted-foreground">{t.fixNone}</p>;
+    return done.result.fixes.map((fix, fixIndex) => (
+      <FixBlock
+        key={fix.field}
+        lang={lang}
+        dict={dict}
+        reviewId={done.id}
+        index={fixIndex}
+        fix={fix}
+        agreement={agreement}
+        userId={userId}
+      />
+    ));
+  }
+
+  if (agreement.author_id !== userId) {
+    return (
+      <>
+        {note}
+        <p className="text-xs text-muted-foreground">{t.onlyAuthor}</p>
+      </>
+    );
+  }
+  return (
+    <>
+      {note}
+      <FixAgreementButton
+        lang={lang}
+        reviewId={reviewId}
+        index={index}
+        label={t.fixButton}
+        hint={left > 0 ? t.fixCost : t.noneLeft.replace("{total}", String(REVIEWS_PER_DAY))}
+        disabled={left === 0}
+      />
     </>
   );
 }

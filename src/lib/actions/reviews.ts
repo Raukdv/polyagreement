@@ -3,16 +3,52 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import {
+  buildAgreementFixInput,
   buildReviewInput,
   isReviewConfigured,
   normalizeText,
   ReviewError,
   reviewModel,
+  runAgreementFix,
   runReview,
 } from "@/lib/ai/review";
+import type { Dictionary } from "@/i18n/get-dictionary";
 import { getSpace, requireUser } from "@/lib/dal";
-import type { ActionState, ReviewResult } from "@/lib/types";
+import type { ActionState, AgreementFix, ReviewFix, ReviewResult } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
+
+type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
+
+/**
+ * Reserves one of the person's 5 daily AI requests before calling the
+ * provider. Returns the reserved row id, or the error to show.
+ */
+async function reserve(
+  supabase: Supabase,
+  dict: Dictionary,
+  args: { spaceId: string; hash: string; lang: string; kind: "space" | "agreement" },
+): Promise<{ id: string } | { error: ActionState }> {
+  const { data, error } = await supabase.rpc("start_space_review", {
+    p_space_id: args.spaceId,
+    p_content_hash: args.hash,
+    p_lang: args.lang,
+    p_kind: args.kind,
+  });
+  if (!error && typeof data === "string") return { id: data };
+  if (error?.message === "review_quota") return { error: fail(dict.review.quota) };
+  if (error?.message === "review_global_quota") return { error: fail(dict.review.globalQuota) };
+  if (error?.code === "42501") return { error: fail(dict.errors.notAllowed) };
+  return { error: fail(dict.errors.generic) };
+}
+
+/** Releases a reserved request after a failure (it does not count) and says why. */
+async function release(supabase: Supabase, dict: Dictionary, id: string, error: unknown): Promise<ActionState> {
+  await supabase.rpc("finish_space_review", { p_review_id: id, p_model: reviewModel(), p_result: null });
+  const code = error instanceof ReviewError ? error.code : "failed";
+  if (code === "not_configured") return fail(dict.review.notConfigured);
+  if (code === "busy") return fail(dict.review.busy);
+  return fail(dict.review.failed);
+}
 
 /**
  * Reviews the space's agreements with AI for the signed-in person.
@@ -39,28 +75,20 @@ export async function reviewSpace(_prev: ActionState, formData: FormData): Promi
     .select("content_hash")
     .eq("space_id", space.id)
     .eq("user_id", userId)
+    .eq("kind", "space")
     .eq("status", "done")
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (latest?.content_hash === input.hash) return ok(t.unchanged);
 
-  const { data: reviewId, error: startError } = await supabase.rpc("start_space_review", {
-    p_space_id: space.id,
-    p_content_hash: input.hash,
-    p_lang: lang,
-  });
-  if (startError || typeof reviewId !== "string") {
-    if (startError?.message === "review_quota") return fail(t.quota);
-    if (startError?.message === "review_global_quota") return fail(t.globalQuota);
-    if (startError?.code === "42501") return fail(dict.errors.notAllowed);
-    return fail(dict.errors.generic);
-  }
+  const reserved = await reserve(supabase, dict, { spaceId: space.id, hash: input.hash, lang, kind: "space" });
+  if ("error" in reserved) return reserved.error;
 
   try {
     const result = await runReview(input, lang);
     const { data: saved, error } = await supabase.rpc("finish_space_review", {
-      p_review_id: reviewId,
+      p_review_id: reserved.id,
       p_model: reviewModel(),
       p_result: result,
     });
@@ -68,41 +96,40 @@ export async function reviewSpace(_prev: ActionState, formData: FormData): Promi
     refresh();
     return ok(result.issues.length ? t.done : t.doneClean);
   } catch (error) {
-    // A failed review does not count toward the quota.
-    await supabase.rpc("finish_space_review", { p_review_id: reviewId, p_model: reviewModel(), p_result: null });
-    const code = error instanceof ReviewError ? error.code : "failed";
-    if (code === "not_configured") return fail(t.notConfigured);
-    if (code === "busy") return fail(t.busy);
-    return fail(t.failed);
+    return release(supabase, dict, reserved.id, error);
   }
 }
 
-const applySchema = z.object({
+const issueSchema = z.object({
   reviewId: z.uuid(),
   index: z.coerce.number().int().min(0).max(100),
 });
 
 /**
- * Applies the one-click fix of one issue from the signed-in person's own
- * review. Only the agreement's author can (RLS), only while the field still
- * reads exactly as it was reviewed, and an open negotiation still locks it.
+ * "Fix this agreement": for a spelling or clarity issue whose suggestion could
+ * not be applied (for example, details too long to send whole in the space
+ * review), sends that one agreement whole and stores the safe fixes. Only its
+ * author can ask (only they could apply it); it uses one daily request, unless
+ * the same text was already corrected.
  */
-export async function applyReviewFix(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function fixAgreement(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { lang, dict } = dictFor(formData);
   const t = dict.review;
-  const parsed = applySchema.safeParse({ reviewId: str(formData, "reviewId"), index: str(formData, "index") });
+  const parsed = issueSchema.safeParse({ reviewId: str(formData, "reviewId"), index: str(formData, "index") });
   if (!parsed.success) return fail(dict.errors.invalid);
+  if (!isReviewConfigured()) return fail(t.notConfigured);
 
   const { supabase, userId } = await requireUser(lang);
   const { data: review } = await supabase
     .from("space_reviews")
     .select("space_id, result")
     .eq("id", parsed.data.reviewId)
+    .eq("kind", "space")
     .eq("status", "done")
     .maybeSingle();
   const issue = (review?.result as ReviewResult | undefined)?.issues?.[parsed.data.index];
-  const fix = issue?.fix;
-  if (!review || !issue || !fix || issue.agreementIds.length !== 1) return fail(dict.errors.notFound);
+  if (!review || !issue || issue.agreementIds.length !== 1) return fail(dict.errors.notFound);
+  if (issue.type !== "spelling" && issue.type !== "clarity") return fail(dict.errors.invalid);
 
   const { data: agreement } = await supabase
     .from("agreements")
@@ -110,6 +137,85 @@ export async function applyReviewFix(_prev: ActionState, formData: FormData): Pr
     .eq("id", issue.agreementIds[0])
     .maybeSingle();
   if (!agreement || agreement.space_id !== review.space_id) return fail(t.removedError);
+  if (agreement.author_id !== userId) return fail(t.onlyAuthor);
+
+  const input = buildAgreementFixInput(agreement, issue.type);
+
+  const { data: cached } = await supabase
+    .from("space_reviews")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("kind", "agreement")
+    .eq("status", "done")
+    .eq("content_hash", input.hash)
+    .limit(1)
+    .maybeSingle();
+  if (cached) return ok(t.fixUnchanged);
+
+  const reserved = await reserve(supabase, dict, {
+    spaceId: agreement.space_id,
+    hash: input.hash,
+    lang,
+    kind: "agreement",
+  });
+  if ("error" in reserved) return reserved.error;
+
+  try {
+    const fixes = await runAgreementFix(input);
+    const result: AgreementFix["result"] = { agreementId: agreement.id, type: issue.type, fixes };
+    const { data: saved, error } = await supabase.rpc("finish_space_review", {
+      p_review_id: reserved.id,
+      p_model: reviewModel(),
+      p_result: result,
+    });
+    if (error || saved !== true) return fail(dict.errors.generic);
+    refresh();
+    return ok(fixes.length ? t.fixReady : t.fixNone);
+  } catch (error) {
+    return release(supabase, dict, reserved.id, error);
+  }
+}
+
+/**
+ * Applies one fix from the signed-in person's own review: an issue of a space
+ * review, or one field of a "fix this agreement" result. Only the agreement's
+ * author can (RLS), only while the field still reads exactly as it was
+ * reviewed, and an open negotiation still locks it.
+ */
+export async function applyReviewFix(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const t = dict.review;
+  const parsed = issueSchema.safeParse({ reviewId: str(formData, "reviewId"), index: str(formData, "index") });
+  if (!parsed.success) return fail(dict.errors.invalid);
+
+  const { supabase, userId } = await requireUser(lang);
+  const { data: row } = await supabase
+    .from("space_reviews")
+    .select("space_id, kind, result")
+    .eq("id", parsed.data.reviewId)
+    .eq("status", "done")
+    .maybeSingle();
+  if (!row) return fail(dict.errors.notFound);
+
+  let fix: ReviewFix | null | undefined;
+  let agreementId: string | undefined;
+  if (row.kind === "agreement") {
+    const result = row.result as AgreementFix["result"];
+    fix = result?.fixes?.[parsed.data.index];
+    agreementId = result?.agreementId;
+  } else {
+    const issue = (row.result as ReviewResult | undefined)?.issues?.[parsed.data.index];
+    fix = issue?.fix;
+    agreementId = issue?.agreementIds.length === 1 ? issue.agreementIds[0] : undefined;
+  }
+  if (!fix || !agreementId) return fail(dict.errors.notFound);
+
+  const { data: agreement } = await supabase
+    .from("agreements")
+    .select("id, space_id, author_id, title, description")
+    .eq("id", agreementId)
+    .maybeSingle();
+  if (!agreement || agreement.space_id !== row.space_id) return fail(t.removedError);
   if (agreement.author_id !== userId) return fail(t.onlyAuthor);
 
   const column = fix.field === "title" ? "title" : "description";

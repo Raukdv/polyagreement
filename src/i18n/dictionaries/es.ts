@@ -325,6 +325,13 @@ export const es = {
     onlyAuthor: "Solo quien escribió el acuerdo puede aplicar el cambio.",
     locked: "Hay una negociación abierta: el acuerdo no se puede editar ahora.",
     removedError: "Ese acuerdo ya no existe.",
+    partialNote: "El detalle de este acuerdo es largo y en la revisión se envió solo en parte, así que esta sugerencia no se puede aplicar sola.",
+    manualNote: "Esta sugerencia cambia demasiado el texto para aplicarla sola.",
+    fixButton: "Corregir este acuerdo",
+    fixCost: "Envía este acuerdo completo a la IA y usa 1 de tus revisiones.",
+    fixReady: "Corrección lista: revísala y aplícala.",
+    fixNone: "La IA no encontró nada que corregir en este acuerdo.",
+    fixUnchanged: "Ya tienes la corrección de este texto.",
     removed: "Acuerdo eliminado",
     types: {
       spelling: "Ortografía",

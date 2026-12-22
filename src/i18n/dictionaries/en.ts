@@ -327,6 +327,13 @@ export const en: Dictionary = {
     onlyAuthor: "Only the person who wrote the agreement can apply the change.",
     locked: "There is an open negotiation: the agreement cannot be edited now.",
     removedError: "That agreement no longer exists.",
+    partialNote: "This agreement's details are long and the review only got part of them, so this suggestion cannot be applied on its own.",
+    manualNote: "This suggestion changes too much of the text to apply it on its own.",
+    fixButton: "Fix this agreement",
+    fixCost: "Sends this whole agreement to the AI and uses 1 of your reviews.",
+    fixReady: "Correction ready: check it and apply it.",
+    fixNone: "The AI found nothing to fix in this agreement.",
+    fixUnchanged: "You already have the correction for this text.",
     removed: "Deleted agreement",
     types: {
       spelling: "Spelling",

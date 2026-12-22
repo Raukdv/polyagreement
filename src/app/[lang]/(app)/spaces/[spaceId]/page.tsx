@@ -2,7 +2,7 @@ import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CategorySection } from "@/components/agreements/category-section";
+import { CategoryCard } from "@/components/agreements/category-card";
 import { ConfirmAction } from "@/components/confirm-action";
 import { MembersPanel } from "@/components/spaces/members-panel";
 import { Badge } from "@/components/ui/badge";
@@ -82,16 +82,13 @@ async function SpaceDetail({
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
         <div className="grid gap-4 md:grid-cols-2">
           {AGREEMENT_CATEGORIES.map((category) => (
-            <CategorySection
+            <CategoryCard
               key={category}
               lang={lang}
               dict={dict}
               spaceId={space.id}
               category={category}
               agreements={space.agreements.filter((a) => a.category === category)}
-              members={space.members}
-              currentUserId={userId}
-              isOwner={isOwner}
             />
           ))}
         </div>

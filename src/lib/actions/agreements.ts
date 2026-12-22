@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/dal";
-import { AGREEMENT_CATEGORIES, type ActionState } from "@/lib/types";
+import { AGREEMENT_CATEGORIES, takesParticipants, type ActionState } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
 
 const contentSchema = z.object({
@@ -14,6 +14,7 @@ const contentSchema = z.object({
 const createSchema = contentSchema.extend({
   spaceId: z.uuid(),
   category: z.enum(AGREEMENT_CATEGORIES),
+  participants: z.array(z.uuid()).max(100),
 });
 
 const updateSchema = contentSchema.extend({
@@ -27,19 +28,40 @@ export async function createAgreement(_prev: ActionState, formData: FormData): P
     category: str(formData, "category"),
     title: str(formData, "title"),
     description: str(formData, "description"),
+    participants: formData.getAll("participants").filter((v) => typeof v === "string"),
   });
   if (!parsed.success) return fail(dict.errors.invalid);
 
   const { supabase, userId } = await requireUser(lang);
-  const { error } = await supabase.from("agreements").insert({
-    space_id: parsed.data.spaceId,
-    author_id: userId,
-    category: parsed.data.category,
-    title: parsed.data.title,
-    description: parsed.data.description || null,
-  });
+  const { data: agreement, error } = await supabase
+    .from("agreements")
+    .insert({
+      space_id: parsed.data.spaceId,
+      author_id: userId,
+      category: parsed.data.category,
+      title: parsed.data.title,
+      description: parsed.data.description || null,
+    })
+    .select("id")
+    .single();
 
-  if (error) return fail(dict.errors.generic);
+  if (error || !agreement) return fail(dict.errors.generic);
+
+  // Base agreements apply to everyone; the author is always involved.
+  const people = takesParticipants(parsed.data.category)
+    ? [...new Set(parsed.data.participants)].filter((id) => id !== userId)
+    : [];
+
+  if (people.length > 0) {
+    const { error: peopleError } = await supabase
+      .from("agreement_participants")
+      .insert(people.map((user_id) => ({ agreement_id: agreement.id, user_id })));
+    if (peopleError) {
+      // The agreement exists: report success so the form resets (no duplicates).
+      refresh();
+      return ok(dict.agreements.createdWithoutPeople);
+    }
+  }
 
   refresh();
   return ok(dict.agreements.created);

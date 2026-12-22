@@ -50,15 +50,21 @@ export function AgreementItem({
     agreement.participants.some((p) => p.user_id === currentUserId);
 
   return (
-    <li className={cn("rounded-xl border border-l-4 bg-background p-3", accent)}>
+    <li
+      id={`agreement-${agreement.id}`}
+      className={cn(
+        "scroll-mt-24 rounded-2xl border border-l-4 bg-card p-4 shadow-sm transition-shadow target:ring-3 target:ring-ring/50",
+        accent,
+      )}
+    >
       {editing ? (
         <EditAgreementForm lang={lang} agreement={agreement} copy={copy} onDone={() => setEditing(false)} />
       ) : (
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-pretty break-words">{agreement.title}</p>
+            <h3 className="font-medium text-pretty break-words">{agreement.title}</h3>
             {agreement.description && (
-              <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground break-words">
+              <p className="mt-1.5 max-w-prose text-sm leading-relaxed whitespace-pre-line text-muted-foreground break-words">
                 {agreement.description}
               </p>
             )}

@@ -1,6 +1,22 @@
 export const AGREEMENT_CATEGORIES = ["base", "negotiable", "non_negotiable", "boundary"] as const;
 export type AgreementCategory = (typeof AGREEMENT_CATEGORIES)[number];
 
+/** URL segment for each category (/[lang]/spaces/[spaceId]/[category]). */
+const CATEGORY_SLUGS: Record<AgreementCategory, string> = {
+  base: "base",
+  negotiable: "negotiable",
+  non_negotiable: "non-negotiable",
+  boundary: "boundaries",
+};
+
+export function categorySlug(category: AgreementCategory): string {
+  return CATEGORY_SLUGS[category];
+}
+
+export function categoryFromSlug(slug: string): AgreementCategory | null {
+  return AGREEMENT_CATEGORIES.find((c) => CATEGORY_SLUGS[c] === slug) ?? null;
+}
+
 export const SPACE_KINDS = ["relationship", "professional", "other"] as const;
 export type SpaceKind = (typeof SPACE_KINDS)[number];
 

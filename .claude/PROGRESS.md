@@ -2,6 +2,13 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Bug: trigger de recordatorios desplegado era un borrador antiguo
+
+- Al probar el correo, `run_due_reminders()` devolvía 0 aunque se forzaba `next_run_on = current_date`. Causa (verificado en la BD con `pg_get_functiondef`): el `schedule_space_reminder` desplegado era una versión anterior que en todo UPDATE restauraba `next_run_on` y `last_sent_at` antiguos. Efecto latente grave: el job no podía reprogramar → un recordatorio vencido se enviaría **cada día**.
+- Migración `20261230000000_fix_reminder_trigger.sql`: recrea el trigger como en el repo (solo programa al insertar o cambiar frecuencia). Seguro porque los grants por columna ya impiden a clientes tocar `next_run_on`, `last_sent_at`, `space_id`, `user_id` (verificado).
+- Revisión de deriva de otras funciones (marcas clave): `run_due_reminders` (lote Resend, máx/ejecución), `notify` 6 args (sin la de 5), `start_space_review` 4 args, `settle_negotiation`, guard 55006 y los 2 cron jobs: coinciden.
+- Vault verificado (sin leer la key): `resend_api_key` con formato real (`re_`, 36), `site_url` = dominio propio, `email_from` con el dominio. Migración ejecutada; envío forzado: `run_due_reminders()` = 1, Resend 200, **correo recibido** (Recibidos, no spam), aviso en la campana, `next_run_on` reprogramado a +7 días y `last_sent_at` guardado (verificado en BD). Fase 4 probada de punta a punta.
+
 ## 2026-12-22 — Involucrados pueden sumar personas a un acuerdo
 
 - Situación previa (comprobada en RLS): cualquier miembro ya crea sus propios acuerdos y al crearlos puede involucrar a cualquier otro miembro; después solo autor o creador del espacio añadían/quitaban; cada quien puede salirse.

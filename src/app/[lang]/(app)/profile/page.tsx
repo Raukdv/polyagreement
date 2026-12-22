@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { EmailForm } from "@/components/profile/email-form";
 import { ProfileForm } from "@/components/profile/profile-form";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -24,11 +25,14 @@ export default async function ProfilePage() {
 async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const profile = await getProfileSettings(lang);
   return (
-    <ProfileForm
-      lang={lang}
-      profile={profile}
-      copy={{ profile: dict.profile, auth: dict.auth, common: dict.common }}
-    />
+    <div className="flex flex-col gap-6">
+      <ProfileForm
+        lang={lang}
+        profile={profile}
+        copy={{ profile: dict.profile, auth: dict.auth, common: dict.common }}
+      />
+      <EmailForm lang={lang} email={profile.email} pendingEmail={profile.pending_email} copy={dict.profile} />
+    </div>
   );
 }
 
@@ -37,6 +41,7 @@ function ProfileSkeleton() {
     <div className="flex flex-col gap-6">
       <div className="h-64 animate-pulse rounded-2xl bg-muted" />
       <div className="h-36 animate-pulse rounded-2xl bg-muted" />
+      <div className="h-72 animate-pulse rounded-2xl bg-muted" />
     </div>
   );
 }

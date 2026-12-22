@@ -28,6 +28,8 @@ export type ProfileSummary = {
 
 export type ProfileSettings = ProfileSummary & {
   preferred_language: "es" | "en";
+  /** New email waiting for confirmation, if any. */
+  pending_email: string | null;
 };
 
 export type SpaceSummary = {

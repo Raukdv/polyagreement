@@ -46,13 +46,19 @@ export async function getMyProfile(lang: Locale): Promise<ProfileSummary> {
 
 export async function getProfileSettings(lang: Locale): Promise<ProfileSettings> {
   const { supabase, userId } = await requireUser(lang);
-  const { data, error } = await supabase
-    .from("profiles")
-    .select("first_name, last_name, email, preferred_language")
-    .eq("id", userId)
-    .single();
+  const [{ data, error }, { data: auth }] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("first_name, last_name, email, preferred_language")
+      .eq("id", userId)
+      .single(),
+    supabase.auth.getUser(),
+  ]);
   if (error || !data) throw new Error(error?.message ?? "Profile not found");
-  return data as ProfileSettings;
+  return {
+    ...(data as Omit<ProfileSettings, "pending_email">),
+    pending_email: auth.user?.new_email ?? null,
+  };
 }
 
 type CountRow = { count: number }[] | null;

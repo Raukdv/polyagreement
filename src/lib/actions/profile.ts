@@ -6,7 +6,7 @@ import { z } from "zod";
 import { locales } from "@/i18n/config";
 import { requireUser } from "@/lib/dal";
 import type { ActionState } from "@/lib/types";
-import { dictFor, fail, ok, str } from "./shared";
+import { dictFor, fail, getOrigin, ok, str } from "./shared";
 
 const profileSchema = z.object({
   first_name: z.string().min(1).max(80),
@@ -46,4 +46,68 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
 
   refresh();
   return ok(dict.profile.saved);
+}
+
+const emailSchema = z
+  .object({
+    email: z.email().max(254),
+    confirm: z.string(),
+    password: z.string().min(1).max(72),
+  })
+  .refine((v) => v.email.toLowerCase() === v.confirm.toLowerCase(), { path: ["confirm"] });
+
+/**
+ * Changes the sign-in email. Asks for the current password first, so a
+ * stolen session alone cannot take over the account, and for the new
+ * email twice, because a typo would lock the person out.
+ *
+ * With "Confirm email" off in Supabase the change applies at once;
+ * otherwise Supabase emails a confirmation link (handled by /auth/callback).
+ */
+export async function updateEmail(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const parsed = emailSchema.safeParse({
+    email: str(formData, "email"),
+    confirm: str(formData, "confirm"),
+    password: formData.get("password"),
+  });
+  if (!parsed.success) {
+    const mismatch = parsed.error.issues.some((i) => i.path[0] === "confirm");
+    return fail(mismatch ? dict.profile.emailMismatch : dict.errors.invalid);
+  }
+
+  const { supabase } = await requireUser(lang);
+  const { data: auth } = await supabase.auth.getUser();
+  const current = auth.user?.email;
+  if (!current) return fail(dict.errors.generic);
+
+  const next = parsed.data.email.toLowerCase();
+  if (next === current.toLowerCase()) return fail(dict.profile.emailSame);
+
+  const { error: passwordError } = await supabase.auth.signInWithPassword({
+    email: current,
+    password: parsed.data.password,
+  });
+  if (passwordError) {
+    if (passwordError.code === "invalid_credentials") return fail(dict.profile.wrongPassword);
+    if (passwordError.status === 429) return fail(dict.profile.rateLimited);
+    return fail(dict.errors.generic);
+  }
+
+  const { data, error } = await supabase.auth.updateUser(
+    { email: next },
+    { emailRedirectTo: `${await getOrigin()}/auth/callback?next=/${lang}/profile` },
+  );
+  if (error) {
+    if (error.code === "email_exists" || error.code === "user_already_exists") return fail(dict.errors.emailTaken);
+    if (error.code === "email_address_invalid") return fail(dict.errors.invalid);
+    if (error.status === 429) return fail(dict.profile.rateLimited);
+    return fail(dict.errors.generic);
+  }
+
+  refresh();
+  // Applied right away (profiles.email follows through a database trigger),
+  // or waiting for the confirmation link.
+  const applied = data.user?.email?.toLowerCase() === next;
+  return ok(applied ? dict.profile.emailUpdated : dict.profile.emailPending);
 }

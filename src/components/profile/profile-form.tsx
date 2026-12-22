@@ -20,8 +20,6 @@ type Props = {
 export function ProfileForm({ lang, profile, copy }: Props) {
   const firstNameId = useId();
   const lastNameId = useId();
-  const emailId = useId();
-  const emailHintId = useId();
   const [state, action] = useActionState(updateProfile, initialActionState);
   useActionToast(state);
 
@@ -64,21 +62,6 @@ export function ProfileForm({ lang, profile, copy }: Props) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor={emailId}>{copy.auth.email}</Label>
-          <Input
-            id={emailId}
-            type="email"
-            value={profile.email ?? ""}
-            readOnly
-            disabled
-            aria-describedby={emailHintId}
-            className="h-10"
-          />
-          <p id={emailHintId} className="text-xs text-muted-foreground">
-            {copy.profile.emailHint}
-          </p>
-        </div>
       </section>
 
       <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm">

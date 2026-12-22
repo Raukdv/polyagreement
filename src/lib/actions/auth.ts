@@ -1,12 +1,11 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hasLocale } from "@/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
-import { dictFor, fail, ok, str } from "./shared";
+import { dictFor, fail, getOrigin, ok, str } from "./shared";
 
 const loginSchema = z.object({
   email: z.email(),
@@ -19,15 +18,6 @@ const signupSchema = z.object({
   email: z.email(),
   password: z.string().min(8).max(72),
 });
-
-/** Supabase only accepts redirect URLs on its allow list, so a spoofed host is rejected there. */
-async function getOrigin() {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  return `${proto}://${host}`;
-}
 
 export async function login(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { lang, dict } = dictFor(formData);

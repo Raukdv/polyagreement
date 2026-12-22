@@ -9,6 +9,9 @@
 - [x] Primer commit en `main` (37c0302).
 - [ ] Repo remoto + deploy en Vercel Hobby.
 
+- [x] Ejecutar `supabase/migrations/20261222000000_agreement_participants_and_notes.sql` en el SQL Editor.
+- [x] Probar personas por acuerdo + notas con 2 cuentas.
+
 ## Mejoras pendientes del MVP
 
 - [ ] Editar nombre/descripción/tipo de un espacio (hoy solo crear/borrar).
@@ -16,6 +19,8 @@
 - [ ] Página `not-found` localizada.
 - [ ] Generar tipos de Supabase (`supabase gen types`) para tipar el cliente (hoy sin tipos → casts en `dal.ts`).
 - [ ] Revisión visual en móvil (guides/design-ui-rules.md).
+
+- [ ] Diseño: paleta arcoíris en tonos pastel (ver NOTES.md → "Paleta"). Después de lo funcional.
 
 ## Después del MVP
 

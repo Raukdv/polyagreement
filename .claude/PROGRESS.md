@@ -2,6 +2,20 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Personas por acuerdo + notas (código listo, migración pendiente de ejecutar)
+
+- Usuario probó crear espacio y acuerdos: funciona y le gusta cómo se ve.
+- Pedido 1: cada acuerdo puede tener N notas independientes.
+- Pedido 2 (amplía el 1, todo en una sola migración): como en un TODO, se pueden añadir personas a negociables, no negociables y límites; los acuerdos base son para todo el espacio. Solo las personas del acuerdo ven y escriben sus notas.
+- Decisiones del usuario: todo el espacio ve el acuerdo y quién participa, pero no sus notas; añaden/quitan personas el autor y el creador del espacio.
+- La migración de notas no se había ejecutado → fusionada en `supabase/migrations/20261222000000_agreement_participants_and_notes.sql` (reglas en NOTES.md → Seguridad).
+- Código: `getSpace` trae participantes y notas por acuerdo; acciones `addParticipant`/`removeParticipant` (`src/lib/actions/agreements.ts`) y `src/lib/actions/notes.ts`; UI `agreement-participants.tsx` (chips, añadir con selector de miembros, quitar/salir) y `agreement-notes.tsx` (desplegable "Notas · n", casilla "Solo para mí"). Si no participas: aviso con candado en vez de notas. Textos es/en (`participants`, `notes`, `errors.notAllowed`).
+- `tsc`, `lint` y `next build` OK.
+- Usuario ejecutó la migración. Verificado: `agreement_participants` y `agreement_notes` existen y anon recibe `42501`.
+- Error al abrir un espacio: `PGRST201` "more than one relationship was found for 'agreements' and 'profiles'" (la tabla de participantes cuenta como puente). Fix: `profiles!agreements_author_id_fkey` en `getSpace`. Verificado con la API (antes PGRST201, ahora resuelve).
+- Probado por el usuario: funciona.
+- Pedido para después: paleta arcoíris pastel (borrador en NOTES.md).
+
 ## 2026-12-21 — Fix: error Date.now() en /es/spaces (dev)
 
 - Con sesión iniciada, el overlay de dev mostró "Blocking Route: Next.js encountered the unstable value Date.now() while prerendering".

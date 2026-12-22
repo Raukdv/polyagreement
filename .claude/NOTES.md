@@ -16,11 +16,28 @@
 - Doc local de Next: `node_modules/next/dist/docs/`. Next 16.5 también trae rutas Go experimentales (`proxy.go`, `route.go`), por si algún día se quiere Go.
 - shadcn usa Base UI: para componer usar la prop `render={<Button/>}` en vez de `asChild`.
 
+## Gotchas Supabase / PostgREST
+
+- Una tabla con PK compuesta por dos FK (p. ej. `agreement_participants (agreement_id, user_id)`) PostgREST la trata como tabla puente many-to-many. Si ya hay FK directa entre esas dos tablas (`agreements.author_id → profiles`), el embed `profiles(...)` falla con `PGRST201` ("more than one relationship"). Solución: nombrar la FK: `profiles!agreements_author_id_fkey(...)`.
+- Truco para validar un `select` sin sesión: PostgREST resuelve relaciones antes de permisos → `PGRST20x` = embed mal; `42501` = embed bien.
+
+## Paleta (idea pendiente, pedida por el usuario 2026-12-21)
+
+- Quiere algo que englobe el espectro del arcoíris: mismos tonos pastel de la guía, pero variados. Se hace después de lo funcional.
+- Borrador: 7 tonos en OKLCH con misma luminosidad/croma y solo cambia el hue (rojo ~25, naranja ~55, amarillo ~95, verde ~150, turquesa ~195, azul ~250, violeta ~300).
+  - Fondo/chip: L≈0.93, C≈0.05. Icono/texto: L≈0.5, C≈0.14 (contraste AA). Borde/acento: L≈0.8, C≈0.09.
+  - Cada categoría un tono fijo (hoy: base sky, negociables amber, no negociables rose, límites violet) y cada espacio un tono del arcoíris para distinguirlos en la lista.
+  - Primario de marca: mantener violeta o degradado arcoíris solo como acento (logo, cabecera), nunca en texto.
+  - Modo oscuro: mismos hues, L≈0.3 fondos / L≈0.8 texto.
+
 ## Seguridad / privacidad
 
 - `add_space_member` permite al owner saber si un email está registrado (enumeración limitada a usuarios autenticados que son owners). Aceptable para la demo; las invitaciones futuras lo resuelven.
 - Los miembros de un espacio ven nombre y email de los demás miembros (policy `profiles_select_self_or_shared`).
 - Solo se usa la publishable key; no hay service role en la app.
+
+- Personas por acuerdo (`agreement_participants`): solo en negociables, no negociables y límites (trigger rechaza `base`). El autor está implícito (sin fila). FK compuesta `(space_id, user_id)` → `space_members`: debe ser miembro, y al salir del espacio se borra solo. Todo el espacio ve quién participa; añade/quita el autor o el creador del espacio (`can_manage_agreement`); cada participante puede salirse.
+- Notas (`agreement_notes`): leer/escribir si `is_agreement_involved` (acuerdo base → todo el espacio; si no → autor o participante). Privadas (`is_private`) solo su autor. `space_id` lo copia un trigger desde el acuerdo (nunca del cliente). Borrar: autor, o creador del espacio si la nota es compartida y la puede ver. Al borrar un acuerdo se borran participantes y notas (cascade).
 
 ## Límites del plan gratuito
 

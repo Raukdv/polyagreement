@@ -3,10 +3,11 @@
 ## Siguiente paso (requiere al usuario)
 
 - [x] Crear proyecto Supabase Free y ejecutar `supabase/migrations/20261221000000_init.sql` en el SQL Editor.
-- [ ] Configurar Auth → URL Configuration (Site URL + Redirect URLs `/auth/callback`). Decidir si se desactiva "Confirm email" para la demo.
+- [ ] Configurar Auth → URL Configuration (Site URL + Redirect URLs `/auth/callback`). "Confirm email" desactivado para la demo (2026-12-21).
 - [x] Crear `.env.local` desde `.env.example` (verificado: tablas existen, anon bloqueado).
 - [ ] Probar flujo completo en local: registro → crear espacio → acuerdos → añadir segunda cuenta como miembro → salir/quitar.
-- [ ] Primer commit + repo remoto + deploy en Vercel Hobby.
+- [x] Primer commit en `main` (37c0302).
+- [ ] Repo remoto + deploy en Vercel Hobby.
 
 ## Mejoras pendientes del MVP
 

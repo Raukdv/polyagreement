@@ -2,6 +2,19 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Fix: error Date.now() en /es/spaces (dev)
+
+- Con sesión iniciada, el overlay de dev mostró "Blocking Route: Next.js encountered the unstable value Date.now() while prerendering".
+- Causa: con Partial Prefetching `cookies()` resuelve en prerender de runtime y `supabase.auth.getClaims()` lee `Date.now()`.
+- Fix: `await io()` en `createClient()` (`src/lib/supabase/server.ts`). `tsc` y `lint` OK. Confirmado por el usuario: ya funciona.
+
+## 2026-12-21 — Registro probado por el usuario
+
+- Usuario dice que desactivó "Confirm email" y probó el registro.
+- Al principio el cambio no estaba guardado (faltaba "Save changes"). Ya guardado: `mailer_autoconfirm: true` verificado.
+- Primer usuario creado desde el dashboard (Authentication → Users → Add user), no desde la app → el trigger `handle_new_user` funciona (perfil sin nombre; la app muestra la parte local del email).
+- Pendiente: probar registro desde la propia app (`/es/signup`) y el resto del flujo.
+
 ## 2026-12-21 — Supabase conectado y verificado
 
 - Usuario ejecutó la migración y puso URL + publishable key. Venían en `.env.example` (versionado): movidas a `.env.local` (ignorado) y `.env.example` vuelto a dejar vacío.
@@ -9,6 +22,7 @@ Entradas más recientes arriba.
 - Auth: proveedor email activo, registro abierto, `mailer_autoconfirm: false` ("Confirm email" sigue activo).
 - `next build` OK con env real (incluye el cambio de idioma por defecto). Smoke test `next start`: `/`→`/es`, cookie `NEXT_LOCALE=en` → `/en`, rutas públicas 200, `/es/spaces*` sin sesión → login.
 - Falta: prueba con usuario autenticado (registro real).
+- Primer commit en `main`: `37c0302` (77 archivos; revisado que no incluye `.env.local` ni keys).
 
 ## 2026-12-21 — Creación del proyecto Supabase
 

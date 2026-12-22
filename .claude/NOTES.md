@@ -130,3 +130,9 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 
 - Vercel Hobby: solo uso no comercial.
 - Supabase Free: el proyecto se pausa tras ~1 semana sin actividad; máx. 2 proyectos activos; 500 MB.
+
+
+## IA: proveedor (decisión 2026-12-22)
+
+- **Groq** se mantiene. Desde Venezuela (ISP y VPN) Groq responde 403 "Access denied. Please check your network settings." a todo, incluso al panel; la app llama desde Vercel (iad1, EE. UU.), así que en producción debería funcionar. El panel solo hace falta para ver uso/límites, rotar la key o activar Zero Data Retention: nada cotidiano.
+- Alternativa evaluada: **OpenRouter** (el usuario sí puede entrar). API compatible OpenAI → cambio pequeño (URL, key, modelo). 14 modelos `:free` (2026-12-22, `GET /api/v1/models`), p. ej. `z-ai/glm-5.3:free`, `google/gemma-4-31b-it:free`, `prime-intellect/intellect-4:free`. Límites free: 50 peticiones/día por cuenta (1.000 con 10 $ de créditos), 20/min, las fallidas cuentan. Privacidad: cada modelo gratuito lo sirve otro proveedor con su política (Gemma vía Google AI Studio free → Google usa datos); la API pública no expone la política por endpoint. Si se migra: enviar `provider: { data_collection: "deny" }` y bajar el tope global de 200 a 40/día; si ningún modelo gratis lo cumple, decidir con el usuario.

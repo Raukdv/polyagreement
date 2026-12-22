@@ -11,7 +11,7 @@ Entradas más recientes arriba.
 - Acción `reviewSpace`: sin key → aviso sin reservar; espacio vacío → aviso; mismo hash que la última → "Nada cambió" sin gastar; si no, reserva → Groq → guarda. Falla → se libera (no cuenta).
 - UI: tarjeta "Revisión con IA" (naranja) junto a Negociados en el espacio; página `/[lang]/spaces/[spaceId]/review` con aviso de privacidad (qué se envía), revisiones restantes, botón, resumen, problemas agrupados por tipo con chips enlazados a cada acuerdo, aviso "al día / hubo cambios" y descargo "la IA puede equivocarse".
 - `.env.example` y README (paso 7, Vercel) con `GROQ_API_KEY`/`GROQ_MODEL` (solo servidor). ROADMAP: Fase 6 en pruebas.
-- Verificado: módulo probado con `fetch` simulado (mapeo de ids, descartes, 429 → busy, 400 → failed, sin JSON → failed); `tsc`, `lint`, `next build` OK; la key/URL/prompt de Groq no aparecen en `.next/static`; `/es|en/spaces/<uuid>/review` sin sesión → 307 login. Pendiente: migración, key en Vercel/`.env.local` y prueba real del usuario.
+- Verificado: módulo probado con `fetch` simulado (mapeo de ids, descartes, 429 → busy, 400 → failed, sin JSON → failed); `tsc`, `lint`, `next build` OK; la key/URL/prompt de Groq no aparecen en `.next/static`; `/es|en/spaces/<uuid>/review` sin sesión → 307 login. Migración ejecutada y verificada. **Probado en producción (2026-12-22, Vercel → Groq, modelo por defecto): funciona**; detecta faltas de acentos, concordancia y redacción confusa con sugerencias útiles.
 
 ## 2026-12-22 — Exportar a PDF (Fase 5 del roadmap)
 

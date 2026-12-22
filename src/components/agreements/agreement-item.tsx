@@ -124,6 +124,7 @@ export function AgreementItem({
         members={members}
         currentUserId={currentUserId}
         canManage={isAuthor || isOwner}
+        canAdd={isAuthor || isOwner || agreement.participants.some((p) => p.user_id === currentUserId)}
         copy={copy}
       />
       {involved ? (

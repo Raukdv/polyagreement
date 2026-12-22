@@ -22,6 +22,7 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
    - `20261226000000_reminder_emails.sql` (reminder emails through Resend, sent by the same daily job via `pg_net`)
    - `20261227000000_ai_reviews.sql` (AI reviews: saved results, 5 per person per 24 h, daily cleanup job)
    - `20261228000000_agreement_fixes.sql` ("Fix this agreement": whole-agreement AI corrections, same quota)
+   - `20261229000000_participants_add_by_involved.sql` (people involved in an agreement can add other members to it)
 3. **Authentication → URL Configuration**
    - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.

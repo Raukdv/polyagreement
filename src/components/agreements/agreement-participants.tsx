@@ -19,12 +19,15 @@ type Props = {
   agreement: Agreement;
   members: SpaceMember[];
   currentUserId: string;
+  /** Author or space owner: can remove anyone. */
   canManage: boolean;
+  /** Author, space owner or a participant: can add people. */
+  canAdd: boolean;
   copy: Copy;
 };
 
 /** Who an agreement involves. Base agreements apply to the whole space. */
-export function AgreementParticipants({ lang, agreement, members, currentUserId, canManage, copy }: Props) {
+export function AgreementParticipants({ lang, agreement, members, currentUserId, canManage, canAdd, copy }: Props) {
   const [adding, setAdding] = useState(false);
 
   if (agreement.category === "base") {
@@ -60,7 +63,7 @@ export function AgreementParticipants({ lang, agreement, members, currentUserId,
             copy={copy}
           />
         ))}
-        {canManage && !adding && (
+        {canAdd && !adding && (
           <Button
             variant="ghost"
             size="icon-xs"
@@ -73,7 +76,7 @@ export function AgreementParticipants({ lang, agreement, members, currentUserId,
         )}
       </div>
 
-      {canManage && adding && (
+      {canAdd && adding && (
         <AddParticipantForm
           lang={lang}
           agreementId={agreement.id}

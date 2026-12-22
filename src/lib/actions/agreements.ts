@@ -123,7 +123,7 @@ function readParticipant(formData: FormData) {
   });
 }
 
-/** Author or space owner involves another space member in an agreement. */
+/** Author, space owner or a participant involves another space member (no accept step: added and notified). */
 export async function addParticipant(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { lang, dict } = dictFor(formData);
   const parsed = readParticipant(formData);

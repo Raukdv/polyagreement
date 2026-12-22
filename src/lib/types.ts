@@ -203,12 +203,22 @@ export type ReviewIssueType = (typeof REVIEW_ISSUE_TYPES)[number];
 /** Reviews a person can ask for in any rolling 24 hours (enforced in the database). */
 export const REVIEWS_PER_DAY = 5;
 
+/** A one-click correction of one field of one agreement. */
+export type ReviewFix = {
+  field: "title" | "details";
+  /** The field as it was reviewed; the fix only applies while it is unchanged. */
+  original: string;
+  text: string;
+};
+
 export type ReviewIssue = {
   type: ReviewIssueType;
   /** Real agreement ids, already checked against the space. */
   agreementIds: string[];
   message: string;
   suggestion: string | null;
+  /** Missing in reviews made before fixes existed. */
+  fix?: ReviewFix | null;
 };
 
 export type ReviewResult = {

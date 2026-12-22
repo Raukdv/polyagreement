@@ -1,16 +1,25 @@
-import { ArrowLeft, Info, Sparkles } from "lucide-react";
+import { ArrowLeft, CircleCheck, Info, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
+import { TextDiff } from "@/components/agreements/text-diff";
+import { ApplyFix } from "@/components/review/apply-fix";
 import { ReviewForm } from "@/components/review/review-form";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { buildReviewInput } from "@/lib/ai/review";
-import { getMyReview, getSpace } from "@/lib/dal";
+import { buildReviewInput, normalizeText } from "@/lib/ai/review";
+import { getMyReview, getSession, getSpace } from "@/lib/dal";
 import { RAINBOW, type RainbowHue } from "@/lib/rainbow";
-import { REVIEW_ISSUE_TYPES, REVIEWS_PER_DAY, categorySlug, type ReviewIssueType } from "@/lib/types";
+import {
+  REVIEW_ISSUE_TYPES,
+  REVIEWS_PER_DAY,
+  categorySlug,
+  type Agreement,
+  type ReviewFix,
+  type ReviewIssueType,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const ISSUE_HUES: Record<ReviewIssueType, RainbowHue> = {
@@ -43,7 +52,11 @@ async function ReviewView({
   params: Promise<{ spaceId: string }>;
 }) {
   const { spaceId } = await params;
-  const [space, { review, left }] = await Promise.all([getSpace(lang, spaceId), getMyReview(lang, spaceId)]);
+  const [space, { review, left }, { userId }] = await Promise.all([
+    getSpace(lang, spaceId),
+    getMyReview(lang, spaceId),
+    getSession(),
+  ]);
 
   const t = dict.review;
   const spaceHref = `/${lang}/spaces/${space.id}`;
@@ -141,9 +154,9 @@ async function ReviewView({
                     {t.types[type]} <span className="text-muted-foreground">· {group.length}</span>
                   </h2>
                   <ul className="flex flex-col gap-2">
-                    {group.map((issue, index) => (
+                    {group.map((issue) => (
                       <li
-                        key={index}
+                        key={issues.indexOf(issue)}
                         className={cn(
                           "flex flex-col gap-2 rounded-2xl border border-l-4 bg-card p-4 shadow-sm",
                           hue.accent,
@@ -180,11 +193,23 @@ async function ReviewView({
                           })}
                         </ul>
                         <p className="text-sm break-words">{issue.message}</p>
-                        {issue.suggestion && (
-                          <p className="rounded-xl bg-muted/50 px-3 py-2 text-sm break-words">
-                            <span className="font-medium">{t.suggestion}: </span>
-                            {issue.suggestion}
-                          </p>
+                        {issue.fix ? (
+                          <FixBlock
+                            lang={lang}
+                            dict={dict}
+                            reviewId={review.id}
+                            index={issues.indexOf(issue)}
+                            fix={issue.fix}
+                            agreement={byId.get(issue.agreementIds[0])}
+                            userId={userId}
+                          />
+                        ) : (
+                          issue.suggestion && (
+                            <p className="rounded-xl bg-muted/50 px-3 py-2 text-sm break-words">
+                              <span className="font-medium">{t.suggestion}: </span>
+                              {issue.suggestion}
+                            </p>
+                          )
                         )}
                       </li>
                     ))}
@@ -197,6 +222,72 @@ async function ReviewView({
           <p className="text-xs text-muted-foreground">{t.disclaimer}</p>
         </section>
       )}
+    </>
+  );
+}
+
+/**
+ * A one-click fix: the word diff, then "Apply" while the field still reads as
+ * reviewed, "Applied" once it matches the fix, or why it cannot be applied.
+ */
+function FixBlock({
+  lang,
+  dict,
+  reviewId,
+  index,
+  fix,
+  agreement,
+  userId,
+}: {
+  lang: Locale;
+  dict: Dictionary;
+  reviewId: string;
+  index: number;
+  fix: ReviewFix;
+  agreement: Agreement | undefined;
+  userId: string | null;
+}) {
+  const t = dict.review;
+  const current = agreement ? normalizeText(fix.field === "title" ? agreement.title : agreement.description) : null;
+  const applied = current === fix.text;
+  const applicable = current === fix.original;
+
+  let footer: React.ReactNode = null;
+  if (applied) {
+    footer = (
+      <span className="inline-flex w-fit items-center gap-1 rounded-full bg-rb-green-100 px-2 py-0.5 text-xs font-medium text-rb-green-800">
+        <CircleCheck className="size-3.5" aria-hidden />
+        {t.appliedBadge}
+      </span>
+    );
+  } else if (agreement && applicable) {
+    if (agreement.author_id !== userId) footer = <p className="text-xs text-muted-foreground">{t.onlyAuthor}</p>;
+    else if (agreement.negotiation?.status === "open")
+      footer = <p className="text-xs text-muted-foreground">{t.locked}</p>;
+    else
+      footer = (
+        <ApplyFix
+          lang={lang}
+          reviewId={reviewId}
+          index={index}
+          fix={fix}
+          agreementTitle={agreement.title}
+          copy={{ review: t, common: dict.common }}
+        />
+      );
+  } else if (agreement) {
+    footer = <p className="text-xs text-muted-foreground">{t.stale}</p>;
+  }
+
+  return (
+    <>
+      <p className="rounded-xl bg-muted/50 px-3 py-2 text-sm break-words">
+        <span className="font-medium">
+          {t.suggestion} ({fix.field === "title" ? t.fieldTitle : t.fieldDetails}):{" "}
+        </span>
+        <TextDiff before={fix.original} after={fix.text} side="both" />
+      </p>
+      {footer}
     </>
   );
 }

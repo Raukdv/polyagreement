@@ -2,9 +2,16 @@
 
 import { refresh } from "next/cache";
 import { z } from "zod";
-import { buildReviewInput, isReviewConfigured, ReviewError, reviewModel, runReview } from "@/lib/ai/review";
+import {
+  buildReviewInput,
+  isReviewConfigured,
+  normalizeText,
+  ReviewError,
+  reviewModel,
+  runReview,
+} from "@/lib/ai/review";
 import { getSpace, requireUser } from "@/lib/dal";
-import type { ActionState } from "@/lib/types";
+import type { ActionState, ReviewResult } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
 
 /**
@@ -68,4 +75,60 @@ export async function reviewSpace(_prev: ActionState, formData: FormData): Promi
     if (code === "busy") return fail(t.busy);
     return fail(t.failed);
   }
+}
+
+const applySchema = z.object({
+  reviewId: z.uuid(),
+  index: z.coerce.number().int().min(0).max(100),
+});
+
+/**
+ * Applies the one-click fix of one issue from the signed-in person's own
+ * review. Only the agreement's author can (RLS), only while the field still
+ * reads exactly as it was reviewed, and an open negotiation still locks it.
+ */
+export async function applyReviewFix(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const t = dict.review;
+  const parsed = applySchema.safeParse({ reviewId: str(formData, "reviewId"), index: str(formData, "index") });
+  if (!parsed.success) return fail(dict.errors.invalid);
+
+  const { supabase, userId } = await requireUser(lang);
+  const { data: review } = await supabase
+    .from("space_reviews")
+    .select("space_id, result")
+    .eq("id", parsed.data.reviewId)
+    .eq("status", "done")
+    .maybeSingle();
+  const issue = (review?.result as ReviewResult | undefined)?.issues?.[parsed.data.index];
+  const fix = issue?.fix;
+  if (!review || !issue || !fix || issue.agreementIds.length !== 1) return fail(dict.errors.notFound);
+
+  const { data: agreement } = await supabase
+    .from("agreements")
+    .select("id, space_id, author_id, title, description")
+    .eq("id", issue.agreementIds[0])
+    .maybeSingle();
+  if (!agreement || agreement.space_id !== review.space_id) return fail(t.removedError);
+  if (agreement.author_id !== userId) return fail(t.onlyAuthor);
+
+  const column = fix.field === "title" ? "title" : "description";
+  const current: string | null = agreement[column];
+  if (normalizeText(current) === fix.text) return ok(t.alreadyApplied);
+  if (normalizeText(current) !== fix.original) return fail(t.stale);
+
+  // Compare-and-set: nothing is written if the field changed in the meantime.
+  let query = supabase
+    .from("agreements")
+    .update({ [column]: fix.text })
+    .eq("id", agreement.id);
+  query = current === null ? query.is(column, null) : query.eq(column, current);
+  const { data, error } = await query.select("id");
+
+  if (error?.code === "55006") return fail(dict.negotiation.editLocked);
+  if (error) return fail(error.code === "42501" ? t.onlyAuthor : dict.errors.generic);
+  if (!data?.length) return fail(t.stale);
+
+  refresh();
+  return ok(t.applied);
 }

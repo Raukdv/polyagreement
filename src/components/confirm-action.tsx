@@ -23,10 +23,23 @@ type Props = {
   description: string;
   confirmLabel: string;
   cancelLabel: string;
+  /** Extra content between the description and the buttons. */
+  children?: React.ReactNode;
+  confirmVariant?: React.ComponentProps<typeof SubmitButton>["variant"];
 };
 
-/** Destructive action behind a confirmation dialog. */
-export function ConfirmAction({ action, fields, trigger, title, description, confirmLabel, cancelLabel }: Props) {
+/** Action behind a confirmation dialog (destructive by default). */
+export function ConfirmAction({
+  action,
+  fields,
+  trigger,
+  title,
+  description,
+  confirmLabel,
+  cancelLabel,
+  children,
+  confirmVariant = "destructive",
+}: Props) {
   const [open, setOpen] = useState(false);
   const [state, formAction] = useActionState(action, initialActionState);
   useActionToast(state, () => setOpen(false));
@@ -39,13 +52,14 @@ export function ConfirmAction({ action, fields, trigger, title, description, con
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
+        {children}
         <form action={formAction}>
           {Object.entries(fields).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
           <AlertDialogFooter>
             <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
-            <SubmitButton variant="destructive">{confirmLabel}</SubmitButton>
+            <SubmitButton variant={confirmVariant}>{confirmLabel}</SubmitButton>
           </AlertDialogFooter>
         </form>
       </AlertDialogContent>

@@ -6,6 +6,7 @@ import {
   AGREEMENT_CATEGORIES,
   REVIEW_ISSUE_TYPES,
   type Agreement,
+  type ReviewFix,
   type ReviewIssue,
   type ReviewResult,
 } from "@/lib/types";
@@ -22,7 +23,7 @@ import {
  */
 
 /** Bump when the prompt changes, so cached reviews are not reused. */
-const PROMPT_VERSION = 1;
+const PROMPT_VERSION = 2;
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const TIMEOUT_MS = 45_000;
@@ -31,6 +32,10 @@ const MAX_OUTPUT_TOKENS = 3_000;
 const INPUT_BUDGET = 9_000;
 const DETAILS_MAX = 500;
 const MAX_ISSUES = 25;
+const TITLE_MAX = 200;
+const DETAILS_LIMIT = 4_000;
+/** A spelling fix may edit at most this share of the characters; more is a rewrite. */
+const SPELLING_MAX_CHANGE = 0.25;
 
 export type ReviewErrorCode = "not_configured" | "busy" | "failed";
 
@@ -50,14 +55,23 @@ export function isReviewConfigured() {
 
 type ReviewItem = { id: string; category: string; title: string; details?: string };
 
+/** Exact texts sent for one agreement, to check fixes against. */
+type ItemSource = { agreementId: string; title: string; details: string | null; detailsComplete: boolean };
+
 export type ReviewInput = {
   items: ReviewItem[];
   /** Short id → real agreement id. */
   idMap: Map<string, string>;
+  sources: Map<string, ItemSource>;
   hash: string;
   reviewed: number;
   total: number;
 };
+
+/** Same line breaks and no outer spaces: how texts are compared and fixed. */
+export function normalizeText(text: string | null | undefined) {
+  return (text ?? "").replace(/\r\n?/g, "\n").trim();
+}
 
 function clip(text: string, max: number) {
   const clean = text.replace(/\s+/g, " ").trim();
@@ -69,15 +83,16 @@ export function buildReviewInput(agreements: Agreement[], lang: Locale): ReviewI
   const ordered = AGREEMENT_CATEGORIES.flatMap((category) => agreements.filter((a) => a.category === category));
   const items: ReviewItem[] = [];
   const idMap = new Map<string, string>();
+  const sources = new Map<string, ItemSource>();
   let used = 0;
 
   for (const agreement of ordered) {
-    const item: ReviewItem = {
-      id: `a${items.length + 1}`,
-      category: agreement.category,
-      title: clip(agreement.title, 200),
-    };
-    const details = agreement.description ? clip(agreement.description, DETAILS_MAX) : "";
+    // Sent as written (line breaks kept), so a fix can replace the whole field.
+    const title = normalizeText(agreement.title).slice(0, TITLE_MAX);
+    const fullDetails = normalizeText(agreement.description);
+    const detailsComplete = fullDetails.length <= DETAILS_MAX;
+    const details = detailsComplete ? fullDetails : `${fullDetails.slice(0, DETAILS_MAX)}…`;
+    const item: ReviewItem = { id: `a${items.length + 1}`, category: agreement.category, title };
     if (details) item.details = details;
 
     const size = item.title.length + details.length + 40;
@@ -85,13 +100,14 @@ export function buildReviewInput(agreements: Agreement[], lang: Locale): ReviewI
     used += size;
     items.push(item);
     idMap.set(item.id, agreement.id);
+    sources.set(item.id, { agreementId: agreement.id, title, details: fullDetails || null, detailsComplete });
   }
 
   const hash = createHash("sha256")
     .update(JSON.stringify({ v: PROMPT_VERSION, model: reviewModel(), lang, items }))
     .digest("hex");
 
-  return { items, idMap, hash, reviewed: items.length, total: agreements.length };
+  return { items, idMap, sources, hash, reviewed: items.length, total: agreements.length };
 }
 
 function systemPrompt(lang: Locale) {
@@ -101,8 +117,8 @@ Each item has an id, a category, a title and optional details.
 Categories: "base" = general agreements for everyone; "negotiable" = can be renegotiated; "non_negotiable" = firm, not up for negotiation; "boundary" = a person's limits.
 
 Report only real problems, of these types:
-- "spelling": spelling, grammar or punctuation mistakes. Suggestion: the corrected text.
-- "clarity": vague or ambiguous wording that could be read in different ways. Suggestion: clearer wording.
+- "spelling": spelling, grammar, accent or punctuation mistakes.
+- "clarity": vague or ambiguous wording that could be read in different ways.
 - "duplicate": two or more items that say the same thing, even with other words or in different categories.
 - "contradiction": items that conflict with each other.
 - "category": an item that looks like it belongs in another category. Suggestion: which one and why.
@@ -112,12 +128,16 @@ Rules:
 - Do not judge the content, the relationship or the people, and do not give advice beyond the wording.
 - Do not invent problems. If everything is fine, return an empty "issues" list.
 - At most ${MAX_ISSUES} issues. Put the ids of the items involved in "ids"; do not write ids inside the texts.
-- "message" under 200 characters, "suggestion" under 300 characters or null.
-- Write "summary", "message" and "suggestion" in ${language}. For "spelling", the suggestion keeps the item's own language.
+- For "spelling" and "clarity": exactly one id; "field" is "title" or "details" (the field with the problem); "fixed" is the COMPLETE new text of that field, never a fragment, with every other word, line break and punctuation kept exactly as written; "suggestion" is null. Report one issue per field, with all its corrections together.
+- For "spelling", "fixed" only corrects mistakes: do not reword. For "clarity", "fixed" rewords only what is unclear and keeps the meaning.
+- "fixed" keeps the item's own language. If the details end with "…" they were cut: then do not use "details" as "field".
+- For the other types: "field" and "fixed" are null; "suggestion" is a short proposal or null.
+- "message" under 200 characters, "suggestion" under 300 characters.
+- Write "summary", "message" and "suggestion" in ${language}.
 - "summary": one or two sentences about the overall state of the agreements.
 
 Answer with a single JSON object and nothing else:
-{"summary": string, "issues": [{"type": "spelling" | "clarity" | "duplicate" | "contradiction" | "category", "ids": [string], "message": string, "suggestion": string | null}]}`;
+{"summary": string, "issues": [{"type": "spelling" | "clarity" | "duplicate" | "contradiction" | "category", "ids": [string], "message": string, "suggestion": string | null, "field": "title" | "details" | null, "fixed": string | null}]}`;
 }
 
 const outputSchema = z.object({
@@ -130,6 +150,8 @@ const outputSchema = z.object({
           ids: z.array(z.string()).catch([]),
           message: z.string(),
           suggestion: z.string().nullish().catch(null),
+          field: z.enum(["title", "details"]).nullish().catch(null),
+          fixed: z.string().nullish().catch(null),
         })
         .nullable()
         .catch(null),
@@ -154,6 +176,54 @@ function extractJson(content: string): unknown {
   }
 }
 
+/**
+ * Character edits (Levenshtein) from one text to the other. Texts here are at
+ * most a few hundred characters, so two rows of numbers are enough.
+ */
+function editDistance(a: string, b: string) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+/** Spelling fixes touch a few characters; more than this is a rewrite. */
+function isSmallEdit(before: string, after: string) {
+  const allowed = Math.max(3, Math.ceil(before.length * SPELLING_MAX_CHANGE));
+  if (Math.abs(before.length - after.length) > allowed) return false;
+  return editDistance(before, after) <= allowed;
+}
+
+/**
+ * A fix the person can apply with one click, only when it is safe: one
+ * agreement, a field that was sent whole, a real change within the limits,
+ * and for spelling, no rewording.
+ */
+function toFix(
+  type: ReviewIssue["type"],
+  ids: string[],
+  field: "title" | "details" | null | undefined,
+  fixed: string | null | undefined,
+  input: ReviewInput,
+): ReviewFix | null {
+  if ((type !== "spelling" && type !== "clarity") || ids.length !== 1 || !field || !fixed) return null;
+  const source = input.sources.get(ids[0]);
+  if (!source) return null;
+  const original = field === "title" ? source.title : source.details;
+  if (!original || (field === "details" && !source.detailsComplete)) return null;
+
+  const text = normalizeText(fixed);
+  if (!text || text === original || text.endsWith("…")) return null;
+  if (text.length > (field === "title" ? TITLE_MAX : DETAILS_LIMIT)) return null;
+  if (type === "spelling" && !isSmallEdit(original, text)) return null;
+  return { field, original, text };
+}
+
 function toResult(raw: unknown, input: ReviewInput): ReviewResult {
   const parsed = outputSchema.safeParse(raw);
   if (!parsed.success) throw new ReviewError("failed");
@@ -162,13 +232,18 @@ function toResult(raw: unknown, input: ReviewInput): ReviewResult {
   for (const issue of parsed.data.issues) {
     if (!issue) continue;
     // Keep only ids we sent; the model cannot point at anything else.
-    const agreementIds = [...new Set(issue.ids)]
-      .map((id) => input.idMap.get(id.trim()))
-      .filter((id): id is string => Boolean(id));
+    const shortIds = [...new Set(issue.ids.map((id) => id.trim()))].filter((id) => input.idMap.has(id));
+    const agreementIds = shortIds.map((id) => input.idMap.get(id)!);
     const message = clip(issue.message, 400);
     if (agreementIds.length === 0 || !message) continue;
-    const suggestion = issue.suggestion ? clip(issue.suggestion, 600) : null;
-    issues.push({ type: issue.type, agreementIds, message, suggestion });
+    const fix = toFix(issue.type, shortIds, issue.field, issue.fixed, input);
+    // A fix that cannot be applied safely is still shown as a suggestion.
+    const suggestion = issue.suggestion
+      ? clip(issue.suggestion, 600)
+      : !fix && issue.fixed
+        ? clip(issue.fixed, 600)
+        : null;
+    issues.push({ type: issue.type, agreementIds, message, suggestion, fix });
     if (issues.length >= MAX_ISSUES) break;
   }
 

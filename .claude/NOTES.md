@@ -39,6 +39,51 @@
 - Avisos (pendiente/enlace caducado) usan `rb-yellow`.
 - Sin modo oscuro por ahora (no hay selector de tema; `.dark` de shadcn sin tocar).
 
+## Backlog pedido el 2026-12-21 (investigación inicial)
+
+Orden sugerido (de menos a más dependencias): globos informativos → notificaciones → peticiones de negociación + "Negociados" → recordatorios → correo con Sender → PDF → agente IA.
+
+### 1. Globos informativos por categoría
+- Icono (i) junto al nombre de cada categoría → texto corto: qué es + ejemplo. es/en en diccionarios.
+- En móvil no hay hover: usar Popover (abre con toque) de Base UI, no solo Tooltip.
+
+### 2. Notificaciones (seguir `guides/notification-rules.md`)
+- Tabla `notifications` (user_id, type, space_id, agreement_id, actor_id, read_at, created_at) + RLS (cada uno ve las suyas). Crear desde triggers/funciones en la BD, nunca desde el cliente.
+- Eventos: te añaden a un espacio; te añaden a un acuerdo; nota nueva en un acuerdo donde participas; petición de negociación; respuesta/aceptación; recordatorio vencido.
+- No avisar al propio autor de la acción; sin duplicados; marcar leída al abrir el recurso. Campana con contador en la cabecera.
+
+### 3. Peticiones de negociación + sección "Negociados"
+- Un negociable se puede renegociar: alguien propone un texto nuevo (título/detalle) + motivo.
+- Tablas: `negotiation_requests` (agreement_id, proposer_id, proposed_title, proposed_description, reason, status pending/accepted/rejected/withdrawn) y `negotiation_votes` (request_id, user_id, decision, comment).
+- Partes = autor + participantes del acuerdo. Cuando todas aceptan → función `security definer` en una transacción: actualiza el acuerdo y guarda en `negotiation_log` (snapshot viejo y nuevo, fecha, quiénes aceptaron).
+- Nueva sección/página "Negociados": historial comparativo viejo vs nuevo (diff por palabras).
+- Decidir mañana: ¿solo negociables o también otras categorías?; ¿un rechazo cierra la petición?; ¿caduca?
+
+### 4. Recordatorios
+- Tabla `reminders` (user_id, agreement_id?, remind_at, message, sent_at).
+- Entrega: notificación en la app (fácil) y correo (necesita 5).
+- Programador gratis: `pg_cron` en Supabase (incluido en Free) cada X minutos → marca vencidos y crea notificación; para correo, `pg_net` → Edge Function. Vercel Cron en Hobby solo corre 1 vez al día: no sirve para horas concretas.
+
+### 5. Correo con Sender (sender.net)
+- Plan Free: API + SMTP, ~15.000 correos/mes (compartido con marketing), SPF/DKIM. Según Sender; verificar límites actuales.
+- Dos usos: (a) SMTP propio en Supabase Auth → sube el límite de correos de auth (de ~2/h a ~30/h por defecto, ajustable); (b) correos de la app (notificaciones, recordatorios) vía API desde servidor/Edge Function.
+- Requiere un dominio propio verificado (SPF/DKIM). `*.vercel.app` no sirve como remitente. Confirmar con el usuario si tiene dominio y que "sender" = sender.net.
+- La guía `guides/email-setup-guide.md` usa Resend: mismo patrón, otro proveedor.
+
+### 6. PDF del espacio
+- Opción ligera para Vercel: `@react-pdf/renderer` en un Route Handler (sin Chromium; Puppeteer/@sparticuz/chromium es pesado y falla a menudo en Vercel).
+- Esqueleto propio y determinista: portada (espacio, fecha, personas) → 4 categorías con sus acuerdos, participantes, notas compartidas (nunca privadas) → historial de negociados. Colores de la paleta. Fuentes con acentos (registrar TTF).
+- El agente IA podría añadir un resumen opcional, pero el PDF no debe depender de él.
+
+### 7. Agente IA gratis (revisión de contenido)
+- Qué hace: ortografía, sugerencias de redacción, detectar acuerdos duplicados o que se contradicen (dentro de una categoría y entre categorías).
+- **Privacidad (clave: son acuerdos de pareja):** evitar proveedores que entrenan con lo enviado. Gemini free tier usa los prompts para mejorar productos (fuera de UE/UK/CH). OpenRouter `:free` depende del host (algunos entrenan). Groq: según fuentes, no entrena por defecto (logs ~30 días por abuso). Verificar términos oficiales antes de elegir.
+- Propuesta en dos capas:
+  - Duplicados/similitud SIN proveedor externo: embeddings `gte-small` integrados en Supabase Edge Functions (`new Supabase.ai.Session('gte-small')`) + `pgvector`; similitud coseno > umbral → "posible duplicado". El texto no sale de Supabase.
+  - Ortografía/sugerencias/contradicciones: LLM con free tier (candidato Groq) llamado desde servidor con key en variable de entorno (nunca `NEXT_PUBLIC_`).
+- Control de gasto: solo bajo demanda (botón "Revisar espacio"), resultado guardado en BD (no repetir si nada cambió: hash del contenido), cuota diaria por usuario, enviar solo títulos/detalles (sin nombres ni correos), aviso de consentimiento antes del primer uso.
+- Fuentes consultadas (2026-12-21): comparativas de free tiers (openrouter.ai/blog, aireiter.com, metarix.io), docs Supabase AI models / gte-small, artículos react-pdf vs Puppeteer, sender.net/features/smtp, supabase.com/docs/guides/auth/auth-smtp. Las cifras de límites varían entre fuentes: confirmar en consolas oficiales.
+
 ## Seguridad / privacidad
 
 - `add_space_member` permite al owner saber si un email está registrado (enumeración limitada a usuarios autenticados que son owners). Aceptable para la demo; las invitaciones futuras lo resuelven.

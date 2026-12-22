@@ -2,6 +2,11 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Backlog nuevo + investigación inicial
+
+- Usuario hizo push. Pidió anotar para mañana: agente IA gratis, PDF, correo con Sender, globos informativos, notificaciones, negociación + "Negociados", recordatorios.
+- Investigación inicial (proveedores IA gratis y privacidad, embeddings en Supabase, PDF en Vercel, Sender SMTP) → NOTES.md "Backlog". Lista y preguntas abiertas → TODO.md.
+
 ## 2026-12-21 — Deploy en Vercel Hobby
 
 - Usuario desplegó desde el panel de Vercel: https://polyagreement.vercel.app (región `iad1`, HTTPS + HSTS).

@@ -25,6 +25,22 @@
 
 - [x] Diseño: paleta arcoíris en tonos pastel (ver NOTES.md → "Paleta").
 
+## Backlog 2026-12-22 (detalle e investigación en NOTES.md → "Backlog")
+
+- [ ] Globos informativos por categoría (qué es + ejemplo, es/en; Popover para móvil).
+- [ ] Sistema de notificaciones (campana, triggers en BD, reglas de `guides/notification-rules.md`).
+- [ ] Peticiones de negociación en Negociables + sección "Negociados" (log comparativo viejo vs nuevo; se aplica cuando todas las partes aceptan).
+- [ ] Recordatorios (pg_cron en Supabase; notificación en app y luego correo).
+- [ ] Correo con Sender (SMTP en Supabase Auth + API para correos de la app). Requiere dominio propio.
+- [ ] PDF bonito y detallado del espacio (`@react-pdf/renderer`, esqueleto propio).
+- [ ] Agente IA de revisión (ortografía, sugerencias, duplicados/contradicciones), gratis y con control de uso.
+
+Preguntas para el usuario antes de empezar:
+- ¿"Sender" es sender.net? ¿Hay dominio propio para enviar correo?
+- Negociación: ¿solo Negociables? ¿Un rechazo cierra la petición? ¿Caduca?
+- Recordatorios: ¿ligados a un acuerdo o libres? ¿Con hora o solo día?
+- IA: ¿aceptable enviar el texto de los acuerdos a un proveedor externo que no entrena (p. ej. Groq), o solo análisis dentro de Supabase?
+
 ## Después del MVP
 
 - [ ] Invitaciones (en vez de añadir directo por email) con aceptación.

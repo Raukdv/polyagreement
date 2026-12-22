@@ -6,6 +6,8 @@ base agreements, negotiables, non-negotiables and boundaries.
 Stack: Next.js 16 (App Router, TypeScript) · Tailwind + shadcn/ui · Supabase (Auth + Postgres + RLS).
 Runs on free tiers: Vercel Hobby + Supabase Free.
 
+Roadmap: [ROADMAP.md](ROADMAP.md).
+
 ## Setup
 
 ### 1. Supabase (free project)

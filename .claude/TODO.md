@@ -15,8 +15,9 @@
 ## Mejoras pendientes del MVP
 
 - [x] Editar nombre/descripción/tipo de un espacio.
-- [x] Página de perfil (nombre, idioma preferido). Cambiar correo/contraseña: pendiente si se pide.
-- [ ] Página `not-found` localizada.
+- [x] Página de perfil (nombre, idioma preferido, cambio de correo).
+- [ ] Cambiar contraseña / recuperar contraseña ("olvidé mi contraseña").
+- [x] Página `not-found` localizada.
 - [ ] Generar tipos de Supabase (`supabase gen types`) para tipar el cliente (hoy sin tipos → casts en `dal.ts`).
 - [ ] Revisión visual en móvil (guides/design-ui-rules.md).
 

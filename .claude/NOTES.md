@@ -16,6 +16,9 @@
 - Doc local de Next: `node_modules/next/dist/docs/`. Next 16.5 también trae rutas Go experimentales (`proxy.go`, `route.go`), por si algún día se quiere Go.
 - shadcn usa Base UI: para componer usar la prop `render={<Button/>}` en vez de `asChild`.
 
+- 404 con layout raíz dinámico `[lang]`: las URLs sin ruta no pasan por `[lang]/not-found.tsx`; hace falta el catch-all `[lang]/[...rest]/page.tsx` con `notFound()`. El HTML de esa 404 sale vacío y se rellena por RSC en cliente (limitación aceptada). `global-not-found.js` (experimental) sería la alternativa con HTML completo, pero no recibe el idioma.
+- No exportar helpers (no acciones) desde archivos `"use server"`: cada export async se vuelve una Server Action invocable desde fuera.
+
 ## Gotchas Supabase / PostgREST
 
 - Una tabla con PK compuesta por dos FK (p. ej. `agreement_participants (agreement_id, user_id)`) PostgREST la trata como tabla puente many-to-many. Si ya hay FK directa entre esas dos tablas (`agreements.author_id → profiles`), el embed `profiles(...)` falla con `PGRST201` ("more than one relationship"). Solución: nombrar la FK: `profiles!agreements_author_id_fkey(...)`.
@@ -38,6 +41,8 @@
 
 - Personas por acuerdo (`agreement_participants`): solo en negociables, no negociables y límites (trigger rechaza `base`). El autor está implícito (sin fila). FK compuesta `(space_id, user_id)` → `space_members`: debe ser miembro, y al salir del espacio se borra solo. Todo el espacio ve quién participa; añade/quita el autor o el creador del espacio (`can_manage_agreement`); cada participante puede salirse.
 - Notas (`agreement_notes`): leer/escribir si `is_agreement_involved` (acuerdo base → todo el espacio; si no → autor o participante). Privadas (`is_private`) solo su autor. `space_id` lo copia un trigger desde el acuerdo (nunca del cliente). Borrar: autor, o creador del espacio si la nota es compartida y la puede ver. Al borrar un acuerdo se borran participantes y notas (cascade).
+
+- Cambio de correo: con "Confirm email" desactivado, Supabase aplica el cambio sin verificar que el nuevo correo es de la persona. Por eso se pide contraseña actual y el correo dos veces. Si la app se abre a más gente: reactivar "Confirm email" y "Secure email change".
 
 ## Límites del plan gratuito
 

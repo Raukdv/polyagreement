@@ -2,6 +2,18 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — 404 traducida + cambio de correo
+
+- 404: `src/app/[lang]/not-found.tsx` (usa `NotFoundView` en `src/components/not-found-view.tsx`: marca, 4 fichas con los colores de las categorías, "Este acuerdo no está en la mesa", botones a espacios e inicio) + catch-all `src/app/[lang]/[...rest]/page.tsx` que llama `notFound()` para URLs sin ruta.
+  - Verificado con `next start`: `/es/nope` y `/en/foo/bar` → 404 en su idioma.
+  - Limitación conocida (Next 16.5 + Cache Components): el HTML inicial de la 404 va vacío (`__next_error__`) y el contenido llega por el payload RSC al instante (requiere JS). Probado moverla a un grupo de rutas: no cambia. Aceptado para app privada.
+- Cambio de correo en el perfil (sección propia `EmailForm`):
+  - Pide nuevo correo dos veces (un error de tecleo dejaría a la persona fuera) y la contraseña actual (re-verificada con `signInWithPassword`, para que una sesión robada no baste).
+  - `updateEmail` en `src/lib/actions/profile.ts` → `auth.updateUser({ email })` con `emailRedirectTo` a `/auth/callback?next=/<lang>/profile`. Si Supabase lo aplica al momento (Confirm email desactivado) → "Correo actualizado"; si requiere confirmación → aviso de enlace enviado y banner "pendiente" (`new_email` vía `getUser` en `getProfileSettings`).
+  - `profiles.email` se sincroniza con el trigger `handle_user_updated`.
+  - `getOrigin` movido a `src/lib/actions/shared.ts` (exportarlo desde un archivo `"use server"` lo convertiría en endpoint público).
+- `tsc`, `lint`, `next build` OK. Probado por el usuario: funciona.
+
 ## 2026-12-21 — Editar espacio + página de perfil
 
 - Editar espacio (solo creador): lápiz junto al título → formulario en la misma página (nombre, tipo, descripción). `SpaceHeader` (cliente) reemplaza la cabecera; `updateSpace` en `src/lib/actions/spaces.ts`; campos compartidos crear/editar (`SpaceFields` en `create-space-form.tsx`).

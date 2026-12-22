@@ -2,6 +2,12 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Repo en GitHub revisado
+
+- Remoto `origin` = github.com/Raukdv/polyagreement, **público**, rama `main`. El usuario ya había subido todo: local y remoto iguales (`9222eb2`).
+- Historial completo escaneado: sin keys, sin ref del proyecto Supabase, sin `.env.local`. Único dato personal: el correo del autor de los commits (config de git del usuario), visible en repo público.
+- Siguiente: deploy en Vercel Hobby (no hay CLI de Vercel instalada → por el panel web).
+
 ## 2026-12-21 — Paleta arcoíris pastel
 
 - Paleta de 7 tonos con misma luminosidad/croma, utilidades `bg-rainbow`/`bg-rainbow-soft`, mapa `src/lib/rainbow.ts` (detalle en NOTES.md → Paleta).

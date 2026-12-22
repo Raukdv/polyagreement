@@ -7,7 +7,8 @@
 - [x] Crear `.env.local` desde `.env.example` (verificado: tablas existen, anon bloqueado).
 - [ ] Probar flujo completo en local: registro → crear espacio → acuerdos → añadir segunda cuenta como miembro → salir/quitar.
 - [x] Primer commit en `main` (37c0302).
-- [ ] Repo remoto + deploy en Vercel Hobby.
+- [x] Repo remoto (GitHub Raukdv/polyagreement, público).
+- [ ] Deploy en Vercel Hobby + configurar URLs de Auth en Supabase para el dominio de Vercel.
 
 - [x] Ejecutar `supabase/migrations/20261222000000_agreement_participants_and_notes.sql` en el SQL Editor.
 - [x] Probar personas por acuerdo + notas con 2 cuentas.

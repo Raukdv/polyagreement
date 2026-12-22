@@ -3,7 +3,7 @@
 ## Siguiente paso (requiere al usuario)
 
 - [x] Crear proyecto Supabase Free y ejecutar `supabase/migrations/20261221000000_init.sql` en el SQL Editor.
-- [ ] Configurar Auth → URL Configuration (Site URL + Redirect URLs `/auth/callback`). "Confirm email" desactivado para la demo (2026-12-21).
+- [x] Configurar Auth → URL Configuration (hecho 2026-12-22 con el dominio propio, ver abajo). "Confirm email" desactivado para la demo (2026-12-21).
 - [x] Crear `.env.local` desde `.env.example` (verificado: tablas existen, anon bloqueado).
 - [ ] Probar flujo completo en local: registro → crear espacio → acuerdos → añadir segunda cuenta como miembro → salir/quitar.
 - [x] Primer commit en `main` (37c0302).
@@ -18,9 +18,9 @@
 - [x] Ejecutar `supabase/migrations/20261224000000_negotiations.sql` en el SQL Editor (verificado 2026-12-22: 3 tablas bloqueadas para anon, RPC denegadas a anon, funciones internas sin execute, embeds de `getSpace`/log/notificaciones sin ambigüedad).
 - [x] Ejecutar `supabase/migrations/20261225000000_reminders.sql` en el SQL Editor (verificado 2026-12-22 como anon: tabla e insert bloqueados, `run_due_reminders` y `notify` sin execute, columna `detail` existe, embeds sin ambigüedad). El job de pg_cron no se puede ver por REST: confirmar con `select * from cron.job`.
 - [x] Verificar el dominio del usuario en Resend + API key (sending access). Guardar en Vault (SQL Editor, nunca en chat/código): `resend_api_key`, `email_from`, `site_url`.
-- [ ] Pasar todo al dominio propio `https://poly.lngeneralservices.com`: (1) Vault `site_url` → dominio nuevo; (2) Vercel env `NEXT_PUBLIC_SITE_URL` → dominio nuevo + redeploy; (3) Supabase Auth → URL Configuration: Site URL + Redirect URL `https://poly.lngeneralservices.com/**`; (4) opcional: en Vercel redirigir `polyagreement.vercel.app` → dominio nuevo.
+- [ ] Pasar todo al dominio propio `https://poly.lngeneralservices.com`: (1) Vault `site_url` → dominio nuevo; (2) Vercel env `NEXT_PUBLIC_SITE_URL` → dominio nuevo + redeploy; (3) ✅ Supabase Auth → URL Configuration (2026-12-22): Site URL `https://poly.lngeneralservices.com` + Redirect URLs `https://poly.lngeneralservices.com/**`, `https://polyagreement.vercel.app/**`, `http://localhost:3000/**`; (4) opcional: en Vercel redirigir `polyagreement.vercel.app` → dominio nuevo.
 - [x] Ejecutar `supabase/migrations/20261226000000_reminder_emails.sql` (verificado 2026-12-22 como anon: log y funciones bloqueados; esquemas `net` y `vault` no expuestos por la API).
-- [x] Probar envío real: forzar `next_run_on = current_date`, `select public.run_due_reminders();`, revisar `select status_code, content from net._http_response order by created desc limit 1;`.
+- [ ] Probar envío real (2026-12-22: aún NO probado; Vault estaba vacío, los secretos se crearon después; además la key de Resend quedó expuesta en una captura y el secreto `resend_api_key` se creó con los argumentos invertidos. El usuario dijo que se encarga luego (rotar key, borrar secreto mal creado, crear `resend_api_key`). No insistir; recordar solo al retomar el correo): forzar `next_run_on = current_date`, `select public.run_due_reminders();`, revisar `select status_code, content from net._http_response order by created desc limit 1;`.
 - [x] Probar recordatorios: activar/editar/desactivar; forzar envío en SQL Editor (`update space_reminders set next_run_on = current_date ...; select public.run_due_reminders();`).
 - [x] Probar negociación con 2 cuentas (proponer, aceptar → Negociados, rechazar → contrapropuesta, retirar, edición bloqueada).
 

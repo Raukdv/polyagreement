@@ -2,6 +2,15 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Correo de recordatorios con Resend (Fase 4 del roadmap)
+
+- Cambio del usuario: **Resend** en vez de Sender. Tiene dominio propio. Alcance de esta fase: solo correos de recordatorios (Auth sigue con el correo de Supabase).
+- Resend free (docs oficiales, 2026-12): 100/día, 3.000/mes, 3 dominios; cuota compartida con otros proyectos del usuario; 429 si se pasa (no reintenta).
+- Migración `20261226000000_reminder_emails.sql`: `pg_net`; `run_due_reminders()` recreada: máx. 50 recordatorios por ejecución (el resto sigue vencido para el día siguiente), notificación + reprogramación por fila, y **un solo** `net.http_post` a `https://api.resend.com/emails/batch` con todos los correos. Secretos en **Supabase Vault** (`resend_api_key`, `email_from`, `site_url`); si faltan, solo notificación. Correo bilingüe por `profiles.preferred_language` (`reminder_email()`, HTML con estilos inline + texto plano, `html_escape()` para nombres/títulos). Log `reminder_email_batches` (sin acceso de clientes); respuesta de Resend en `net._http_response` (~6 h).
+- Se eligió `pg_net` directo (no Edge Function como en la guía de InfoManager): menos piezas, sin tokens internos, la key nunca sale de la BD salvo hacia Resend.
+- App: texto del panel "Llega como aviso en la campana y a tu correo". README: paso 6 (Vault).
+- `tsc` y `lint` OK (sin cambios de rutas). Migración verificada por REST como anon (log/funciones bloqueados, `net`/`vault` no expuestos). Dominio `poly.lngeneralservices.com` verificado en Resend; el usuario probó el envío real: OK. El mismo dominio quedó como dominio de producción en Vercel (SSL OK). ROADMAP: Fase 4 hecha, Fase 5 (PDF) siguiente; enlace de la demo al dominio propio.
+
 ## 2026-12-22 — Recordatorios (Fase 3 del roadmap)
 
 - Decisiones del usuario: sección en el espacio; personales (cada miembro activa el suyo); frecuencias fijas 7/15/30 días para no saturar Supabase/Sender (el usuario tiene otros proyectos demo con reminders); título «Revisar acuerdos» por defecto + propio opcional (≤80). Correo: cuando se conecte Sender (Fase 4), en el mismo job.

@@ -61,6 +61,7 @@ Guías heredadas del proyecto InfoManager en [`../guides/`](../guides/):
 
 ## Entornos
 
-- Producción (demo): https://polyagreement.vercel.app (Vercel Hobby, región iad1).
+- Producción (demo): https://poly.lngeneralservices.com (dominio propio, DNS en Cloudflare → Vercel; SSL OK verificado 2026-12-22). También responde https://polyagreement.vercel.app (Vercel Hobby, región iad1).
+- Correo: Resend (plan free, 100/día, 3.000/mes), dominio `poly.lngeneralservices.com` verificado en Resend (región us-east-1). Secretos en Supabase Vault: `resend_api_key`, `email_from`, `site_url`.
 - Repo: https://github.com/Raukdv/polyagreement (público, rama `main`; cada push a `main` despliega).
 - Local: `npm run dev` en http://localhost:3000 con `.env.local`.

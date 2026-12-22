@@ -2,6 +2,15 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Exportar a PDF (Fase 5 del roadmap)
+
+- `@react-pdf/renderer` 4.9.2 (Next 16.5 ya lo trata como `serverExternalPackages`; sin cambios en `next.config`). Sin Chromium.
+- Ruta `GET /[lang]/spaces/[spaceId]/pdf` (`route.ts`, estática → gana a `[category]`): `requireUser` + `getSpace` + `getNegotiationLog` con la sesión (RLS decide qué entra), `renderToBuffer`, descarga `"<espacio>-acuerdos-AAAA-MM-DD.pdf"` (slug ASCII), `Cache-Control: private, no-store`. Sin sesión: el proxy redirige a login (probado con `next start`).
+- Documento `src/lib/pdf/space-pdf.tsx`: portada (barra arcoíris, nombre, tipo, fecha, descripción, personas en píldoras de color, resumen por categoría), una sección por categoría (concepto, tarjetas con color de la categoría, autor, involucrados, notas compartidas) y "Negociados" con antes/después y diff por palabras (tachado rojo / verde). **Nunca incluye notas privadas**, ni las propias. Pie fijo "Generado para {nombre}…". Paleta en hex (react-pdf no entiende OKLCH). Helvetica integrada cubre acentos (WinAnsi).
+- Gotcha react-pdf 4.9: un `Text` con `render` (número de página) y posición absoluta no se dibuja; se quitó el número de página. Los elementos `fixed` van al principio del `Page`.
+- Botón "Descargar PDF" (`<a download>`, no `Link`) en la cabecera del espacio para todos los miembros.
+- Verificado renderizando datos de prueba es/en (acentos, «», nota privada excluida, diff). `tsc`, `lint`, `next build` OK. Pendiente: prueba del usuario con datos reales.
+
 ## 2026-12-22 — Correo de recordatorios con Resend (Fase 4 del roadmap)
 
 - Cambio del usuario: **Resend** en vez de Sender. Tiene dominio propio. Alcance de esta fase: solo correos de recordatorios (Auth sigue con el correo de Supabase).

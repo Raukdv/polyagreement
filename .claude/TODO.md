@@ -42,7 +42,7 @@
 - [x] Peticiones de negociación en Negociables + sección "Negociados" (log comparativo viejo vs nuevo; se aplica cuando todas las partes aceptan).
 - [x] Recordatorios (pg_cron en Supabase; notificación en app; el correo se añade al mismo job en la Fase 4).
 - [x] Correo de recordatorios con Resend (cambio de Sender a Resend, 2026-12-22). Pendiente opcional: SMTP de Resend para los correos de Supabase Auth.
-- [ ] PDF bonito y detallado del espacio (`@react-pdf/renderer`, esqueleto propio).
+- [x] PDF bonito y detallado del espacio (`@react-pdf/renderer`, esqueleto propio). Pendiente prueba del usuario.
 - [ ] Agente IA de revisión (ortografía, sugerencias, duplicados/contradicciones), gratis y con control de uso.
 
 - [ ] Probar a mano NeuroRelate, PolyLife y Blend (funciones, precios, idiomas, privacidad) para afinar diferencias.

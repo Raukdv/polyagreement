@@ -2,6 +2,20 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-21 — Vista independiente por categoría
+
+- Pedido: en la página del espacio, las 4 categorías se veían raras con acuerdos largos dentro. Ahora son cards de acceso a una vista propia.
+- Página del espacio: `CategoryCard` (icono, conteo, últimos 3 títulos, "+n más", "Añade el primero" si vacía, "Ver acuerdos →"). Se borró `category-section.tsx`.
+- Nueva ruta `/[lang]/spaces/[spaceId]/[category]` con slugs `base`, `negotiable`, `non-negotiable`, `boundaries` (`categorySlug`/`categoryFromSlug` en `src/lib/types.ts`; slug inválido → 404).
+  - Volver al espacio (con su nombre), pestañas para saltar entre categorías con conteo, cabecera grande.
+  - Lista ancha de acuerdos (card más aireada) + card lateral fija "Nuevo acuerdo" (en móvil va debajo; botón en cabecera salta a ella).
+  - `NewAgreementForm`: campos con etiqueta visible, detalles más altos y, en categorías con personas, casillas para elegir a quién involucrar al crear. `createAgreement` inserta el acuerdo y luego sus participantes.
+- Usuario: le gustan las cards. Pidió scroll o "ver más" en la lista de títulos de cada card.
+  - Card ahora es `<article>` con enlace estirado (`.stretched-link` + `after:absolute`), porque un botón dentro de un `<Link>` es HTML inválido.
+  - `CategoryPreviewList` (cliente): muestra 3 títulos; desde 4 aparece "Ver n más", que expande hacia abajo con scroll (`max-h-56`). "Ver menos" lo recoge.
+  - Cada título enlaza al acuerdo en la vista de categoría (`#agreement-<id>`, resaltado con `target:ring`).
+- `tsc`, `lint` y `next build` OK. Revisado por el usuario: funciona.
+
 ## 2026-12-21 — Personas por acuerdo + notas (código listo, migración pendiente de ejecutar)
 
 - Usuario probó crear espacio y acuerdos: funciona y le gusta cómo se ve.

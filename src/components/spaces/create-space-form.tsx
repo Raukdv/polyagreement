@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import { ArrowLeft, ArrowRight, Briefcase, Check, Heart, Shapes } from "lucide-react";
+import Link from "next/link";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { RelationshipTypesField } from "@/components/spaces/relationship-types-field";
 import { SubmitButton } from "@/components/submit-button";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -92,15 +94,225 @@ function SpaceFields({ copy, defaults }: { copy: Dictionary["spaces"]; defaults?
   );
 }
 
-export function CreateSpaceForm({ lang, copy }: { lang: Locale; copy: Dictionary["spaces"] }) {
+const KIND_ICON = { relationship: Heart, professional: Briefcase, other: Shapes } as const;
+
+/**
+ * New space in three steps (name and type → tags → description). Every step
+ * lives in the same form, so the last one sends everything; steps that are
+ * out of view are only hidden.
+ */
+export function NewSpaceWizard({
+  lang,
+  copy,
+  common,
+}: {
+  lang: Locale;
+  copy: Dictionary["spaces"];
+  common: Dictionary["common"];
+}) {
+  const t = copy.wizard;
   const [state, action] = useActionState(createSpace, initialActionState);
   useActionToast(state);
 
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState("");
+  const [nameError, setNameError] = useState(false);
+  const [kind, setKind] = useState<SpaceKind>(SPACE_KINDS[0]);
+  const [tags, setTags] = useState<{ types: RelationshipType[]; custom: string[] }>({ types: [], custom: [] });
+  const nameId = useId();
+  const nameErrorId = useId();
+  const descriptionId = useId();
+  const nameRef = useRef<HTMLInputElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+
+  // Move focus to the step title when the step changes (not on the first render).
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    headingRef.current?.focus();
+  }, [step]);
+
+  const last = t.steps.length - 1;
+  const next = () => {
+    if (step === 0 && !name.trim()) {
+      setNameError(true);
+      nameRef.current?.focus();
+      return;
+    }
+    setStep((s) => Math.min(s + 1, last));
+  };
+  const tagLabels = [...tags.types.map((key) => copy.relationshipTypes.labels[key]), ...tags.custom];
+
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form
+      action={action}
+      onSubmit={(event) => {
+        // Enter in an early step goes to the next one instead of creating the space.
+        if (step < last) {
+          event.preventDefault();
+          next();
+        }
+      }}
+      className="flex flex-col gap-6"
+    >
       <input type="hidden" name="lang" value={lang} />
-      <SpaceFields copy={copy} />
-      <SubmitButton className="h-10">{copy.createButton}</SubmitButton>
+
+      <ol className="grid grid-cols-3 gap-2" aria-label={t.progress}>
+        {t.steps.map((label, index) => {
+          const done = index < step;
+          const current = index === step;
+          return (
+            <li key={label} aria-current={current ? "step" : undefined} className="flex flex-col gap-1.5">
+              <span className={cn("h-1.5 rounded-full transition-colors", index <= step ? "bg-primary" : "bg-muted")} />
+              <span
+                className={cn(
+                  "flex items-center gap-1 text-xs",
+                  current ? "font-medium text-foreground" : "text-muted-foreground",
+                )}
+              >
+                {done && <Check className="size-3 text-primary" aria-hidden />}
+                <span className="truncate">{label}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+
+      <div>
+        <p className="text-xs text-muted-foreground">
+          {t.stepOf.replace("{n}", String(step + 1)).replace("{total}", String(t.steps.length))}
+        </p>
+        <h2 ref={headingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+          {t.titles[step]}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t.hints[step]}</p>
+      </div>
+
+      {/* Step 1: name and type */}
+      <div hidden={step !== 0} className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={nameId}>{copy.name}</Label>
+          <Input
+            ref={nameRef}
+            id={nameId}
+            name="name"
+            required
+            maxLength={120}
+            value={name}
+            aria-invalid={nameError || undefined}
+            aria-describedby={nameError ? nameErrorId : undefined}
+            onChange={(event) => {
+              setName(event.target.value);
+              if (event.target.value.trim()) setNameError(false);
+            }}
+            placeholder={copy.namePlaceholder}
+            className="h-10"
+          />
+          {nameError && (
+            <p id={nameErrorId} className="text-xs text-destructive">
+              {t.nameRequired}
+            </p>
+          )}
+        </div>
+
+        <fieldset className="flex flex-col gap-2">
+          <legend className="mb-1.5 text-sm font-medium">{copy.kind}</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {SPACE_KINDS.map((value) => {
+              const Icon = KIND_ICON[value];
+              return (
+                <label key={value} className="cursor-pointer">
+                  <input
+                    type="radio"
+                    name="kind"
+                    value={value}
+                    checked={value === kind}
+                    onChange={() => setKind(value)}
+                    className="peer sr-only"
+                  />
+                  <span
+                    className={cn(
+                      "flex h-full flex-col gap-1 rounded-xl border p-3 transition-colors",
+                      "peer-checked:border-primary peer-checked:bg-primary/5",
+                      "peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50",
+                    )}
+                  >
+                    <span className="flex items-center gap-2 text-sm font-medium">
+                      <Icon className="size-4 text-primary" aria-hidden />
+                      {copy.kinds[value]}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{t.kindHints[value]}</span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+      </div>
+
+      {/* Step 2: tags (optional) */}
+      <div hidden={step !== 1}>
+        <RelationshipTypesField kind={kind} copy={copy.relationshipTypes} onChange={setTags} />
+      </div>
+
+      {/* Step 3: description and summary */}
+      <div hidden={step !== 2} className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={descriptionId}>
+            {copy.description} <span className="font-normal text-muted-foreground">({common.optional})</span>
+          </Label>
+          <Textarea
+            id={descriptionId}
+            name="description"
+            maxLength={1000}
+            rows={4}
+            placeholder={copy.descriptionPlaceholder}
+          />
+        </div>
+
+        <dl className="grid gap-2 rounded-xl bg-muted/50 p-4 text-sm sm:grid-cols-[8rem_1fr]">
+          <dt className="text-muted-foreground">{copy.name}</dt>
+          <dd className="font-medium break-words">{name.trim()}</dd>
+          <dt className="text-muted-foreground">{copy.kind}</dt>
+          <dd>{copy.kinds[kind]}</dd>
+          <dt className="text-muted-foreground">{t.tags}</dt>
+          <dd className="flex flex-wrap gap-1">
+            {tagLabels.length === 0 ? (
+              <span className="text-muted-foreground">{t.noTags}</span>
+            ) : (
+              tagLabels.map((label) => (
+                <span key={label} className="rounded-full border bg-card px-2 py-0.5 text-xs">
+                  {label}
+                </span>
+              ))
+            )}
+          </dd>
+        </dl>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 border-t pt-4">
+        {step === 0 ? (
+          <Link href={`/${lang}/spaces`} className={buttonVariants({ variant: "ghost" })}>
+            {common.cancel}
+          </Link>
+        ) : (
+          <Button type="button" variant="ghost" onClick={() => setStep((s) => Math.max(s - 1, 0))}>
+            <ArrowLeft aria-hidden />
+            {t.back}
+          </Button>
+        )}
+        {step < last ? (
+          <Button type="button" onClick={next}>
+            {step === 1 && tagLabels.length === 0 ? t.skip : t.next}
+            <ArrowRight aria-hidden />
+          </Button>
+        ) : (
+          <SubmitButton>{copy.createButton}</SubmitButton>
+        )}
+      </div>
     </form>
   );
 }

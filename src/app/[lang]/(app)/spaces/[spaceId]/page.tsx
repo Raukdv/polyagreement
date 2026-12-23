@@ -7,8 +7,7 @@ import { NegotiatedLink } from "@/components/agreements/negotiated-link";
 import { ReviewLink } from "@/components/review/review-link";
 import { ValuesLink } from "@/components/values/values-link";
 import { MapLink } from "@/components/map/map-link";
-import { ExternalPeoplePanel } from "@/components/spaces/external-people-panel";
-import { MembersPanel } from "@/components/spaces/members-panel";
+import { PeopleSummary } from "@/components/people/people-summary";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -92,24 +91,7 @@ async function SpaceDetail({
           <ReviewLink lang={lang} spaceId={space.id} copy={dict.review} />
         </div>
         <div className="flex flex-col gap-4 lg:order-none">
-          <MembersPanel
-            lang={lang}
-            dict={dict}
-            spaceId={space.id}
-            members={space.members}
-            bonds={space.bonds}
-            currentUserId={userId}
-            isOwner={isOwner}
-          />
-          <ExternalPeoplePanel
-            lang={lang}
-            dict={dict}
-            spaceId={space.id}
-            externals={space.externals}
-            members={space.members}
-            currentUserId={userId}
-            isOwner={isOwner}
-          />
+          <PeopleSummary lang={lang} dict={dict} space={space} currentUserId={userId} />
           <ReminderPanel
             lang={lang}
             spaceId={space.id}

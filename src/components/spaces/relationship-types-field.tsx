@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, Plus, X } from "lucide-react";
+import { Check, ChevronDown, Plus, Search, X } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,18 +22,29 @@ type Props = {
   kind: SpaceKind;
   defaults?: { types: RelationshipType[]; custom: string[] };
   copy: Copy;
+  /** Called with the chosen tags after each change (e.g. for a summary). */
+  onChange?: (value: { types: RelationshipType[]; custom: string[] }) => void;
 };
+
+/** Lowercase without accents, for the tag search. */
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLocaleLowerCase();
 
 /**
  * Relationship types of a space, as toggle chips. Sent as repeated
  * "relationshipTypes" and "customRelationshipTypes" fields.
  */
-export function RelationshipTypesField({ kind, defaults, copy }: Props) {
+export function RelationshipTypesField({ kind, defaults, copy, onChange }: Props) {
   const [types, setTypes] = useState<RelationshipType[]>(defaults?.types ?? []);
   const [custom, setCustom] = useState<string[]>(defaults?.custom ?? []);
   const [draft, setDraft] = useState("");
   const [showAll, setShowAll] = useState(false);
+  const [query, setQuery] = useState("");
   const customId = useId();
+  const searchId = useId();
   const listId = useId();
 
   const total = types.length + custom.length;
@@ -42,17 +53,31 @@ export function RelationshipTypesField({ kind, defaults, copy }: Props) {
 
   const own = RELATIONSHIP_TYPE_GROUPS.filter((g) => g.kind === kind);
   const others = RELATIONSHIP_TYPE_GROUPS.filter((g) => g.kind !== kind);
-  // Chosen tags from other kinds stay visible even when collapsed.
-  const visible = showAll ? [...own, ...others] : own;
-  const hiddenChosen = showAll ? [] : types.filter((t) => others.some((g) => (g.keys as readonly string[]).includes(t)));
+  const searching = query.trim().length > 0;
+  // A search looks in every group; otherwise chosen tags from other kinds stay visible when collapsed.
+  const visible = searching
+    ? [...own, ...others]
+        .map((g) => ({ ...g, keys: g.keys.filter((key) => fold(copy.labels[key]).includes(fold(query.trim()))) }))
+        .filter((g) => g.keys.length > 0)
+    : showAll
+      ? [...own, ...others]
+      : own;
+  const hiddenChosen =
+    showAll || searching ? [] : types.filter((t) => others.some((g) => (g.keys as readonly string[]).includes(t)));
+
+  const update = (nextTypes: RelationshipType[], nextCustom: string[]) => {
+    setTypes(nextTypes);
+    setCustom(nextCustom);
+    onChange?.({ types: nextTypes, custom: nextCustom });
+  };
 
   const toggle = (key: RelationshipType) =>
-    setTypes((current) => (current.includes(key) ? current.filter((k) => k !== key) : full ? current : [...current, key]));
+    update(types.includes(key) ? types.filter((k) => k !== key) : full ? types : [...types, key], custom);
 
   const addCustom = () => {
     const label = draft.replace(/\s+/g, " ").trim().slice(0, RELATIONSHIP_TYPE_LABEL_MAX);
     if (!label || !canAddCustom) return;
-    if (!custom.some((c) => c.toLocaleLowerCase() === label.toLocaleLowerCase())) setCustom([...custom, label]);
+    if (!custom.some((c) => c.toLocaleLowerCase() === label.toLocaleLowerCase())) update(types, [...custom, label]);
     setDraft("");
   };
 
@@ -70,8 +95,33 @@ export function RelationshipTypesField({ kind, defaults, copy }: Props) {
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-0.5 text-sm font-medium">{copy.label}</legend>
       <p className="-mt-1 text-xs text-muted-foreground">
-        {copy.hint.replace("{max}", String(RELATIONSHIP_TYPES_MAX))}
+        {copy.hint.replace("{max}", String(RELATIONSHIP_TYPES_MAX))}{" "}
+        <span className={cn("font-medium", full ? "text-primary" : "text-foreground")}>
+          {copy.chosen.replace("{n}", String(total)).replace("{max}", String(RELATIONSHIP_TYPES_MAX))}
+        </span>
       </p>
+
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+          aria-hidden
+        />
+        <label htmlFor={searchId} className="sr-only">
+          {copy.search}
+        </label>
+        <Input
+          id={searchId}
+          type="search"
+          value={query}
+          placeholder={copy.search}
+          className="h-8 pl-8"
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            // Enter must not submit the form from the search box.
+            if (event.key === "Enter") event.preventDefault();
+          }}
+        />
+      </div>
 
       {types.map((key) => (
         <input key={key} type="hidden" name="relationshipTypes" value={key} />
@@ -105,6 +155,7 @@ export function RelationshipTypesField({ kind, defaults, copy }: Props) {
             </div>
           </div>
         ))}
+        {searching && visible.length === 0 && <p className="text-xs text-muted-foreground">{copy.noResults}</p>}
         {hiddenChosen.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
             {hiddenChosen.map((key) => (
@@ -117,6 +168,7 @@ export function RelationshipTypesField({ kind, defaults, copy }: Props) {
         )}
       </div>
 
+      {!searching && (
       <button
         type="button"
         aria-expanded={showAll}
@@ -127,6 +179,7 @@ export function RelationshipTypesField({ kind, defaults, copy }: Props) {
         {showAll ? copy.less : copy.more}
         <ChevronDown className={cn("size-3.5 transition-transform", showAll && "rotate-180")} aria-hidden />
       </button>
+      )}
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={customId} className="text-xs font-medium text-muted-foreground">
@@ -149,7 +202,7 @@ export function RelationshipTypesField({ kind, defaults, copy }: Props) {
                     className="size-5 rounded-full"
                     aria-label={removeLabel}
                     title={removeLabel}
-                    onClick={() => setCustom(custom.filter((c) => c !== label))}
+                    onClick={() => update(types, custom.filter((c) => c !== label))}
                   >
                     <X aria-hidden />
                   </Button>

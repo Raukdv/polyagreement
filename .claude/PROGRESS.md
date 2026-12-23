@@ -2,6 +2,19 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Personas externas (sin cuenta)
+
+- Decisiones del usuario: cualquier miembro las añade; editar/borrar quien la añadió o el creador del espacio; cada miembro define su propio vínculo con la externa (mismo catálogo de 40, hasta 3 + cómo le llama); en negociables, no negociables y límites se marca «Afecta a» (informativo) con filtro por persona; se guarda solo nombre o alias (40) + nota opcional (200), visible para todo el espacio.
+- Migración `20270104000000_external_people.sql`: `external_people` (máx. 30 por espacio, nombre único sin mayúsculas, `created_by` → set null), `external_bonds` (PK externa+miembro, FK compuesta a `space_members` → al salir se borran, check de tipos = catálogo de `member_bonds`), `agreement_external_people` (no en principios; al pasar un acuerdo a principios se borran). Triggers definer sin execute. RLS: todo el espacio ve; insert/update/delete con permisos por columna; «Afecta a» lo gestionan autor, creador o involucrados (`can_manage_agreement` / `is_agreement_participant`).
+- App: `ExternalPeoplePanel` bajo Personas (añadir, editar, borrar, mi vínculo con `BondEditor` generalizado `target: member | external`); `AgreementExternals` en cada acuerdo (chips + añadir con select); filtro `?external=<id>` en categorías; PDF con vínculos entre miembros, caja de personas externas y «Afecta a». Nada de esto se envía a la IA.
+- tsc, lint, `next build` OK. **Orden de despliegue: ejecutar la migración antes del push** (getSpace lee las tablas nuevas).
+- Migración ejecutada y verificada (RLS en las 3 tablas, permisos por columna, 11 políticas, 6 triggers definer sin execute, índices). Todas las consultas con embeds del DAL (incluida la nueva) se resuelven sin ambigüedad. Pendiente: prueba del usuario.
+
+## 2026-12-23 — Fix: `/spaces` y el espacio caían en producción (PGRST201)
+
+- Tras desplegar los vínculos, `member_bonds` (PK con `space_id` + `user_a/b` y FK compuestas a `space_members`) dio a PostgREST una relación muchos-a-muchos `spaces ↔ space_members`; el embed `space_members(...)` quedó ambiguo y la app fallaba con sesión. Visto en Vercel → Logs ("Could not embed because more than one relationship was found").
+- Arreglo (commit `04c3a79`): `space_members!space_members_space_id_fkey` en `getSpaces` y `getSpace`. Ver NOTES → «PostgREST: embeds ambiguos».
+
 ## 2026-12-23 — Vínculos entre miembros del espacio
 
 - Decisiones del usuario: tipo neutro del catálogo + cómo llama cada persona a la otra (evita suponer género); cualquiera de las dos personas del vínculo lo define o cambia; lo ve todo el espacio; hasta 3 tipos por vínculo + nombre del vínculo opcional; aviso en la campana; se gestiona en el panel Personas. Catálogo de 40 aprobado (afectivo-sexual 13, amistad 6, familia 8, convivencia y cuidados 3, profesional 10).

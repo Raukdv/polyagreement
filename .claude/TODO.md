@@ -14,7 +14,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 **B. Vínculos y mapa de relaciones**
 - [~] (hecho, migración aplicada; pendiente de prueba) **Tipos de relación del espacio como etiquetas** (catálogo de 37 por tipo de espacio + 3 propias; base para los tipos de vínculo entre personas).
 - [~] (hecho, migración aplicada y verificada; pendiente de prueba) **Tipo de vínculo entre miembros del espacio:** catálogo de 40 tipos neutros, hasta 3 por vínculo + nombre propio; en el panel Personas.
-- [ ] **Vínculos externos:** añadir personas que no tienen cuenta ni están en el espacio, con **nombre y tipo de relación**, para tenerlas en cuenta en los acuerdos y en el mapa.
+- [~] (hecho, migración aplicada y verificada; pendiente de prueba) **Vínculos externos:** añadir personas que no tienen cuenta ni están en el espacio, con **nombre y tipo de relación**, para tenerlas en cuenta en los acuerdos y en el mapa.
 - [~] **Tipos de vínculo como etiquetas:** cubierto por el catálogo de vínculos (40, hasta 3 por vínculo; lo propio va en «nombre del vínculo» y «cómo le llamas»). Falta decidir si los vínculos externos usan el mismo catálogo.
 - [ ] **Mapa de relaciones (prueba de UI/UX):** ver el espacio como un diagrama de red (no como árbol genealógico): personas y vínculos externos como nodos, y el tipo de vínculo en las conexiones.
   - Privacidad: los vínculos externos son terceros sin cuenta → guardar lo mínimo (nombre o alias), decidir quién los ve y permitir borrarlos.

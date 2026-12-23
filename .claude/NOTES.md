@@ -136,3 +136,10 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 
 - **Groq** se mantiene. Desde Venezuela (ISP y VPN) Groq responde 403 "Access denied. Please check your network settings." a todo, incluso al panel; la app llama desde Vercel (iad1, EE. UU.), así que en producción debería funcionar. El panel solo hace falta para ver uso/límites, rotar la key o activar Zero Data Retention: nada cotidiano.
 - Alternativa evaluada: **OpenRouter** (el usuario sí puede entrar). API compatible OpenAI → cambio pequeño (URL, key, modelo). 14 modelos `:free` (2026-12-22, `GET /api/v1/models`), p. ej. `z-ai/glm-5.3:free`, `google/gemma-4-31b-it:free`, `prime-intellect/intellect-4:free`. Límites free: 50 peticiones/día por cuenta (1.000 con 10 $ de créditos), 20/min, las fallidas cuentan. Privacidad: cada modelo gratuito lo sirve otro proveedor con su política (Gemma vía Google AI Studio free → Google usa datos); la API pública no expone la política por endpoint. Si se migra: enviar `provider: { data_collection: "deny" }` y bajar el tope global de 200 a 40/día; si ningún modelo gratis lo cumple, decidir con el usuario.
+
+## PostgREST: embeds ambiguos (aprendido 2026-12-23)
+
+- Una tabla cuya **PK incluye** las columnas de FK hacia dos tablas se lee como muchos-a-muchos entre ellas. Si ya había FK directa, el embed `tabla(...)` falla con `PGRST201`.
+- Pasó con `member_bonds` → `spaces ↔ space_members`. Solución: hint `space_members!space_members_space_id_fkey`.
+- Antes de cada push con tablas nuevas: probar **todas** las consultas con embeds del DAL con la clave publicable (42501 = se resuelve bien; PGRST201/PGRST200 = roto). Hay un script de prueba que extrae los `.select(...)` de `dal.ts`.
+

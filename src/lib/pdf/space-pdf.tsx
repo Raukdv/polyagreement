@@ -63,6 +63,7 @@ const s = StyleSheet.create({
   boxTitle: { fontFamily: "Helvetica-Bold", fontSize: 10, marginBottom: 6 },
   row: { flexDirection: "row", flexWrap: "wrap" },
   pill: { borderRadius: 8, paddingVertical: 2, paddingHorizontal: 7, marginRight: 5, marginBottom: 5, fontSize: 9 },
+  bondLine: { fontSize: 8.5, color: MUTED, marginTop: 2 },
   summaryRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 3 },
   sectionHeader: { flexDirection: "row", alignItems: "center", marginTop: 24, marginBottom: 4 },
   sectionChip: { width: 10, height: 10, borderRadius: 3, marginRight: 8 },
@@ -136,6 +137,10 @@ function DiffText({ before, after, side }: { before: string; after: string; side
 
 export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt }: SpacePdfProps) {
   const t = dict.pdf;
+  const bondText = (types: string[], label: string | null) =>
+    [label, ...types.map((key) => dict.bonds.labels[key as keyof typeof dict.bonds.labels] ?? key)]
+      .filter(Boolean)
+      .join(", ");
   const date = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" });
   const shortDate = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" });
   const nameOf = (id: string | null) =>
@@ -179,7 +184,32 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
               );
             })}
           </View>
+          {space.bonds.map((bond) => (
+            <Text key={`${bond.user_a}-${bond.user_b}`} style={s.bondLine}>
+              {nameOf(bond.user_a)} ↔ {nameOf(bond.user_b)}: {bondText(bond.types, bond.label)}
+            </Text>
+          ))}
         </View>
+
+        {space.externals.length > 0 ? (
+          <View style={s.box}>
+            <Text style={s.boxTitle}>{fill(t.externals, { count: space.externals.length })}</Text>
+            {space.externals.map((person) => (
+              <View key={person.id} style={{ marginBottom: 4 }}>
+                <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 9.5 }}>
+                  {person.name}
+                  {person.note ? <Text style={{ fontFamily: "Helvetica", color: MUTED }}> · {person.note}</Text> : null}
+                </Text>
+                {person.bonds.map((b) => (
+                  <Text key={b.user_id} style={s.bondLine}>
+                    {nameOf(b.user_id)}: {bondText(b.types, null)}
+                    {b.name ? ` (${b.name})` : ""}
+                  </Text>
+                ))}
+              </View>
+            ))}
+          </View>
+        ) : null}
 
         <View style={s.box}>
           <Text style={s.boxTitle}>{t.summary}</Text>
@@ -212,7 +242,17 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
                 <Text style={s.empty}>{dict.agreements.empty}</Text>
               ) : (
                 agreements.map((agreement) => (
-                  <AgreementCard key={agreement.id} agreement={agreement} hue={hue} dict={dict} nameOf={nameOf} shortDate={shortDate} />
+                  <AgreementCard
+                    key={agreement.id}
+                    agreement={agreement}
+                    hue={hue}
+                    dict={dict}
+                    nameOf={nameOf}
+                    externalNames={agreement.externalIds
+                      .map((id) => space.externals.find((e) => e.id === id)?.name)
+                      .filter((name): name is string => Boolean(name))}
+                    shortDate={shortDate}
+                  />
                 ))
               )}
             </View>
@@ -268,12 +308,14 @@ function AgreementCard({
   hue,
   dict,
   nameOf,
+  externalNames,
   shortDate,
 }: {
   agreement: Agreement;
   hue: Hue;
   dict: Dictionary;
   nameOf: (id: string | null) => string;
+  externalNames: string[];
   shortDate: Intl.DateTimeFormat;
 }) {
   // Never print private notes, not even the viewer's own.
@@ -289,6 +331,7 @@ function AgreementCard({
       <Text style={s.meta}>
         {dict.agreements.by} {displayName(agreement.author)}
         {people ? ` · ${dict.pdf.involved}: ${people}` : ""}
+        {externalNames.length > 0 ? ` · ${dict.externals.affects}: ${externalNames.join(", ")}` : ""}
       </Text>
       {notes.length > 0 ? (
         <View style={s.notes}>

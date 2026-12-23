@@ -6,6 +6,7 @@ import { CategoryCard } from "@/components/agreements/category-card";
 import { NegotiatedLink } from "@/components/agreements/negotiated-link";
 import { ReviewLink } from "@/components/review/review-link";
 import { ValuesLink } from "@/components/values/values-link";
+import { ExternalPeoplePanel } from "@/components/spaces/external-people-panel";
 import { MembersPanel } from "@/components/spaces/members-panel";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
@@ -95,6 +96,15 @@ async function SpaceDetail({
             spaceId={space.id}
             members={space.members}
             bonds={space.bonds}
+            currentUserId={userId}
+            isOwner={isOwner}
+          />
+          <ExternalPeoplePanel
+            lang={lang}
+            dict={dict}
+            spaceId={space.id}
+            externals={space.externals}
+            members={space.members}
             currentUserId={userId}
             isOwner={isOwner}
           />

@@ -10,27 +10,29 @@ import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { removeBond, setBond } from "@/lib/actions/bonds";
+import { removeExternalBond, setExternalBond } from "@/lib/actions/externals";
 import { BOND_GROUPS, BOND_TEXT_MAX, BOND_TYPES_MAX, initialActionState, type BondType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
   lang: Locale;
-  spaceId: string;
-  otherId: string;
+  /** Another member (shared bond with a label) or an external person (only my own bond). */
+  target: { kind: "member"; spaceId: string; otherId: string } | { kind: "external"; externalId: string };
   otherName: string;
   /** Current bond with this person, seen from the signed-in side. */
   current: { types: BondType[]; label: string | null; myName: string | null } | null;
   copy: Dictionary["bonds"];
 };
 
-/** Popover to set, change or remove the bond with another member. */
-export function BondEditor({ lang, spaceId, otherId, otherName, current, copy }: Props) {
+/** Popover to set, change or remove the bond with another member or an external person. */
+export function BondEditor({ lang, target, otherName, current, copy }: Props) {
   const [open, setOpen] = useState(false);
   const [types, setTypes] = useState<BondType[]>(current?.types ?? []);
   const labelId = useId();
   const nameId = useId();
-  const [saveState, saveAction] = useActionState(setBond, initialActionState);
-  const [removeState, removeAction] = useActionState(removeBond, initialActionState);
+  const isMember = target.kind === "member";
+  const [saveState, saveAction] = useActionState(isMember ? setBond : setExternalBond, initialActionState);
+  const [removeState, removeAction] = useActionState(isMember ? removeBond : removeExternalBond, initialActionState);
   useActionToast(saveState, () => setOpen(false));
   useActionToast(removeState, () => setOpen(false));
 
@@ -59,9 +61,7 @@ export function BondEditor({ lang, spaceId, otherId, otherName, current, copy }:
         <PopoverTitle className="text-sm">{copy.editWith.replace("{name}", otherName)}</PopoverTitle>
 
         <form action={saveAction} className="flex flex-col gap-3">
-          <input type="hidden" name="lang" value={lang} />
-          <input type="hidden" name="spaceId" value={spaceId} />
-          <input type="hidden" name="otherId" value={otherId} />
+          <TargetFields lang={lang} target={target} />
           {types.map((key) => (
             <input key={key} type="hidden" name="types" value={key} />
           ))}
@@ -105,19 +105,21 @@ export function BondEditor({ lang, spaceId, otherId, otherName, current, copy }:
             ))}
           </fieldset>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor={labelId} className="text-xs font-medium">
-              {copy.labelField}
-            </label>
-            <Input
-              id={labelId}
-              name="label"
-              maxLength={BOND_TEXT_MAX}
-              defaultValue={current?.label ?? ""}
-              placeholder={copy.labelPlaceholder}
-              className="h-8"
-            />
-          </div>
+          {isMember && (
+            <div className="flex flex-col gap-1">
+              <label htmlFor={labelId} className="text-xs font-medium">
+                {copy.labelField}
+              </label>
+              <Input
+                id={labelId}
+                name="label"
+                maxLength={BOND_TEXT_MAX}
+                defaultValue={current?.label ?? ""}
+                placeholder={copy.labelPlaceholder}
+                className="h-8"
+              />
+            </div>
+          )}
           <div className="flex flex-col gap-1">
             <label htmlFor={nameId} className="text-xs font-medium">
               {copy.myNameField.replace("{name}", otherName)}
@@ -139,17 +141,31 @@ export function BondEditor({ lang, spaceId, otherId, otherName, current, copy }:
 
         {current && (
           <form action={removeAction}>
-            <input type="hidden" name="lang" value={lang} />
-            <input type="hidden" name="spaceId" value={spaceId} />
-            <input type="hidden" name="otherId" value={otherId} />
+            <TargetFields lang={lang} target={target} />
             <SubmitButton size="sm" variant="ghost" className="w-full text-destructive">
               <Unlink aria-hidden />
               {copy.remove}
             </SubmitButton>
           </form>
         )}
-        <p className="text-xs text-muted-foreground">{copy.onlyTheTwo}</p>
+        {isMember && <p className="text-xs text-muted-foreground">{copy.onlyTheTwo}</p>}
       </PopoverContent>
     </Popover>
+  );
+}
+
+function TargetFields({ lang, target }: { lang: Locale; target: Props["target"] }) {
+  return (
+    <>
+      <input type="hidden" name="lang" value={lang} />
+      {target.kind === "member" ? (
+        <>
+          <input type="hidden" name="spaceId" value={target.spaceId} />
+          <input type="hidden" name="otherId" value={target.otherId} />
+        </>
+      ) : (
+        <input type="hidden" name="externalId" value={target.externalId} />
+      )}
+    </>
   );
 }

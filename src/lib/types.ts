@@ -152,6 +152,27 @@ export type MemberBond = {
   updated_at: string;
 };
 
+/** Someone without an account, added to a space by a member. Name and short note only. */
+export const EXTERNAL_PEOPLE_MAX = 30;
+export const EXTERNAL_NAME_MAX = 40;
+export const EXTERNAL_NOTE_MAX = 200;
+
+/** A member's own bond with an external person. */
+export type ExternalBond = {
+  user_id: string;
+  types: BondType[];
+  /** How that member calls the external person. */
+  name: string | null;
+};
+
+export type ExternalPerson = {
+  id: string;
+  name: string;
+  note: string | null;
+  created_by: string | null;
+  bonds: ExternalBond[];
+};
+
 /** At most 5 tags per space, of which at most 3 custom, 40 characters each (database too). */
 export const RELATIONSHIP_TYPES_MAX = 5;
 export const CUSTOM_RELATIONSHIP_TYPES_MAX = 3;
@@ -311,6 +332,8 @@ export type Agreement = {
   /** Principles only: their values and each person's stance. */
   valueTags: AgreementValueTag[];
   stances: PrincipleStance[];
+  /** External people this agreement affects (not on principles). */
+  externalIds: string[];
 };
 
 export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount"> & {
@@ -319,6 +342,7 @@ export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount">
   /** Custom value tags of the space. */
   valueTags: SpaceValueTag[];
   bonds: MemberBond[];
+  externals: ExternalPerson[];
 };
 
 /** Result returned by every Server Action used with useActionState. */

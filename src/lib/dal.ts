@@ -19,6 +19,9 @@ import type {
   AgreementFix,
   AgreementParticipant,
   AgreementValueTag,
+  BondType,
+  ExternalBond,
+  ExternalPerson,
   MemberBond,
   PrincipleStance,
   SpaceValueTag,
@@ -151,9 +154,12 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
                                            reason, status, created_at, resolved_at,
                                            negotiation_votes ( user_id, decision, comment, created_at ) ),
                     agreement_value_tags ( id, catalog_key, custom_tag_id, created_at ),
-                    principle_stances ( user_id, stance, comment, updated_at ) ),
+                    principle_stances ( user_id, stance, comment, updated_at ),
+                    agreement_external_people ( external_id, created_at ) ),
        space_value_tags ( id, label, created_by, created_at ),
-       member_bonds ( user_a, user_b, types, label, name_by_a, name_by_b, updated_at )`,
+       member_bonds ( user_a, user_b, types, label, name_by_a, name_by_b, updated_at ),
+       external_people ( id, name, note, created_by, created_at,
+                         external_bonds ( user_id, types, name, created_at ) )`,
     )
     .eq("id", spaceId)
     .order("created_at", { referencedTable: "space_members", ascending: true })
@@ -162,6 +168,9 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     .order("created_at", { referencedTable: "agreements.agreement_notes", ascending: true })
     .order("created_at", { referencedTable: "agreements.agreement_value_tags", ascending: true })
     .order("created_at", { referencedTable: "space_value_tags", ascending: true })
+    .order("created_at", { referencedTable: "external_people", ascending: true })
+    .order("created_at", { referencedTable: "external_people.external_bonds", ascending: true })
+    .order("created_at", { referencedTable: "agreements.agreement_external_people", ascending: true })
     // Only the latest request per agreement (open, or the last one closed).
     .order("created_at", { referencedTable: "agreements.negotiation_requests", ascending: false })
     .limit(1, { referencedTable: "agreements.negotiation_requests" })
@@ -217,6 +226,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
         updated_at: s.updated_at,
       }),
     ),
+    externalIds: (a.agreement_external_people ?? []).map((e) => e.external_id),
   }));
 
   return {
@@ -231,6 +241,17 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     agreements,
     valueTags: (space.space_value_tags ?? []).map(
       (t): SpaceValueTag => ({ id: t.id, label: t.label, created_by: t.created_by }),
+    ),
+    externals: (space.external_people ?? []).map(
+      (e): ExternalPerson => ({
+        id: e.id,
+        name: e.name,
+        note: e.note,
+        created_by: e.created_by,
+        bonds: (e.external_bonds ?? []).map(
+          (b): ExternalBond => ({ user_id: b.user_id, types: (b.types ?? []) as BondType[], name: b.name }),
+        ),
+      }),
     ),
     bonds: (space.member_bonds ?? []).map(
       (b): MemberBond => ({

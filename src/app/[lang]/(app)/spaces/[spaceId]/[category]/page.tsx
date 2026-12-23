@@ -1,5 +1,5 @@
 import { CategoryInfo } from "@/components/agreements/category-info";
-import { ArrowLeft, Plus, History, Sparkles } from "lucide-react";
+import { ArrowLeft, Plus, History, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -57,13 +57,25 @@ async function CategoryView({
   const values = category === "base" ? valuesInUse(inCategory) : [];
   const wanted = typeof query.value === "string" ? query.value : null;
   const activeValue = values.find((v) => v.key === wanted) ?? null;
+  // The rest can be filtered by an external person they affect (?external=<id>).
+  const externalsInUse =
+    category === "base"
+      ? []
+      : space.externals
+          .map((e) => ({ person: e, count: inCategory.filter((a) => a.externalIds.includes(e.id)).length }))
+          .filter((e) => e.count > 0);
+  const wantedExternal = typeof query.external === "string" ? query.external : null;
+  const activeExternal = externalsInUse.find((e) => e.person.id === wantedExternal)?.person ?? null;
   const agreements = activeValue
     ? inCategory.filter((a) => a.valueTags.some((t) => valueKeyOf(t) === activeValue.key))
-    : inCategory;
+    : activeExternal
+      ? inCategory.filter((a) => a.externalIds.includes(activeExternal.id))
+      : inCategory;
   const itemCopy = {
     agreements: dict.agreements,
     notes: dict.notes,
     participants: dict.participants,
+    externals: dict.externals,
     negotiation: dict.negotiation,
     values: dict.values,
     common: dict.common,
@@ -145,6 +157,25 @@ async function CategoryView({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-label={copy.label} className="flex flex-col gap-3">
+          {externalsInUse.length > 0 && (
+            <nav aria-label={dict.externals.filterLabel} className="flex flex-wrap items-center gap-1.5">
+              <UserRound className="size-4 text-muted-foreground" aria-hidden />
+              <span className="sr-only">{dict.externals.filterLabel}</span>
+              <FilterChip href={`${spaceHref}/${slug}`} active={!activeExternal}>
+                {dict.externals.filterAll}
+              </FilterChip>
+              {externalsInUse.map(({ person, count }) => (
+                <FilterChip
+                  key={person.id}
+                  href={`${spaceHref}/${slug}?external=${encodeURIComponent(person.id)}`}
+                  active={activeExternal?.id === person.id}
+                >
+                  {person.name}
+                  <span className="opacity-70">{count}</span>
+                </FilterChip>
+              ))}
+            </nav>
+          )}
           {values.length > 0 && (
             <nav aria-label={dict.values.filterLabel} className="flex flex-wrap items-center gap-1.5">
               <Sparkles className="size-4 text-muted-foreground" aria-hidden />
@@ -166,7 +197,11 @@ async function CategoryView({
           )}
           {agreements.length === 0 ? (
             <p className="rounded-2xl border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-              {activeValue ? dict.values.filterEmpty : dict.agreements.empty}
+              {activeValue
+                ? dict.values.filterEmpty
+                : activeExternal
+                  ? dict.externals.filterEmpty
+                  : dict.agreements.empty}
             </p>
           ) : (
             <ul className="flex flex-col gap-3">
@@ -182,6 +217,7 @@ async function CategoryView({
                     canDelete={isAuthor || isOwner}
                     members={space.members}
                     customTags={space.valueTags}
+                    externals={space.externals}
                     currentUserId={userId}
                     isOwner={isOwner}
                     copy={itemCopy}

@@ -104,8 +104,7 @@ export function MembersPanel({ lang, dict, spaceId, members, bonds, currentUserI
               {!isSelf && isMember && (
                 <BondEditor
                   lang={lang}
-                  spaceId={spaceId}
-                  otherId={member.user_id}
+                  target={{ kind: "member", spaceId, otherId: member.user_id }}
                   otherName={name}
                   current={bond ? { types: bond.types, label: bond.label, myName } : null}
                   copy={copy}

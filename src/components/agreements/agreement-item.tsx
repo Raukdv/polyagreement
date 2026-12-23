@@ -5,6 +5,7 @@ import { useState } from "react";
 import { EditAgreementForm } from "@/components/agreements/agreement-form";
 import { AgreementNegotiation } from "@/components/agreements/agreement-negotiation";
 import { AgreementNotes } from "@/components/agreements/agreement-notes";
+import { AgreementExternals } from "@/components/agreements/agreement-externals";
 import { AgreementParticipants } from "@/components/agreements/agreement-participants";
 import { ConfirmAction } from "@/components/confirm-action";
 import { PrincipleValues } from "@/components/values/principle-values";
@@ -18,6 +19,7 @@ import {
   takesParticipants,
   type Agreement,
   type SpaceMember,
+  type ExternalPerson,
   type SpaceValueTag,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -31,12 +33,14 @@ type Props = {
   members: SpaceMember[];
   /** Custom value tags of the space (principles only). */
   customTags: SpaceValueTag[];
+  externals: ExternalPerson[];
   currentUserId: string;
   isOwner: boolean;
   copy: {
     agreements: Dictionary["agreements"];
     notes: Dictionary["notes"];
     participants: Dictionary["participants"];
+    externals: Dictionary["externals"];
     negotiation: Dictionary["negotiation"];
     values: Dictionary["values"];
     common: Dictionary["common"];
@@ -51,6 +55,7 @@ export function AgreementItem({
   canDelete,
   members,
   customTags,
+  externals,
   currentUserId,
   isOwner,
   copy,
@@ -148,6 +153,13 @@ export function AgreementItem({
         currentUserId={currentUserId}
         canManage={isAuthor || isOwner}
         canAdd={isAuthor || isOwner || agreement.participants.some((p) => p.user_id === currentUserId)}
+        copy={copy}
+      />
+      <AgreementExternals
+        lang={lang}
+        agreement={agreement}
+        externals={externals}
+        canEdit={isAuthor || isOwner || agreement.participants.some((p) => p.user_id === currentUserId)}
         copy={copy}
       />
       {involved ? (

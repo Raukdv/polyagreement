@@ -1,6 +1,7 @@
 "use client";
 
-import { Crown, UserRound, X } from "lucide-react";
+import { Crown, LayoutGrid, Network, UserRound, X } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { GROUP_COLOR, type MapEdge, type MapNode } from "@/components/map/map-types";
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,11 @@ import { BOND_GROUPS, type BondGroup } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Copy = { map: Dictionary["map"]; bonds: Dictionary["bonds"] };
+
+// Loaded only when someone opens the cards view (React Flow is the heavy part).
+const CardsMap = dynamic(() => import("@/components/map/cards-map"), {
+  loading: () => <div className="h-[65vh] min-h-[420px] animate-pulse rounded-2xl bg-muted" />,
+});
 
 const W = 720;
 const H = 540;
@@ -20,7 +26,10 @@ const EXTERNAL_R = 16;
 type Point = { x: number; y: number };
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
-const at = (angle: number, r: number): Point => ({ x: CX + r * Math.cos(rad(angle)), y: CY + r * Math.sin(rad(angle)) });
+const at = (angle: number, r: number): Point => ({
+  x: CX + r * Math.cos(rad(angle)),
+  y: CY + r * Math.sin(rad(angle)),
+});
 
 /** Circular mean of angles in degrees; null for an empty list. */
 function meanAngle(angles: number[]): number | null {
@@ -79,11 +88,9 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
   const [selected, setSelected] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<BondGroup>>(new Set());
   const [showExternals, setShowExternals] = useState(true);
+  const [view, setView] = useState<"network" | "cards">("network");
 
-  const visibleNodes = useMemo(
-    () => nodes.filter((n) => showExternals || n.kind === "member"),
-    [nodes, showExternals],
-  );
+  const visibleNodes = useMemo(() => nodes.filter((n) => showExternals || n.kind === "member"), [nodes, showExternals]);
   const visibleEdges = useMemo(
     () => edges.filter((e) => !hidden.has(e.group) && (showExternals || e.kind === "member")),
     [edges, hidden, showExternals],
@@ -112,210 +119,240 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.map.legend}>
-        {usedGroups.map((group) => {
-          const off = hidden.has(group);
-          return (
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex rounded-xl border bg-card p-0.5" role="group" aria-label={copy.map.view}>
+          {(
+            [
+              ["network", Network, copy.map.viewNetwork],
+              ["cards", LayoutGrid, copy.map.viewCards],
+            ] as const
+          ).map(([key, Icon, label]) => (
             <button
-              key={group}
+              key={key}
               type="button"
-              aria-pressed={!off}
-              onClick={() => toggleGroup(group)}
+              aria-pressed={view === key}
+              onClick={() => setView(key)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                off ? "text-muted-foreground/60 line-through" : "bg-card text-foreground",
+                "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                view === key ? "bg-primary/10 font-medium text-primary" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <span aria-hidden className="h-0.5 w-4 rounded-full" style={{ background: GROUP_COLOR[group] }} />
-              {copy.bonds.groups[group]}
+              <Icon className="size-4" aria-hidden />
+              {label}
             </button>
-          );
-        })}
-        {hasExternals && (
-          <button
-            type="button"
-            aria-pressed={showExternals}
-            onClick={() => {
-              setShowExternals((v) => !v);
-              setSelected(null);
-            }}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border border-dashed px-2.5 py-1 text-xs transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-              showExternals ? "bg-card text-foreground" : "text-muted-foreground/60 line-through",
-            )}
-          >
-            <UserRound className="size-3.5" aria-hidden />
-            {copy.map.externals}
-          </button>
-        )}
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.map.legend}>
+          {usedGroups.map((group) => {
+            const off = hidden.has(group);
+            return (
+              <button
+                key={group}
+                type="button"
+                aria-pressed={!off}
+                onClick={() => toggleGroup(group)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                  off ? "text-muted-foreground/60 line-through" : "bg-card text-foreground",
+                )}
+              >
+                <span aria-hidden className="h-0.5 w-4 rounded-full" style={{ background: GROUP_COLOR[group] }} />
+                {copy.bonds.groups[group]}
+              </button>
+            );
+          })}
+          {hasExternals && (
+            <button
+              type="button"
+              aria-pressed={showExternals}
+              onClick={() => {
+                setShowExternals((v) => !v);
+                setSelected(null);
+              }}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full border border-dashed px-2.5 py-1 text-xs transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                showExternals ? "bg-card text-foreground" : "text-muted-foreground/60 line-through",
+              )}
+            >
+              <UserRound className="size-3.5" aria-hidden />
+              {copy.map.externals}
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-          <svg
-            viewBox={`0 0 ${W} ${H}`}
-            role="img"
-            aria-label={copy.map.title}
-            className="h-auto w-full touch-manipulation select-none"
-            onClick={() => setSelected(null)}
-          >
-            <g>
-              {visibleEdges.map((edge) => {
-                const a = positions.get(edge.from);
-                const b = positions.get(edge.to);
-                if (!a || !b) return null;
-                const active = !selected || edge.from === selected || edge.to === selected;
-                return (
-                  <line
-                    key={edge.id}
-                    x1={a.x}
-                    y1={a.y}
-                    x2={b.x}
-                    y2={b.y}
-                    stroke={GROUP_COLOR[edge.group]}
-                    strokeWidth={selected && active ? 3.5 : 2.5}
-                    strokeDasharray={edge.kind === "external" ? "6 5" : undefined}
-                    strokeLinecap="round"
-                    opacity={active ? 0.9 : 0.12}
-                  />
-                );
-              })}
-            </g>
-            <g>
-              {visibleEdges.map((edge) => {
-                const a = positions.get(edge.from);
-                const b = positions.get(edge.to);
-                const active = selected ? edge.from === selected || edge.to === selected : showLabels;
-                if (!a || !b || !active) return null;
-                const text = short(edge.label ?? copy.bonds.labels[edge.types[0]] ?? "", 22);
-                const more = edge.label ? edge.types.length : edge.types.length - 1;
-                const full = more > 0 ? `${text} +${more}` : text;
-                const width = full.length * 6.2 + 14;
-                const x = (a.x + b.x) / 2;
-                const y = (a.y + b.y) / 2;
-                return (
-                  <g key={edge.id} pointerEvents="none">
-                    <rect
-                      x={x - width / 2}
-                      y={y - 10}
-                      width={width}
-                      height={20}
-                      rx={10}
-                      fill="var(--card)"
+        {view === "cards" ? (
+          <CardsMap
+            // Remount with a fresh layout when the filters change.
+            key={`${[...hidden].sort().join(",")}|${showExternals}`}
+            nodes={visibleNodes}
+            edges={visibleEdges}
+            selected={selected}
+            onSelect={setSelected}
+            copy={copy}
+          />
+        ) : (
+          <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+            <svg
+              viewBox={`0 0 ${W} ${H}`}
+              role="img"
+              aria-label={copy.map.title}
+              className="h-auto w-full touch-manipulation select-none"
+              onClick={() => setSelected(null)}
+            >
+              <g>
+                {visibleEdges.map((edge) => {
+                  const a = positions.get(edge.from);
+                  const b = positions.get(edge.to);
+                  if (!a || !b) return null;
+                  const active = !selected || edge.from === selected || edge.to === selected;
+                  return (
+                    <line
+                      key={edge.id}
+                      x1={a.x}
+                      y1={a.y}
+                      x2={b.x}
+                      y2={b.y}
                       stroke={GROUP_COLOR[edge.group]}
-                      strokeOpacity={0.5}
+                      strokeWidth={selected && active ? 3.5 : 2.5}
+                      strokeDasharray={edge.kind === "external" ? "6 5" : undefined}
+                      strokeLinecap="round"
+                      opacity={active ? 0.9 : 0.12}
                     />
-                    <text x={x} y={y + 4} textAnchor="middle" fontSize={11} fill="currentColor">
-                      {full}
-                    </text>
-                  </g>
-                );
-              })}
-            </g>
-            <g>
-              {visibleNodes.map((node) => {
-                const p = positions.get(node.id);
-                if (!p) return null;
-                const r = node.kind === "member" ? NODE_R : EXTERNAL_R;
-                const dim = selected !== null && node.id !== selected && !linked.has(node.id);
-                const isSelected = node.id === selected;
-                const select = () => setSelected(isSelected ? null : node.id);
-                return (
-                  <g
-                    key={node.id}
-                    role="button"
-                    tabIndex={0}
-                    aria-pressed={isSelected}
-                    aria-label={node.name}
-                    className="cursor-pointer outline-none [&:focus-visible_.ring]:opacity-100"
-                    opacity={dim ? 0.3 : 1}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      select();
-                    }}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
+                  );
+                })}
+              </g>
+              <g>
+                {visibleEdges.map((edge) => {
+                  const a = positions.get(edge.from);
+                  const b = positions.get(edge.to);
+                  const active = selected ? edge.from === selected || edge.to === selected : showLabels;
+                  if (!a || !b || !active) return null;
+                  const text = short(edge.label ?? copy.bonds.labels[edge.types[0]] ?? "", 22);
+                  const more = edge.label ? edge.types.length : edge.types.length - 1;
+                  const full = more > 0 ? `${text} +${more}` : text;
+                  const width = full.length * 6.2 + 14;
+                  const x = (a.x + b.x) / 2;
+                  const y = (a.y + b.y) / 2;
+                  return (
+                    <g key={edge.id} pointerEvents="none">
+                      <rect
+                        x={x - width / 2}
+                        y={y - 10}
+                        width={width}
+                        height={20}
+                        rx={10}
+                        fill="var(--card)"
+                        stroke={GROUP_COLOR[edge.group]}
+                        strokeOpacity={0.5}
+                      />
+                      <text x={x} y={y + 4} textAnchor="middle" fontSize={11} fill="currentColor">
+                        {full}
+                      </text>
+                    </g>
+                  );
+                })}
+              </g>
+              <g>
+                {visibleNodes.map((node) => {
+                  const p = positions.get(node.id);
+                  if (!p) return null;
+                  const r = node.kind === "member" ? NODE_R : EXTERNAL_R;
+                  const dim = selected !== null && node.id !== selected && !linked.has(node.id);
+                  const isSelected = node.id === selected;
+                  const select = () => setSelected(isSelected ? null : node.id);
+                  return (
+                    <g
+                      key={node.id}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={isSelected}
+                      aria-label={node.name}
+                      className="cursor-pointer outline-none [&:focus-visible_.ring]:opacity-100"
+                      opacity={dim ? 0.3 : 1}
+                      onClick={(event) => {
+                        event.stopPropagation();
                         select();
-                      }
-                    }}
-                  >
-                    <circle
-                      className="ring opacity-0"
-                      cx={p.x}
-                      cy={p.y}
-                      r={r + 6}
-                      fill="none"
-                      stroke="var(--ring)"
-                      strokeWidth={3}
-                    />
-                    {isSelected && (
-                      <circle cx={p.x} cy={p.y} r={r + 5} fill="none" stroke="currentColor" strokeWidth={2} />
-                    )}
-                    {node.kind === "member" ? (
-                      <>
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r={r}
-                          fill={`var(--color-rb-${node.hue}-100)`}
-                          stroke={`var(--color-rb-${node.hue}-400)`}
-                          strokeWidth={node.isSelf ? 3.5 : 2}
-                        />
-                        <text
-                          x={p.x}
-                          y={p.y + 5}
-                          textAnchor="middle"
-                          fontSize={15}
-                          fontWeight={600}
-                          fill={`var(--color-rb-${node.hue}-800)`}
-                        >
-                          {node.name.slice(0, 1).toUpperCase()}
-                        </text>
-                      </>
-                    ) : (
-                      <>
-                        <circle
-                          cx={p.x}
-                          cy={p.y}
-                          r={r}
-                          fill="var(--card)"
-                          stroke="var(--muted-foreground)"
-                          strokeWidth={1.5}
-                          strokeDasharray="4 3"
-                        />
-                        <text
-                          x={p.x}
-                          y={p.y + 4}
-                          textAnchor="middle"
-                          fontSize={12}
-                          fill="var(--muted-foreground)"
-                        >
-                          {node.name.slice(0, 1).toUpperCase()}
-                        </text>
-                      </>
-                    )}
-                    <text
-                      x={p.x}
-                      y={p.y + r + 16}
-                      textAnchor="middle"
-                      fontSize={node.kind === "member" ? 13 : 11.5}
-                      fontWeight={node.kind === "member" ? 500 : 400}
-                      fill={node.kind === "member" ? "currentColor" : "var(--muted-foreground)"}
-                      stroke="var(--card)"
-                      strokeWidth={4}
-                      paintOrder="stroke"
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          select();
+                        }
+                      }}
                     >
-                      {short(node.name, node.kind === "external" ? externalNameMax : 14)}
-                      {node.isSelf ? ` (${copy.map.you})` : ""}
-                    </text>
-                    <title>{node.name}</title>
-                  </g>
-                );
-              })}
-            </g>
-          </svg>
-        </div>
+                      <circle
+                        className="ring opacity-0"
+                        cx={p.x}
+                        cy={p.y}
+                        r={r + 6}
+                        fill="none"
+                        stroke="var(--ring)"
+                        strokeWidth={3}
+                      />
+                      {isSelected && (
+                        <circle cx={p.x} cy={p.y} r={r + 5} fill="none" stroke="currentColor" strokeWidth={2} />
+                      )}
+                      {node.kind === "member" ? (
+                        <>
+                          <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r={r}
+                            fill={`var(--color-rb-${node.hue}-100)`}
+                            stroke={`var(--color-rb-${node.hue}-400)`}
+                            strokeWidth={node.isSelf ? 3.5 : 2}
+                          />
+                          <text
+                            x={p.x}
+                            y={p.y + 5}
+                            textAnchor="middle"
+                            fontSize={15}
+                            fontWeight={600}
+                            fill={`var(--color-rb-${node.hue}-800)`}
+                          >
+                            {node.name.slice(0, 1).toUpperCase()}
+                          </text>
+                        </>
+                      ) : (
+                        <>
+                          <circle
+                            cx={p.x}
+                            cy={p.y}
+                            r={r}
+                            fill="var(--card)"
+                            stroke="var(--muted-foreground)"
+                            strokeWidth={1.5}
+                            strokeDasharray="4 3"
+                          />
+                          <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize={12} fill="var(--muted-foreground)">
+                            {node.name.slice(0, 1).toUpperCase()}
+                          </text>
+                        </>
+                      )}
+                      <text
+                        x={p.x}
+                        y={p.y + r + 16}
+                        textAnchor="middle"
+                        fontSize={node.kind === "member" ? 13 : 11.5}
+                        fontWeight={node.kind === "member" ? 500 : 400}
+                        fill={node.kind === "member" ? "currentColor" : "var(--muted-foreground)"}
+                        stroke="var(--card)"
+                        strokeWidth={4}
+                        paintOrder="stroke"
+                      >
+                        {short(node.name, node.kind === "external" ? externalNameMax : 14)}
+                        {node.isSelf ? ` (${copy.map.you})` : ""}
+                      </text>
+                      <title>{node.name}</title>
+                    </g>
+                  );
+                })}
+              </g>
+            </svg>
+          </div>
+        )}
 
         <aside className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm" aria-live="polite">
           {selectedNode ? (
@@ -323,7 +360,9 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 font-medium">
-                    {selectedNode.kind === "external" && <UserRound className="size-4 text-muted-foreground" aria-hidden />}
+                    {selectedNode.kind === "external" && (
+                      <UserRound className="size-4 text-muted-foreground" aria-hidden />
+                    )}
                     {selectedNode.isOwner && <Crown className="size-4 text-muted-foreground" aria-hidden />}
                     <span className="truncate">{selectedNode.name}</span>
                   </p>
@@ -345,7 +384,11 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
                   {selectedEdges.map((edge) => {
                     const otherId = edge.from === selected ? edge.to : edge.from;
                     return (
-                      <li key={edge.id} className="flex flex-col gap-0.5 border-l-2 pl-2" style={{ borderColor: GROUP_COLOR[edge.group] }}>
+                      <li
+                        key={edge.id}
+                        className="flex flex-col gap-0.5 border-l-2 pl-2"
+                        style={{ borderColor: GROUP_COLOR[edge.group] }}
+                      >
                         <button
                           type="button"
                           className="w-fit text-left text-sm font-medium underline-offset-4 hover:underline"

@@ -24,6 +24,7 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
    - `20261228000000_agreement_fixes.sql` ("Fix this agreement": whole-agreement AI corrections, same quota)
    - `20261229000000_participants_add_by_involved.sql` (people involved in an agreement can add other members to it)
    - `20261230000000_fix_reminder_trigger.sql` (reminder trigger: lets the daily job reschedule after sending)
+   - `20261231000000_negotiation_notifications_read.sql` ("new proposal" notifications marked read on vote and when the proposal closes)
 3. **Authentication → URL Configuration**
    - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.

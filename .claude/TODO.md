@@ -1,5 +1,34 @@
 # Pendientes
 
+## Próxima tanda: revisión de PolyAgreement (lista del usuario, 2026-12-23)
+
+Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es prioridad.
+
+**Hecho**
+- [x] «Acuerdos base» → «Principios» (valores base/generales del espacio).
+
+**A. Principios y valores**
+- [~] (hecho, migración aplicada; pendiente de prueba) **Etiquetas de valores en Principios:** poder marcar cada principio con uno o más valores (p. ej. honestidad, libertad, cuidado) para agruparlos y filtrarlos.
+- [~] (hecho, migración aplicada; pendiente de prueba) **Comparar valores entre personas (con el asistente de IA):** que la IA muestre en qué valores coinciden las personas del espacio y en cuáles difieren, para conversarlo.
+
+**B. Vínculos y mapa de relaciones**
+- [~] (hecho, migración aplicada; pendiente de prueba) **Tipos de relación del espacio como etiquetas** (catálogo de 37 por tipo de espacio + 3 propias; base para los tipos de vínculo entre personas).
+- [ ] **Tipo de vínculo entre miembros del espacio:** indicar qué relación tiene cada persona con las demás (p. ej. pareja, metamor, amistad, socio).
+- [ ] **Vínculos externos:** añadir personas que no tienen cuenta ni están en el espacio, con **nombre y tipo de relación**, para tenerlas en cuenta en los acuerdos y en el mapa.
+- [ ] **Tipos de vínculo como etiquetas:** catálogo predefinido según el tipo de relación (no monogamia ética / monogamia / profesional), con una o más etiquetas por vínculo, y la opción de crear etiquetas propias. Revisar cómo se guardan y gestionan las personalizadas.
+- [ ] **Mapa de relaciones (prueba de UI/UX):** ver el espacio como un diagrama de red (no como árbol genealógico): personas y vínculos externos como nodos, y el tipo de vínculo en las conexiones.
+  - Privacidad: los vínculos externos son terceros sin cuenta → guardar lo mínimo (nombre o alias), decidir quién los ve y permitir borrarlos.
+
+**C. Relación entre acuerdos**
+- [ ] **Enlazar negociables con límites:** poder relacionar un negociable con el límite (u otro acuerdo) que lo condiciona, y verlo desde ambos lados.
+
+**D. Visibilidad y avisos**
+- [ ] **Dejar claro quién ve qué:** en cada acuerdo y en sus notas, mostrar quién puede verlos (todo el espacio, solo las personas involucradas…) y revisar si las reglas actuales son las correctas.
+- [ ] **Revisar todos los avisos de interacción:** que se avise bien cuando alguien acepta o rechaza una propuesta, se sale de un acuerdo, o edita, comenta o cambia algo que creó otra persona (que el autor se entere).
+
+**E. Contenido de ayuda**
+- [ ] **Sección de consejos (tips):** información básica sobre límites y negociables, y sobre cómo funcionan las relaciones no monógamas éticas (ENM) y los acuerdos profesionales.
+
 ## Siguiente paso (requiere al usuario)
 
 - [x] Crear proyecto Supabase Free y ejecutar `supabase/migrations/20261221000000_init.sql` en el SQL Editor.

@@ -2,6 +2,22 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Tipos de relación del espacio (etiquetas)
+
+- Pedido del usuario: al elegir el tipo de espacio, un listado de tipos de relación como etiquetas. Investigado (Psychology Today, Healthline, Feeld, PinkNews; Adecco, PayFit, Indeed). Catálogo de 37 aprobado por el usuario: Relación (Monogamia 2 · No monogamia ética 11 · Otros vínculos 6), Profesional 12, Otro 6.
+- Decisiones: hasta 5 etiquetas por espacio, de ellas hasta 3 propias (texto libre, 40 caracteres); se muestran primero las del tipo elegido y «Ver más tipos» abre el resto (se puede mezclar).
+- Migración `20270102000000_space_relationship_types.sql`: `spaces.relationship_types text[]` (check contra el catálogo y total ≤ 5) + `custom_relationship_types text[]` (≤ 3); trigger que normaliza (recorta, sin vacíos ni duplicados sin mayúsculas, conserva el orden). Edita solo el dueño (política existente).
+- App: `RelationshipTypesField` en crear/editar espacio; chips en la lista de espacios, en la cabecera del espacio y en el PDF. Claves app = BD verificado (37/37).
+- tsc, lint, `next build` OK. Migración ejecutada y verificada (columnas, check con 37 claves, trigger, permisos). Pendiente: prueba del usuario.
+
+## 2026-12-23 — Punto A: valores en Principios y comparación de posturas
+
+- Decisiones del usuario: etiquetas = catálogo fijo (12, traducido) + propias por espacio; cualquier miembro etiqueta; cada persona marca su postura por principio (Lo comparto / Con matices / No lo comparto + comentario); la comparación con IA usa la misma cuota (5/día).
+- Migración `20270101000000_principle_values.sql`: `space_value_tags` (máx. 30 por espacio, único por nombre sin mayúsculas), `agreement_value_tags` (catálogo o propia, máx. 6 por principio), `principle_stances` (PK acuerdo+persona, FK compuesta a `space_members` → al salir del espacio se borran). Triggers: solo `base`, `space_id` desde el acuerdo, límites; al salir de `base` se borran etiquetas y posturas. RLS: todo el espacio ve; insertar/quitar etiquetas cualquier miembro; borrar etiqueta propia su creador o el dueño; postura solo la propia. `space_reviews.kind` admite `values`.
+- App: `PrincipleValues` en cada principio (chips + «Añadir valor» en popover con catálogo, del espacio y crear nueva; postura propia y de los demás, pendientes). Filtro por valor en Principios (`?value=honesty` o `?value=c-<id>`). Página `/spaces/[id]/values`: resumen (coinciden / para conversar / faltan posturas), valores más presentes, tabla principio × persona, «Comparar con IA» (personas como A, B…; solo títulos, valores y posturas con comentario), gestión de etiquetas propias. Tarjeta «Valores» en el espacio.
+- Postura: actualizar y, si no existe, insertar (un upsert intentaría actualizar `agreement_id`, sin permiso).
+- tsc, lint, `next build` OK; prueba simulada de la IA (excluye ex-miembros, descarta ids inventados); rutas nuevas → 307 sin sesión. **Orden de despliegue: ejecutar la migración antes del push** (getSpace lee las tablas nuevas). Migración ejecutada y verificada (RLS, permisos por columna, 10 políticas, triggers, `kind` values; embeds reconocidos por la API). Pendiente: prueba del usuario.
+
 ## 2026-12-23 — «Acuerdos base» → «Principios»
 
 - Análisis pedido por el usuario: «Acuerdos base» se cruzaba con Negociables y No negociables (mezcla «a quién aplica» con «si se puede cambiar»). En los datos: base = valores sin detalles + decisiones de estructura de la relación; varios duplicados entre base y No negociables, y una contradicción entre un acuerdo base y un negociable. (No anotar títulos ni contenido de acuerdos aquí: el repo es público.)

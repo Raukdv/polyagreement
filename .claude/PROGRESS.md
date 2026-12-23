@@ -2,15 +2,24 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — «Acuerdos base» → «Principios»
+
+- Análisis pedido por el usuario: «Acuerdos base» se cruzaba con Negociables y No negociables (mezcla «a quién aplica» con «si se puede cambiar»). En los datos: base = valores sin detalles + decisiones de estructura de la relación; varios duplicados entre base y No negociables, y una contradicción entre un acuerdo base y un negociable. (No anotar títulos ni contenido de acuerdos aquí: el repo es público.)
+- Decisión: la categoría `base` se muestra como **Principios / Principles** (valores compartidos; no se negocian). Clave interna y URL sin cambios. Textos es/en (label, hint, concept, example, landing, `wholeSpaceHint`, aviso `base_added`), prompt de la IA (`PROMPT_VERSION` 3), README, ROADMAP, CONTEXT.
+- Datos: script de un solo uso **fuera de git** (`backups/2026-12-23_move_principles.sql`, por id y sin títulos: el repo es público) que mueve 2 acuerdos (uno a Negociables, otro a No negociables) y añade al resto del espacio como involucrado. Ejecutado y verificado (categorías nuevas, 2 partes cada uno).
+- Revisión de repeticiones (pedido del usuario): 5 fusiones de duplicados y 3 acuerdos mal clasificados (1 negociable → No negociables; 2 → Principios). Script de un solo uso fuera de git (`backups/2026-12-23_merge_and_move.sql`, por id): pega título+detalles del absorbido bajo el destino, suma sus partes, mueve su historial de negociación (requests + log) al destino y lo borra; a Principios se les quitan involucrados (sus notas pasan a verlas todos). Ejecutado y verificado en la BD: base 14, negotiable 9, non_negotiable 11, boundary 1; 5 absorbidos borrados; historial de negociación conservado (2 entradas de log, sin huérfanas).
+- Pauta de formato propuesta (no aplicada): Principios = valor corto; Negociables = el acuerdo + «hoy / se puede hablar»; No negociables = «Necesito…»; Límites = «No…» en primera persona.
+- tsc y lint OK.
+
 ## 2026-12-22 — Negociación: propuesta sin cambios y visibilidad de lo pendiente
 
-- Reporte: Ana propuso un cambio en «Muestras de afectos moderadas» y a Raul no le llegó aviso ni recuadro. Causa (confirmada en la BD: 0 filas en `negotiation_requests`; «Muestras…» tiene 2 partes): el formulario viene prellenado con el texto actual; enviarlo sin cambiar título/detalles da el error «La propuesta no cambia el acuerdo» y no se crea nada (Raul seguía viendo «Proponer cambio" = sin solicitud abierta). La BD (propose_negotiation, notify, constraint de tipos) está bien.
+- Reporte: una persona propuso un cambio en un negociable con 2 partes y a la otra no le llegó aviso ni recuadro. Causa (confirmada en la BD: 0 filas en `negotiation_requests`; el acuerdo tiene 2 partes): el formulario viene prellenado con el texto actual; enviarlo sin cambiar título/detalles da el error «La propuesta no cambia el acuerdo» y no se crea nada (la cuenta A seguía viendo «Proponer cambio" = sin solicitud abierta). La BD (propose_negotiation, notify, constraint de tipos) está bien.
 - Formulario: «Enviar propuesta» desactivado hasta que cambie título o detalles (misma normalización que la BD) + pista `changeHint`. Mensaje `noChange` suavizado.
 - `openTitle` → «Propuesta en revisión» / "Proposal under review".
 - Tarjeta de categoría: insignia «N por revisar» (partes sin voto en solicitudes abiertas) y etiqueta «En revisión» junto al acuerdo en la vista previa. `CategoryCard` recibe `currentUserId`.
 - «Propuesta de tú» → `yourProposal` («Tu propuesta») cuando quien mira propuso.
-- tsc, lint, `next build` OK. **Probado en producción con 2 cuentas** (verificado en la BD): Ana propone → Raul recibe `negotiation_requested`; Raul acepta → solicitud `accepted` (2 votos), acuerdo renombrado, entrada en `negotiation_log`, Ana recibe `negotiation_accepted`.
-- Aviso `negotiation_requested` sin leer tras votar → migración `20261231000000_negotiation_notifications_read.sql`: trigger en `negotiation_votes` (marca leído el aviso de quien vota) y en `negotiation_requests` al cerrarse (marca leídos todos los de ese acuerdo si no hay otra abierta) + limpieza única. Ejecutada y verificada en la BD (2 triggers, funciones definer sin execute para anon/authenticated, aviso de Raul ya leído).
+- tsc, lint, `next build` OK. **Probado en producción con 2 cuentas** (verificado en la BD): la cuenta B propone → la cuenta A recibe `negotiation_requested`; la cuenta A acepta → solicitud `accepted` (2 votos), acuerdo renombrado, entrada en `negotiation_log`, la cuenta B recibe `negotiation_accepted`.
+- Aviso `negotiation_requested` sin leer tras votar → migración `20261231000000_negotiation_notifications_read.sql`: trigger en `negotiation_votes` (marca leído el aviso de quien vota) y en `negotiation_requests` al cerrarse (marca leídos todos los de ese acuerdo si no hay otra abierta) + limpieza única. Ejecutada y verificada en la BD (2 triggers, funciones definer sin execute para anon/authenticated, aviso de la cuenta A ya leído).
 
 ## 2026-12-22 — Favicon con el logo
 
@@ -41,7 +50,7 @@ Entradas más recientes arriba.
 
 ## 2026-12-22 — Diff: puntuación aparte y Unicode normalizado
 
-- Probado por el usuario: "Corregir este acuerdo" funciona en producción (detalle largo de "Parejas románticas" corregido con diff y "Aplicar").
+- Probado por el usuario: "Corregir este acuerdo" funciona en producción (detalle largo de un negociable corregido con diff y "Aplicar").
 - El diff mostraba falsos "repetidos" ("actualmente" → "actualmente,"): la puntuación iba pegada a la palabra. `tokenize` separa palabras, espacios y puntuación; ahora solo se resalta la coma. Además NFC en `diffWords` y en `normalizeText` (una "ó" guardada como o + tilde combinada ya no sale como cambio). `MAX_CELLS` 400k → 2,5M para que dos textos de 4000 caracteres sigan comparándose palabra a palabra. Afecta también a Negociados (mejor).
 
 ## 2026-12-22 — "Corregir este acuerdo" + explicación + diff legible

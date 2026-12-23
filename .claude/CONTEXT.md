@@ -16,7 +16,7 @@ Cada usuario puede registrar sus acuerdos clasificados en 4 categorías:
 
 | Categoría (es) | Category (en) | Sentido |
 |---|---|---|
-| Acuerdos base | Base agreements | Reglas fundamentales acordadas |
+| Principios (antes «Acuerdos base») | Principles | Valores compartidos que guían a todo el espacio; no se negocian |
 | Negociables | Negotiables | Puntos abiertos a conversación/cambio |
 | No negociables | Non-negotiables | Puntos firmes de cada persona |
 | Límites | Boundaries / Limits | Lo que la persona no acepta |
@@ -58,6 +58,8 @@ Guías heredadas del proyecto InfoManager en [`../guides/`](../guides/):
 - 2026-12-21 — Tipos de espacio: `relationship`, `professional`, `other`.
 - 2026-12-21 — Categorías técnicas: `base`, `negotiable`, `non_negotiable`, `boundary`
   (visible: Acuerdos base / Negociables / No negociables / Límites — Base agreements / Negotiables / Non-negotiables / Boundaries).
+- 2026-12-23 — **Privacidad de la memoria:** `.claude/` está en un repo público → nunca anotar títulos ni contenido de los acuerdos de las personas; describir en genérico.
+- 2026-12-23 — **`base` se muestra como «Principios» / "Principles"** (valores, no reglas concretas). La clave interna `base` y la URL no cambian. Motivo: «Acuerdos base» se cruzaba con Negociables y No negociables (mezclaba «a quién aplica» con «si se puede cambiar»). Lo que es estructura de la relación va a Negociables o No negociables como acuerdo concreto.
 
 ## Entornos
 

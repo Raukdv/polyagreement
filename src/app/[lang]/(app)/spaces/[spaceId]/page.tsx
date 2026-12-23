@@ -94,6 +94,7 @@ async function SpaceDetail({
             dict={dict}
             spaceId={space.id}
             members={space.members}
+            bonds={space.bonds}
             currentUserId={userId}
             isOwner={isOwner}
           />

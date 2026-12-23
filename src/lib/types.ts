@@ -77,6 +77,81 @@ export type RelationshipTypeGroup = (typeof RELATIONSHIP_TYPE_GROUPS)[number]["g
 export type RelationshipType = (typeof RELATIONSHIP_TYPE_GROUPS)[number]["keys"][number];
 export const RELATIONSHIP_TYPES = RELATIONSHIP_TYPE_GROUPS.flatMap((g) => g.keys) as RelationshipType[];
 
+/** Neutral bond types between two members, grouped. Same keys as the database check. */
+export const BOND_GROUPS = [
+  {
+    group: "affective",
+    keys: [
+      "partner",
+      "nesting_partner",
+      "anchor_partner",
+      "comet_partner",
+      "married",
+      "engaged",
+      "sexoaffective",
+      "romantic",
+      "sexual",
+      "casual",
+      "exploring",
+      "ex_partner",
+      "metamor",
+    ],
+  },
+  {
+    group: "friendship",
+    keys: ["friends", "best_friends", "intimate_friends", "friends_with_benefits", "queerplatonic", "acquaintances"],
+  },
+  {
+    group: "family",
+    keys: [
+      "parent_child",
+      "siblings",
+      "grandparent_grandchild",
+      "extended_family",
+      "in_laws",
+      "coparents",
+      "chosen_family",
+      "guardianship",
+    ],
+  },
+  { group: "living", keys: ["roommates", "neighbors", "caregiving"] },
+  {
+    group: "professional",
+    keys: [
+      "business_partners",
+      "cofounders",
+      "employment",
+      "coworkers",
+      "client_provider",
+      "mentorship",
+      "consulting",
+      "collaboration",
+      "investment",
+      "contracting",
+    ],
+  },
+] as const;
+
+export type BondGroup = (typeof BOND_GROUPS)[number]["group"];
+export type BondType = (typeof BOND_GROUPS)[number]["keys"][number];
+export const BOND_TYPES = BOND_GROUPS.flatMap((g) => g.keys) as BondType[];
+
+/** At most 3 types per bond; labels and names up to 40 characters (database too). */
+export const BOND_TYPES_MAX = 3;
+export const BOND_TEXT_MAX = 40;
+
+/** Bond between two members of a space (user_a < user_b). Visible to the whole space. */
+export type MemberBond = {
+  user_a: string;
+  user_b: string;
+  types: BondType[];
+  label: string | null;
+  /** How user_a calls user_b, and how user_b calls user_a. */
+  name_by_a: string | null;
+  name_by_b: string | null;
+  updated_at: string;
+};
+
 /** At most 5 tags per space, of which at most 3 custom, 40 characters each (database too). */
 export const RELATIONSHIP_TYPES_MAX = 5;
 export const CUSTOM_RELATIONSHIP_TYPES_MAX = 3;
@@ -243,6 +318,7 @@ export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount">
   agreements: Agreement[];
   /** Custom value tags of the space. */
   valueTags: SpaceValueTag[];
+  bonds: MemberBond[];
 };
 
 /** Result returned by every Server Action used with useActionState. */
@@ -271,6 +347,7 @@ export const NOTIFICATION_TYPES = [
   "negotiation_accepted",
   "negotiation_rejected",
   "reminder",
+  "bond_updated",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

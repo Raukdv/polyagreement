@@ -19,6 +19,7 @@ import type {
   AgreementFix,
   AgreementParticipant,
   AgreementValueTag,
+  MemberBond,
   PrincipleStance,
   SpaceValueTag,
   ValuesReview,
@@ -151,7 +152,8 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
                                            negotiation_votes ( user_id, decision, comment, created_at ) ),
                     agreement_value_tags ( id, catalog_key, custom_tag_id, created_at ),
                     principle_stances ( user_id, stance, comment, updated_at ) ),
-       space_value_tags ( id, label, created_by, created_at )`,
+       space_value_tags ( id, label, created_by, created_at ),
+       member_bonds ( user_a, user_b, types, label, name_by_a, name_by_b, updated_at )`,
     )
     .eq("id", spaceId)
     .order("created_at", { referencedTable: "space_members", ascending: true })
@@ -229,6 +231,17 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     agreements,
     valueTags: (space.space_value_tags ?? []).map(
       (t): SpaceValueTag => ({ id: t.id, label: t.label, created_by: t.created_by }),
+    ),
+    bonds: (space.member_bonds ?? []).map(
+      (b): MemberBond => ({
+        user_a: b.user_a,
+        user_b: b.user_b,
+        types: (b.types ?? []) as MemberBond["types"],
+        label: b.label,
+        name_by_a: b.name_by_a,
+        name_by_b: b.name_by_b,
+        updated_at: b.updated_at,
+      }),
     ),
   };
 }

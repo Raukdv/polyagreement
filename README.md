@@ -27,6 +27,7 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
    - `20261231000000_negotiation_notifications_read.sql` ("new proposal" notifications marked read on vote and when the proposal closes)
    - `20270101000000_principle_values.sql` (value tags on principles, each person's stance, AI comparison of values)
    - `20270102000000_space_relationship_types.sql` (relationship types of a space as tags: catalog + custom)
+   - `20270103000000_member_bonds.sql` (bonds between two members of a space: neutral types, own names, bell notice)
 3. **Authentication → URL Configuration**
    - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.

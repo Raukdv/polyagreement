@@ -2,6 +2,14 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-22 — Negociación: propuesta sin cambios y visibilidad de lo pendiente
+
+- Reporte: Ana propuso un cambio en «Muestras de afectos moderadas» y a Raul no le llegó aviso ni recuadro. Causa (confirmada en la BD: 0 filas en `negotiation_requests`; «Muestras…» tiene 2 partes): el formulario viene prellenado con el texto actual; enviarlo sin cambiar título/detalles da el error «La propuesta no cambia el acuerdo» y no se crea nada (Raul seguía viendo «Proponer cambio" = sin solicitud abierta). La BD (propose_negotiation, notify, constraint de tipos) está bien.
+- Formulario: «Enviar propuesta» desactivado hasta que cambie título o detalles (misma normalización que la BD) + pista `changeHint`. Mensaje `noChange` suavizado.
+- `openTitle` → «Propuesta en revisión» / "Proposal under review".
+- Tarjeta de categoría: insignia «N por revisar» (partes sin voto en solicitudes abiertas) y etiqueta «En revisión» junto al acuerdo en la vista previa. `CategoryCard` recibe `currentUserId`.
+- tsc, lint, `next build` OK. Pendiente: prueba del usuario con 2 cuentas.
+
 ## 2026-12-22 — Favicon con el logo
 
 - Pedido del usuario: el logo de la cabecera (cuadro redondeado con arcoíris suave + `Handshake` de lucide) como icono general.

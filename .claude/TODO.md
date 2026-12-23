@@ -30,9 +30,14 @@
 - [x] Backup de datos hecho antes de probar (2026-12-22, `backups/2026-12-22_2208/`, ignorado por git; contraseña de BD rotada tras exponerse en una salida de psql). Proveedor decidido: Groq (ver NOTES.md → "IA: proveedor"). (2026-12-22: key creada y en `.env.local`; estaba en `GROQ_MODEL` por error, renombrada a `GROQ_API_KEY`. Desde la red local Groq responde 403 "Access denied. Please check your network settings." en todo, incluso `/models`: bloqueo por red/región, no la key. Probar desde Vercel.) Crear API key en console.groq.com (opcional: Zero Data Retention en Settings → Data Controls) y ponerla como `GROQ_API_KEY` en `.env.local` y Vercel (nunca en chat). Probar revisión real; si el modelo por defecto falla, probar `GROQ_MODEL=llama-3.3-70b-versatile`.
 - [x] Probar negociación con 2 cuentas (proponer, aceptar → Negociados, rechazar → contrapropuesta, retirar, edición bloqueada).
 
+## Acceso a la BD
+
+- 2026-12-22: el usuario deja `SUPABASE_DB_URL` en `.env.local` hasta nuevo aviso para que pueda revisar. Usarlo solo para consultas de lectura salvo que pida otra cosa; psql con opciones antes de `-d`, `-f` con script y salida enmascarada; nunca mostrar la URL.
+
 ## Pruebas para la próxima tanda (el usuario las dejó para después, 2026-12-22)
 
 - [ ] Revisión con IA: diff limpio (comas solo resaltadas), "Corregir este acuerdo" → "Aplicar" en "Parejas románticas" (revisar "llevar→llegar a").
+- [ ] Negociación con 2 cuentas: Ana cambia título/detalles y envía → Raul ve aviso en campana, «1 por revisar» en Negociables y el recuadro «Propuesta en revisión» con Aceptar/Rechazar.
 - [x] Contador de detalles: visto en producción (1293 / 4000 en amarillo, 0 / 500 en nuevo acuerdo).
 
 ## Mejoras pendientes del MVP

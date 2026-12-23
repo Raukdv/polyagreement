@@ -1,4 +1,4 @@
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Plus, Scale } from "lucide-react";
 import Link from "next/link";
 import { CategoryInfo } from "@/components/agreements/category-info";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
@@ -14,19 +14,27 @@ type Props = {
   spaceId: string;
   category: AgreementCategory;
   agreements: Agreement[];
+  currentUserId: string;
 };
 
 /**
  * Summary of one category on the space page. The whole card opens the
  * category view (stretched link); titles and "show more" sit above it.
  */
-export function CategoryCard({ lang, dict, spaceId, category, agreements }: Props) {
+export function CategoryCard({ lang, dict, spaceId, category, agreements, currentUserId }: Props) {
   const meta = CATEGORY_META[category];
   const Icon = meta.icon;
   const copy = dict.agreements.categories[category];
   const href = `/${lang}/spaces/${spaceId}/${categorySlug(category)}`;
+  // Open negotiations are only loaded for their parties (RLS).
+  const open = agreements.filter((a) => a.negotiation?.status === "open");
+  const toReview = open.filter(
+    (a) =>
+      (a.author_id === currentUserId || a.participants.some((p) => p.user_id === currentUserId)) &&
+      !a.negotiation?.votes.some((v) => v.user_id === currentUserId),
+  ).length;
   const items = agreements
-    .map((a) => ({ id: a.id, title: a.title }))
+    .map((a) => ({ id: a.id, title: a.title, inReview: a.negotiation?.status === "open" }))
     .reverse();
 
   return (
@@ -56,6 +64,14 @@ export function CategoryCard({ lang, dict, spaceId, category, agreements }: Prop
             />
           </div>
           <p className="text-xs text-muted-foreground">{copy.hint}</p>
+          {toReview > 0 && (
+            <p className="mt-1.5 flex w-fit items-center gap-1 rounded-full bg-rb-yellow-100 px-2 py-0.5 text-xs font-medium text-rb-yellow-800">
+              <Scale className="size-3.5" aria-hidden />
+              {toReview === 1
+                ? dict.negotiation.pendingVotesOne
+                : dict.negotiation.pendingVotes.replace("{n}", String(toReview))}
+            </p>
+          )}
         </div>
       </header>
 
@@ -66,6 +82,7 @@ export function CategoryCard({ lang, dict, spaceId, category, agreements }: Prop
           dot={meta.dot}
           showMoreLabel={dict.agreements.showMore}
           showLessLabel={dict.agreements.showLess}
+          inReviewLabel={dict.negotiation.inReview}
         />
       ) : (
         <p className="flex items-center justify-center gap-1.5 rounded-xl border border-dashed px-3 py-3 text-sm text-muted-foreground">

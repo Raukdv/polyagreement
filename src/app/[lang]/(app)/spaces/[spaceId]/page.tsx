@@ -73,6 +73,7 @@ async function SpaceDetail({
               spaceId={space.id}
               category={category}
               agreements={space.agreements.filter((a) => a.category === category)}
+              currentUserId={userId}
             />
           ))}
           <NegotiatedLink lang={lang} spaceId={space.id} count={negotiated.length} copy={dict.negotiated} />

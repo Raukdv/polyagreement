@@ -9,17 +9,19 @@ const COLLAPSED = 3;
 
 type Props = {
   /** Newest first. */
-  items: { id: string; title: string }[];
+  items: { id: string; title: string; inReview?: boolean }[];
   /** Category view URL; each title links to its agreement there. */
   href: string;
   dot: string;
   /** "Ver {n} más" style label. */
   showMoreLabel: string;
   showLessLabel: string;
+  /** Badge for agreements with an open negotiation. */
+  inReviewLabel: string;
 };
 
 /** Agreement titles on a category card; expands from 4 items on. */
-export function CategoryPreviewList({ items, href, dot, showMoreLabel, showLessLabel }: Props) {
+export function CategoryPreviewList({ items, href, dot, showMoreLabel, showLessLabel, inReviewLabel }: Props) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
   const hidden = items.length - COLLAPSED;
@@ -42,6 +44,11 @@ export function CategoryPreviewList({ items, href, dot, showMoreLabel, showLessL
             >
               <span className={cn("size-1.5 shrink-0 rounded-full", dot)} aria-hidden />
               <span className="truncate">{item.title}</span>
+              {item.inReview && (
+                <span className="shrink-0 rounded-full bg-rb-yellow-100 px-1.5 py-px text-[0.7rem] font-medium text-rb-yellow-800">
+                  {inReviewLabel}
+                </span>
+              )}
             </Link>
           </li>
         ))}

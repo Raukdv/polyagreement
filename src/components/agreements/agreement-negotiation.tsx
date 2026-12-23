@@ -127,8 +127,19 @@ function ProposeForm({
     ? { title: parent.proposed_title, description: parent.proposed_description }
     : { title: agreement.title, description: agreement.description };
 
+  // Same normalization as the database: a proposal must change something.
+  const differs = (title: string, description: string) =>
+    title.trim() !== agreement.title || (description.trim() || null) !== agreement.description;
+  const [changed, setChanged] = useState(() => differs(defaults.title, defaults.description ?? ""));
+  const onInput = (event: React.FormEvent<HTMLFormElement>) => {
+    const form = event.currentTarget;
+    const title = (form.elements.namedItem("title") as HTMLInputElement | null)?.value ?? "";
+    const description = (form.elements.namedItem("description") as HTMLTextAreaElement | null)?.value ?? "";
+    setChanged(differs(title, description));
+  };
+
   return (
-    <form action={action} className="mt-3 flex flex-col gap-2 rounded-xl border border-rb-yellow-200 bg-rb-yellow-50 p-3">
+    <form action={action} onInput={onInput} className="mt-3 flex flex-col gap-2 rounded-xl border border-rb-yellow-200 bg-rb-yellow-50 p-3">
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="agreementId" value={agreement.id} />
       {parent && <input type="hidden" name="parentId" value={parent.id} />}
@@ -165,11 +176,14 @@ function ProposeForm({
         placeholder={t.reasonPlaceholder}
         className="bg-background"
       />
-      <div className="flex justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {!changed && <p className="me-auto text-xs text-muted-foreground">{t.changeHint}</p>}
         <Button type="button" variant="ghost" size="sm" onClick={onDone}>
           {copy.common.cancel}
         </Button>
-        <SubmitButton size="sm">{t.send}</SubmitButton>
+        <SubmitButton size="sm" disabled={!changed}>
+          {t.send}
+        </SubmitButton>
       </div>
     </form>
   );

@@ -1,7 +1,7 @@
 # PolyAgreement
 
 Web app to record agreements by **space** (a relationship, later a professional project):
-base agreements, negotiables, non-negotiables and boundaries.
+principles (shared values), negotiables, non-negotiables and boundaries.
 
 Stack: Next.js 16 (App Router, TypeScript) · Tailwind + shadcn/ui · Supabase (Auth + Postgres + RLS).
 Runs on free tiers: Vercel Hobby + Supabase Free.

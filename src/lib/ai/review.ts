@@ -25,7 +25,7 @@ import {
  */
 
 /** Bump when the prompt changes, so cached reviews are not reused. */
-const PROMPT_VERSION = 2;
+const PROMPT_VERSION = 3;
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const TIMEOUT_MS = 45_000;
@@ -117,7 +117,7 @@ function systemPrompt(lang: Locale) {
   const language = lang === "es" ? "Spanish" : "English";
   return `You review the agreements that the people in a shared space wrote down (for example a couple or a group).
 Each item has an id, a category, a title and optional details.
-Categories: "base" = general agreements for everyone; "negotiable" = can be renegotiated; "non_negotiable" = firm, not up for negotiation; "boundary" = a person's limits.
+Categories: "base" = shared principles or values that guide everyone in the space (not concrete rules); "negotiable" = can be renegotiated; "non_negotiable" = firm, not up for negotiation; "boundary" = a person's limits.
 
 Report only real problems, of these types:
 - "spelling": spelling, grammar, accent or punctuation mistakes.

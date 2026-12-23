@@ -30,7 +30,7 @@ export const en: Dictionary = {
     eyebrow: "Clear agreements",
     title: "Your agreements, in one place",
     subtitle:
-      "Turn what you agreed on paper into something alive: base agreements, negotiables, non-negotiables and boundaries, organized by space.",
+      "Turn what you agreed on paper into something alive: principles, negotiables, non-negotiables and boundaries, organized by space.",
     ctaPrimary: "Create account",
     ctaSecondary: "Sign in",
   },
@@ -156,10 +156,11 @@ export const en: Dictionary = {
     title: "Agreements",
     categories: {
       base: {
-        label: "Base agreements",
-        hint: "The fundamental rules that were agreed on.",
-        concept: "They apply to everyone in the space. They're the shared starting point.",
-        example: "We speak honestly, even when it's uncomfortable.",
+        label: "Principles",
+        hint: "The values that guide the whole space.",
+        concept:
+          "They apply to everyone in the space. They're shared values, not concrete rules: they aren't negotiated or voted on; if they change, they're edited.",
+        example: "Being honest even when it's uncomfortable.",
       },
       negotiable: {
         label: "Negotiables",
@@ -208,7 +209,7 @@ export const en: Dictionary = {
     peopleField: "People involved",
     peopleHint: "Besides you. You can change it later.",
     noOtherMembers: "There's no one else in the space yet. Add people from the space page.",
-    wholeSpaceHint: "Base agreements apply to the whole space.",
+    wholeSpaceHint: "Principles apply to the whole space.",
     createdWithoutPeople: "Agreement added, but some people could not be added.",
   },
   participants: {
@@ -388,7 +389,7 @@ export const en: Dictionary = {
     someone: "Someone",
     space_added: "{actor} added you to the space “{space}”",
     agreement_added: "{actor} added you to the agreement “{agreement}”",
-    base_added: "{actor} added a base agreement: “{agreement}”",
+    base_added: "{actor} added a principle: “{agreement}”",
     note_added: "{actor} left a note on “{agreement}”",
     note_added_many: "{count} new notes on “{agreement}”",
     negotiation_requested: "{actor} proposes a change to “{agreement}”",

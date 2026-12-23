@@ -1,6 +1,6 @@
 # Roadmap — PolyAgreement
 
-PolyAgreement es una app web para registrar y mantener vivos los acuerdos de una relación (o de un equipo): acuerdos base, negociables, no negociables y límites, agrupados por espacios con una o varias personas.
+PolyAgreement es una app web para registrar y mantener vivos los acuerdos de una relación (o de un equipo): principios, negociables, no negociables y límites, agrupados por espacios con una o varias personas.
 
 - Demo: https://poly.lngeneralservices.com
 - Stack: Next.js 16 + Supabase (RLS en todas las tablas) en Vercel.
@@ -17,7 +17,7 @@ Estado: ✅ hecho · 🔜 siguiente · 🗓️ planificado · ❓ falta decidir
 - Español por defecto e inglés (`/es/…`, `/en/…`), también en la página 404.
 - **Espacios**: crear, editar, borrar. El creador añade personas ya registradas por su correo; cualquiera puede salir.
 - **Acuerdos** en 4 categorías, cada una con su vista propia:
-  - Acuerdos base: aplican a todo el espacio.
+  - Principios (antes «Acuerdos base»): valores que aplican a todo el espacio.
   - Negociables, No negociables y Límites: con personas involucradas por acuerdo.
 - **Notas** ilimitadas por acuerdo, visibles solo para las personas del acuerdo; opción "Solo para mí".
 - Paleta arcoíris en tonos pastel (7 tonos con el mismo peso visual, contraste AA).
@@ -33,7 +33,7 @@ Estado: ✅ hecho · 🔜 siguiente · 🗓️ planificado · ❓ falta decidir
 
 ### 1.2 Notificaciones
 - Campana con contador en la cabecera.
-- Avisos: te añaden a un espacio o a un acuerdo, nuevo acuerdo base en tu espacio, nota nueva en un acuerdo donde participas, propuestas de negociación y sus respuestas. Los recordatorios se sumarán en su fase.
+- Avisos: te añaden a un espacio o a un acuerdo, nuevo principio en tu espacio, nota nueva en un acuerdo donde participas, propuestas de negociación y sus respuestas. Los recordatorios se sumarán en su fase.
 - Reglas: no avisar a quien hizo la acción, sin duplicados, se marcan como leídas al abrir lo que avisan.
 - Las genera la base de datos, nunca el navegador.
 

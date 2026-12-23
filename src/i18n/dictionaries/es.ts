@@ -28,7 +28,7 @@ export const es = {
     eyebrow: "Acuerdos claros",
     title: "Tus acuerdos, en un solo lugar",
     subtitle:
-      "Lleva lo que acordaste por escrito a algo vivo: acuerdos base, negociables, no negociables y límites, ordenados por espacio.",
+      "Lleva lo que acordaste por escrito a algo vivo: principios, negociables, no negociables y límites, ordenados por espacio.",
     ctaPrimary: "Crear cuenta",
     ctaSecondary: "Iniciar sesión",
   },
@@ -154,10 +154,11 @@ export const es = {
     title: "Acuerdos",
     categories: {
       base: {
-        label: "Acuerdos base",
-        hint: "Las reglas fundamentales que se acordaron.",
-        concept: "Valen para todas las personas del espacio. Son el punto de partida común.",
-        example: "Hablamos con honestidad aunque sea incómodo.",
+        label: "Principios",
+        hint: "Los valores que guían a todo el espacio.",
+        concept:
+          "Valen para todas las personas del espacio. Son valores compartidos, no reglas concretas: no se negocian ni se votan; si cambian, se editan.",
+        example: "Ser honestos aunque incomode.",
       },
       negotiable: {
         label: "Negociables",
@@ -206,7 +207,7 @@ export const es = {
     peopleField: "Personas involucradas",
     peopleHint: "Además de ti. Puedes cambiarlo después.",
     noOtherMembers: "Aún no hay más personas en el espacio. Añádelas desde el espacio.",
-    wholeSpaceHint: "Los acuerdos base aplican a todo el espacio.",
+    wholeSpaceHint: "Los principios aplican a todo el espacio.",
     createdWithoutPeople: "Acuerdo añadido, pero no se pudo añadir a algunas personas.",
   },
   participants: {
@@ -386,7 +387,7 @@ export const es = {
     someone: "Alguien",
     space_added: "{actor} te añadió al espacio «{space}»",
     agreement_added: "{actor} te añadió al acuerdo «{agreement}»",
-    base_added: "{actor} añadió un acuerdo base: «{agreement}»",
+    base_added: "{actor} añadió un principio: «{agreement}»",
     note_added: "{actor} dejó una nota en «{agreement}»",
     note_added_many: "{count} notas nuevas en «{agreement}»",
     negotiation_requested: "{actor} propone un cambio en «{agreement}»",

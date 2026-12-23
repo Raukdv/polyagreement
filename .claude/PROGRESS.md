@@ -2,6 +2,14 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Vínculos entre miembros del espacio
+
+- Decisiones del usuario: tipo neutro del catálogo + cómo llama cada persona a la otra (evita suponer género); cualquiera de las dos personas del vínculo lo define o cambia; lo ve todo el espacio; hasta 3 tipos por vínculo + nombre del vínculo opcional; aviso en la campana; se gestiona en el panel Personas. Catálogo de 40 aprobado (afectivo-sexual 13, amistad 6, familia 8, convivencia y cuidados 3, profesional 10).
+- Migración `20270103000000_member_bonds.sql`: tabla `member_bonds` (par guardado como `user_a < user_b`, FK compuestas a `space_members` → al salir del espacio se borran sus vínculos), check de tipos contra el catálogo, `name_by_a`/`name_by_b`. Escritura solo por RPC definer `set_member_bond` / `remove_member_bond` (comprueban que ambas personas son miembros; cada quien cambia solo su propio nombre para la otra; avisan con `bond_updated`). Clientes solo leen (RLS: miembros del espacio).
+- App: `getSpace` trae `bonds`; acciones `src/lib/actions/bonds.ts`; `BondEditor` (popover con chips por grupo, máx. 3, nombre del vínculo, «cómo le llamas», quitar) en cada persona del panel; chips y «Le llamas / Te llama»; plegable «Entre otras personas». Icono de la campana para `bond_updated`. Claves app = BD (40/40).
+- tsc, lint, `next build` OK. **Orden de despliegue: ejecutar la migración antes del push** (getSpace lee la tabla nueva).
+- Migración ejecutada y verificada (RLS, solo SELECT para authenticated, 1 política, RPC definer sin permiso para anon, `bond_updated` en el check, constraints; embeds reconocidos por la API). Favicon: producción sirve los iconos; para la tarjeta de Vercel, subir el avatar a mano en Settings (caché de Vercel). Pendiente: prueba del usuario.
+
 ## 2026-12-23 — Tipos de relación del espacio (etiquetas)
 
 - Pedido del usuario: al elegir el tipo de espacio, un listado de tipos de relación como etiquetas. Investigado (Psychology Today, Healthline, Feeld, PinkNews; Adecco, PayFit, Indeed). Catálogo de 37 aprobado por el usuario: Relación (Monogamia 2 · No monogamia ética 11 · Otros vínculos 6), Profesional 12, Otro 6.

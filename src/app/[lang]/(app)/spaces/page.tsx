@@ -1,4 +1,5 @@
 import { ChevronRight, FolderHeart, Users, FileText } from "lucide-react";
+import { RelationshipTypeTags } from "@/components/spaces/relationship-type-tags";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CreateSpaceForm } from "@/components/spaces/create-space-form";
@@ -83,6 +84,11 @@ async function SpaceList({ lang, dict }: { lang: Locale; dict: Dictionary }) {
                   {dict.spaces.kinds[space.kind]}
                 </Badge>
               </div>
+              <RelationshipTypeTags
+                types={space.relationship_types}
+                custom={space.custom_relationship_types}
+                copy={dict.spaces.relationshipTypes}
+              />
               {space.description && (
                 <p className="line-clamp-2 text-sm text-muted-foreground">{space.description}</p>
               )}

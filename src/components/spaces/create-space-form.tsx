@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
+import { RelationshipTypesField } from "@/components/spaces/relationship-types-field";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,15 +11,21 @@ import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { createSpace, updateSpace } from "@/lib/actions/spaces";
-import { SPACE_KINDS, initialActionState, type SpaceKind } from "@/lib/types";
+import { SPACE_KINDS, initialActionState, type RelationshipType, type SpaceKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-type SpaceValues = { name: string; description: string | null; kind: SpaceKind };
+type SpaceValues = {
+  name: string;
+  description: string | null;
+  kind: SpaceKind;
+  relationship_types: RelationshipType[];
+  custom_relationship_types: string[];
+};
 
 function SpaceFields({ copy, defaults }: { copy: Dictionary["spaces"]; defaults?: SpaceValues }) {
   const nameId = useId();
   const descriptionId = useId();
-  const kind = defaults?.kind ?? SPACE_KINDS[0];
+  const [kind, setKind] = useState<SpaceKind>(defaults?.kind ?? SPACE_KINDS[0]);
 
   return (
     <>
@@ -45,6 +52,7 @@ function SpaceFields({ copy, defaults }: { copy: Dictionary["spaces"]; defaults?
                 name="kind"
                 value={value}
                 defaultChecked={value === kind}
+                onChange={() => setKind(value)}
                 className="peer sr-only"
               />
               <span
@@ -60,6 +68,14 @@ function SpaceFields({ copy, defaults }: { copy: Dictionary["spaces"]; defaults?
           ))}
         </div>
       </fieldset>
+
+      <RelationshipTypesField
+        kind={kind}
+        defaults={
+          defaults ? { types: defaults.relationship_types, custom: defaults.custom_relationship_types } : undefined
+        }
+        copy={copy.relationshipTypes}
+      />
 
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={descriptionId}>{copy.description}</Label>

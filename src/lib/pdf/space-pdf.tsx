@@ -156,6 +156,14 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
         <Text style={s.subtitle}>
           {dict.spaces.kinds[space.kind]} · {fill(t.generatedOn, { date: date.format(generatedAt) })}
         </Text>
+        {space.relationship_types.length + space.custom_relationship_types.length > 0 ? (
+          <Text style={s.subtitle}>
+            {[
+              ...space.relationship_types.map((key) => dict.spaces.relationshipTypes.labels[key]),
+              ...space.custom_relationship_types,
+            ].join(" · ")}
+          </Text>
+        ) : null}
         {space.description ? <Text style={s.description}>{space.description}</Text> : null}
 
         <View style={s.box}>

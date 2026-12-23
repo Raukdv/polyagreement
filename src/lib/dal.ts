@@ -18,6 +18,10 @@ import type {
   SpaceReview,
   AgreementFix,
   AgreementParticipant,
+  AgreementValueTag,
+  PrincipleStance,
+  SpaceValueTag,
+  ValuesReview,
   ProfileSettings,
   ProfileSummary,
   SpaceDetail,
@@ -108,7 +112,9 @@ export async function getSpaces(lang: Locale): Promise<SpaceSummary[]> {
   const { supabase } = await requireUser(lang);
   const { data, error } = await supabase
     .from("spaces")
-    .select("id, owner_id, name, description, kind, space_members(count), agreements(count)")
+    .select(
+      "id, owner_id, name, description, kind, relationship_types, custom_relationship_types, space_members(count), agreements(count)",
+    )
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
@@ -119,6 +125,8 @@ export async function getSpaces(lang: Locale): Promise<SpaceSummary[]> {
     name: row.name,
     description: row.description,
     kind: row.kind as SpaceKind,
+    relationship_types: (row.relationship_types ?? []) as SpaceSummary["relationship_types"],
+    custom_relationship_types: row.custom_relationship_types ?? [],
     membersCount: (row.space_members as CountRow)?.[0]?.count ?? 0,
     agreementsCount: (row.agreements as CountRow)?.[0]?.count ?? 0,
   }));
@@ -131,7 +139,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
   const { data: space, error } = await supabase
     .from("spaces")
     .select(
-      `id, owner_id, name, description, kind,
+      `id, owner_id, name, description, kind, relationship_types, custom_relationship_types,
        space_members ( user_id, role, created_at, profiles ( first_name, last_name, email ) ),
        agreements ( id, space_id, author_id, category, title, description, created_at, updated_at,
                     profiles!agreements_author_id_fkey ( first_name, last_name, email ),
@@ -140,13 +148,18 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
                                       profiles ( first_name, last_name, email ) ),
                     negotiation_requests ( id, proposer_id, parent_id, proposed_title, proposed_description,
                                            reason, status, created_at, resolved_at,
-                                           negotiation_votes ( user_id, decision, comment, created_at ) ) )`,
+                                           negotiation_votes ( user_id, decision, comment, created_at ) ),
+                    agreement_value_tags ( id, catalog_key, custom_tag_id, created_at ),
+                    principle_stances ( user_id, stance, comment, updated_at ) ),
+       space_value_tags ( id, label, created_by, created_at )`,
     )
     .eq("id", spaceId)
     .order("created_at", { referencedTable: "space_members", ascending: true })
     .order("created_at", { referencedTable: "agreements", ascending: true })
     .order("created_at", { referencedTable: "agreements.agreement_participants", ascending: true })
     .order("created_at", { referencedTable: "agreements.agreement_notes", ascending: true })
+    .order("created_at", { referencedTable: "agreements.agreement_value_tags", ascending: true })
+    .order("created_at", { referencedTable: "space_value_tags", ascending: true })
     // Only the latest request per agreement (open, or the last one closed).
     .order("created_at", { referencedTable: "agreements.negotiation_requests", ascending: false })
     .limit(1, { referencedTable: "agreements.negotiation_requests" })
@@ -187,6 +200,21 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
       }),
     ),
     negotiation: toNegotiation(a.negotiation_requests),
+    valueTags: (a.agreement_value_tags ?? []).map(
+      (v): AgreementValueTag => ({
+        id: v.id,
+        catalog_key: v.catalog_key as AgreementValueTag["catalog_key"],
+        custom_tag_id: v.custom_tag_id,
+      }),
+    ),
+    stances: (a.principle_stances ?? []).map(
+      (s): PrincipleStance => ({
+        user_id: s.user_id,
+        stance: s.stance as PrincipleStance["stance"],
+        comment: s.comment,
+        updated_at: s.updated_at,
+      }),
+    ),
   }));
 
   return {
@@ -195,8 +223,13 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     name: space.name,
     description: space.description,
     kind: space.kind as SpaceKind,
+    relationship_types: (space.relationship_types ?? []) as SpaceDetail["relationship_types"],
+    custom_relationship_types: space.custom_relationship_types ?? [],
     members,
     agreements,
+    valueTags: (space.space_value_tags ?? []).map(
+      (t): SpaceValueTag => ({ id: t.id, label: t.label, created_by: t.created_by }),
+    ),
   };
 }
 
@@ -290,6 +323,32 @@ export async function getMyReview(
   if (leftError) throw new Error(leftError.message);
   if (fixesError) throw new Error(fixesError.message);
   return { review: data, left: typeof left === "number" ? left : 0, agreementFixes: fixes ?? [] };
+}
+
+/** The signed-in person's latest AI comparison of values, and how many AI requests they have left today. */
+export async function getMyValuesReview(
+  lang: Locale,
+  spaceId: string,
+): Promise<{ review: ValuesReview | null; left: number }> {
+  if (!z.uuid().safeParse(spaceId).success) notFound();
+  const { supabase, userId } = await requireUser(lang);
+  const [{ data, error }, { data: left, error: leftError }] = await Promise.all([
+    supabase
+      .from("space_reviews")
+      .select("id, content_hash, created_at, result")
+      .eq("space_id", spaceId)
+      .eq("user_id", userId)
+      .eq("kind", "values")
+      .eq("status", "done")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .overrideTypes<ValuesReview | null, { merge: false }>(),
+    supabase.rpc("space_reviews_left"),
+  ]);
+  if (error) throw new Error(error.message);
+  if (leftError) throw new Error(leftError.message);
+  return { review: data, left: typeof left === "number" ? left : 0 };
 }
 
 const NOTIFICATIONS_LIMIT = 20;

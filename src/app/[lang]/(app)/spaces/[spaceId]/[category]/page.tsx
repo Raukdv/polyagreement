@@ -1,26 +1,30 @@
 import { CategoryInfo } from "@/components/agreements/category-info";
-import { ArrowLeft, Plus, History } from "lucide-react";
+import { ArrowLeft, Plus, History, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { NewAgreementForm } from "@/components/agreements/agreement-form";
 import { AgreementItem } from "@/components/agreements/agreement-item";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
+import { valueLabel } from "@/components/values/value-meta";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { getSession, getSpace } from "@/lib/dal";
-import { AGREEMENT_CATEGORIES, categoryFromSlug, categorySlug } from "@/lib/types";
+import { AGREEMENT_CATEGORIES, categoryFromSlug, categorySlug, valueKeyOf, type Agreement } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export default async function CategoryPage({ params }: PageProps<"/[lang]/spaces/[spaceId]/[category]">) {
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: PageProps<"/[lang]/spaces/[spaceId]/[category]">) {
   const { lang, dict } = await getI18n();
 
   return (
     <div className="flex flex-col gap-6">
       <Suspense fallback={<CategorySkeleton />}>
-        <CategoryView lang={lang} dict={dict} params={params} />
+        <CategoryView lang={lang} dict={dict} params={params} searchParams={searchParams} />
       </Suspense>
     </div>
   );
@@ -30,12 +34,14 @@ async function CategoryView({
   lang,
   dict,
   params,
+  searchParams,
 }: {
   lang: Locale;
   dict: Dictionary;
   params: Promise<{ spaceId: string; category: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { spaceId, category: slug } = await params;
+  const [{ spaceId, category: slug }, query] = await Promise.all([params, searchParams]);
   const category = categoryFromSlug(slug);
   if (!category) notFound();
 
@@ -46,12 +52,20 @@ async function CategoryView({
   const meta = CATEGORY_META[category];
   const Icon = meta.icon;
   const copy = dict.agreements.categories[category];
-  const agreements = space.agreements.filter((a) => a.category === category);
+  const inCategory = space.agreements.filter((a) => a.category === category);
+  // Principles can be filtered by value (?value=honesty or ?value=c-<tag id>).
+  const values = category === "base" ? valuesInUse(inCategory) : [];
+  const wanted = typeof query.value === "string" ? query.value : null;
+  const activeValue = values.find((v) => v.key === wanted) ?? null;
+  const agreements = activeValue
+    ? inCategory.filter((a) => a.valueTags.some((t) => valueKeyOf(t) === activeValue.key))
+    : inCategory;
   const itemCopy = {
     agreements: dict.agreements,
     notes: dict.notes,
     participants: dict.participants,
     negotiation: dict.negotiation,
+    values: dict.values,
     common: dict.common,
   };
   const spaceHref = `/${lang}/spaces/${space.id}`;
@@ -101,7 +115,7 @@ async function CategoryView({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <h1 className="text-2xl font-semibold tracking-tight">
-              {copy.label} <span className="text-muted-foreground">· {agreements.length}</span>
+              {copy.label} <span className="text-muted-foreground">· {inCategory.length}</span>
             </h1>
             <CategoryInfo
               category={category}
@@ -130,10 +144,29 @@ async function CategoryView({
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-label={copy.label}>
+        <section aria-label={copy.label} className="flex flex-col gap-3">
+          {values.length > 0 && (
+            <nav aria-label={dict.values.filterLabel} className="flex flex-wrap items-center gap-1.5">
+              <Sparkles className="size-4 text-muted-foreground" aria-hidden />
+              <span className="sr-only">{dict.values.filterLabel}</span>
+              <FilterChip href={`${spaceHref}/${slug}`} active={!activeValue}>
+                {dict.values.filterAll}
+              </FilterChip>
+              {values.map((v) => (
+                <FilterChip
+                  key={v.key}
+                  href={`${spaceHref}/${slug}?value=${encodeURIComponent(v.key)}`}
+                  active={activeValue?.key === v.key}
+                >
+                  {valueLabel(v.tag, space.valueTags, dict.values)}
+                  <span className="opacity-70">{v.count}</span>
+                </FilterChip>
+              ))}
+            </nav>
+          )}
           {agreements.length === 0 ? (
             <p className="rounded-2xl border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-              {dict.agreements.empty}
+              {activeValue ? dict.values.filterEmpty : dict.agreements.empty}
             </p>
           ) : (
             <ul className="flex flex-col gap-3">
@@ -148,6 +181,7 @@ async function CategoryView({
                     canEdit={isAuthor}
                     canDelete={isAuthor || isOwner}
                     members={space.members}
+                    customTags={space.valueTags}
                     currentUserId={userId}
                     isOwner={isOwner}
                     copy={itemCopy}
@@ -182,6 +216,38 @@ async function CategoryView({
         </aside>
       </div>
     </>
+  );
+}
+
+/** Values used on the principles, most used first. */
+function valuesInUse(principles: Agreement[]) {
+  const byKey = new Map<string, { key: string; tag: Agreement["valueTags"][number]; count: number }>();
+  for (const principle of principles) {
+    for (const tag of principle.valueTags) {
+      const key = valueKeyOf(tag);
+      const entry = byKey.get(key);
+      if (entry) entry.count++;
+      else byKey.set(key, { key, tag, count: 1 });
+    }
+  }
+  return [...byKey.values()].sort((a, b) => b.count - a.count);
+}
+
+function FilterChip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      aria-current={active ? "true" : undefined}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition",
+        active
+          ? "border-transparent bg-rb-blue-100 font-medium text-rb-blue-800"
+          : "bg-card text-muted-foreground hover:text-foreground",
+      )}
+    >
+      {children}
+    </Link>
   );
 }
 

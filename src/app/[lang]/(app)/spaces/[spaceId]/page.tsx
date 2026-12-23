@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CategoryCard } from "@/components/agreements/category-card";
 import { NegotiatedLink } from "@/components/agreements/negotiated-link";
 import { ReviewLink } from "@/components/review/review-link";
+import { ValuesLink } from "@/components/values/values-link";
 import { MembersPanel } from "@/components/spaces/members-panel";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
@@ -58,7 +59,14 @@ async function SpaceDetail({
     <>
       <SpaceHeader
         lang={lang}
-        space={{ id: space.id, name: space.name, description: space.description, kind: space.kind }}
+        space={{
+          id: space.id,
+          name: space.name,
+          description: space.description,
+          kind: space.kind,
+          relationship_types: space.relationship_types,
+          custom_relationship_types: space.custom_relationship_types,
+        }}
         isOwner={isOwner}
         copy={{ spaces: dict.spaces, common: dict.common, pdf: dict.pdf }}
       />
@@ -77,6 +85,7 @@ async function SpaceDetail({
             />
           ))}
           <NegotiatedLink lang={lang} spaceId={space.id} count={negotiated.length} copy={dict.negotiated} />
+          <ValuesLink lang={lang} spaceId={space.id} copy={dict.values} />
           <ReviewLink lang={lang} spaceId={space.id} copy={dict.review} />
         </div>
         <div className="flex flex-col gap-4 lg:order-none">

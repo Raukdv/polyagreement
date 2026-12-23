@@ -5,12 +5,14 @@ import { z } from "zod";
 import {
   buildAgreementFixInput,
   buildReviewInput,
+  buildValuesInput,
   isReviewConfigured,
   normalizeText,
   ReviewError,
   reviewModel,
   runAgreementFix,
   runReview,
+  runValuesComparison,
 } from "@/lib/ai/review";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getSpace, requireUser } from "@/lib/dal";
@@ -26,7 +28,7 @@ type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
 async function reserve(
   supabase: Supabase,
   dict: Dictionary,
-  args: { spaceId: string; hash: string; lang: string; kind: "space" | "agreement" },
+  args: { spaceId: string; hash: string; lang: string; kind: "space" | "agreement" | "values" },
 ): Promise<{ id: string } | { error: ActionState }> {
   const { data, error } = await supabase.rpc("start_space_review", {
     p_space_id: args.spaceId,
@@ -237,4 +239,58 @@ export async function applyReviewFix(_prev: ActionState, formData: FormData): Pr
 
   refresh();
   return ok(t.applied);
+}
+
+/**
+ * "Compare with AI": sums up each person's stance on the space's principles.
+ * Same quota and caching as the review: nothing changed since the person's
+ * last comparison → the saved one stays, at no cost.
+ */
+export async function compareValues(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const t = dict.values;
+  const spaceId = z.uuid().safeParse(str(formData, "spaceId"));
+  if (!spaceId.success) return fail(dict.errors.invalid);
+  if (!isReviewConfigured()) return fail(dict.review.notConfigured);
+
+  const { supabase, userId } = await requireUser(lang);
+  const space = await getSpace(lang, spaceId.data);
+  const principles = space.agreements.filter((a) => a.category === "base");
+  const custom = new Map(space.valueTags.map((tag) => [tag.id, tag.label]));
+  const input = buildValuesInput(
+    principles,
+    space.members.map((m) => m.user_id),
+    (tag) => (tag.catalog_key ? t.catalogLabels[tag.catalog_key] : (custom.get(tag.custom_tag_id ?? "") ?? "")),
+    lang,
+  );
+  if (input.items.length === 0) return fail(t.aiNeedStances);
+
+  const { data: latest } = await supabase
+    .from("space_reviews")
+    .select("content_hash")
+    .eq("space_id", space.id)
+    .eq("user_id", userId)
+    .eq("kind", "values")
+    .eq("status", "done")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (latest?.content_hash === input.hash) return ok(t.aiUnchanged);
+
+  const reserved = await reserve(supabase, dict, { spaceId: space.id, hash: input.hash, lang, kind: "values" });
+  if ("error" in reserved) return reserved.error;
+
+  try {
+    const result = await runValuesComparison(input, lang);
+    const { data: saved, error } = await supabase.rpc("finish_space_review", {
+      p_review_id: reserved.id,
+      p_model: reviewModel(),
+      p_result: result,
+    });
+    if (error || saved !== true) return fail(dict.errors.generic);
+    refresh();
+    return ok(t.aiDone);
+  } catch (error) {
+    return release(supabase, dict, reserved.id, error);
+  }
 }

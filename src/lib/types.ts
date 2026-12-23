@@ -20,6 +20,68 @@ export function categoryFromSlug(slug: string): AgreementCategory | null {
 export const SPACE_KINDS = ["relationship", "professional", "other"] as const;
 export type SpaceKind = (typeof SPACE_KINDS)[number];
 
+/**
+ * Relationship types of a space, as tags, grouped by the space kind they fit
+ * best (any can be used). Same keys as the database check.
+ */
+export const RELATIONSHIP_TYPE_GROUPS = [
+  { kind: "relationship", group: "monogamy", keys: ["monogamy", "monogamish"] },
+  {
+    kind: "relationship",
+    group: "enm",
+    keys: [
+      "open",
+      "polyamory",
+      "hierarchical_poly",
+      "non_hierarchical_poly",
+      "kitchen_table_poly",
+      "parallel_poly",
+      "solo_poly",
+      "polyfidelity",
+      "relationship_anarchy",
+      "swinging",
+      "triad",
+    ],
+  },
+  {
+    kind: "relationship",
+    group: "bonds",
+    keys: ["friendship", "friends_with_benefits", "queerplatonic", "family", "coparenting", "cohabitation"],
+  },
+  {
+    kind: "professional",
+    group: "professional",
+    keys: [
+      "partnership",
+      "cofounders",
+      "employment",
+      "freelance",
+      "client_provider",
+      "collaboration",
+      "consulting",
+      "mentorship",
+      "team",
+      "alliance",
+      "agency",
+      "volunteering",
+    ],
+  },
+  {
+    kind: "other",
+    group: "other",
+    keys: ["community", "association", "study_group", "shared_project", "neighbors", "care"],
+  },
+] as const;
+
+export type RelationshipTypeGroup = (typeof RELATIONSHIP_TYPE_GROUPS)[number]["group"];
+export type RelationshipType = (typeof RELATIONSHIP_TYPE_GROUPS)[number]["keys"][number];
+export const RELATIONSHIP_TYPES = RELATIONSHIP_TYPE_GROUPS.flatMap((g) => g.keys) as RelationshipType[];
+
+/** At most 5 tags per space, of which at most 3 custom, 40 characters each (database too). */
+export const RELATIONSHIP_TYPES_MAX = 5;
+export const CUSTOM_RELATIONSHIP_TYPES_MAX = 3;
+export const RELATIONSHIP_TYPE_LABEL_MAX = 40;
+
 export type ProfileSummary = {
   first_name: string | null;
   last_name: string | null;
@@ -38,6 +100,8 @@ export type SpaceSummary = {
   name: string;
   description: string | null;
   kind: SpaceKind;
+  relationship_types: RelationshipType[];
+  custom_relationship_types: string[];
   membersCount: number;
   agreementsCount: number;
 };
@@ -68,6 +132,49 @@ export type AgreementNote = {
   updated_at: string;
   author: ProfileSummary | null;
 };
+
+/* ---------- Values on principles ---------- */
+
+/** Fixed value catalog (labels in the dictionaries); same list as the database check. */
+export const VALUE_CATALOG = [
+  "honesty",
+  "communication",
+  "trust",
+  "respect",
+  "care",
+  "empathy",
+  "freedom",
+  "consent",
+  "equity",
+  "commitment",
+  "growth",
+  "safety",
+] as const;
+export type ValueKey = (typeof VALUE_CATALOG)[number];
+
+/** Most value tags per principle, custom tags per space, label length (database too). */
+export const VALUE_TAGS_PER_PRINCIPLE = 6;
+export const CUSTOM_VALUE_TAGS_MAX = 30;
+export const VALUE_LABEL_MAX = 40;
+
+/** A custom value tag created in a space. */
+export type SpaceValueTag = { id: string; label: string; created_by: string | null };
+
+/** A value on a principle: from the catalog or a custom tag of the space. */
+export type AgreementValueTag = { id: string; catalog_key: ValueKey | null; custom_tag_id: string | null };
+
+/** Filter/URL key of a value: the catalog key, or "c-" + the custom tag id. */
+export function valueKeyOf(tag: Pick<AgreementValueTag, "catalog_key" | "custom_tag_id">): string {
+  return tag.catalog_key ?? `c-${tag.custom_tag_id}`;
+}
+
+export const STANCES = ["share", "nuance", "disagree"] as const;
+export type Stance = (typeof STANCES)[number];
+
+export const STANCE_COMMENT_MAX = 500;
+
+/** One person's stance on a principle. Visible to the whole space. */
+export type PrincipleStance = { user_id: string; stance: Stance; comment: string | null; updated_at: string };
 
 export type NegotiationStatus = "open" | "accepted" | "rejected" | "withdrawn";
 
@@ -126,11 +233,16 @@ export type Agreement = {
   notes: AgreementNote[];
   /** Latest negotiation request, if the current user is a party (RLS). */
   negotiation: NegotiationRequest | null;
+  /** Principles only: their values and each person's stance. */
+  valueTags: AgreementValueTag[];
+  stances: PrincipleStance[];
 };
 
 export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount"> & {
   members: SpaceMember[];
   agreements: Agreement[];
+  /** Custom value tags of the space. */
+  valueTags: SpaceValueTag[];
 };
 
 /** Result returned by every Server Action used with useActionState. */
@@ -238,6 +350,23 @@ export type AgreementFix = {
 };
 
 /** The signed-in person's latest finished review of a space. */
+/** AI comparison of the stances on the principles. Ids are real agreement ids. */
+export type ValuesComparison = {
+  summary: string;
+  shared: { agreementIds: string[]; message: string }[];
+  differences: { agreementIds: string[]; message: string; question: string }[];
+  /** Principles and stances sent. */
+  principles: number;
+  stances: number;
+};
+
+export type ValuesReview = {
+  id: string;
+  content_hash: string;
+  created_at: string;
+  result: ValuesComparison;
+};
+
 export type SpaceReview = {
   id: string;
   content_hash: string;

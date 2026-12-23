@@ -7,11 +7,19 @@ import { AgreementNegotiation } from "@/components/agreements/agreement-negotiat
 import { AgreementNotes } from "@/components/agreements/agreement-notes";
 import { AgreementParticipants } from "@/components/agreements/agreement-participants";
 import { ConfirmAction } from "@/components/confirm-action";
+import { PrincipleValues } from "@/components/values/principle-values";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { deleteAgreement } from "@/lib/actions/agreements";
-import { displayName, isNegotiable, takesParticipants, type Agreement, type SpaceMember } from "@/lib/types";
+import {
+  displayName,
+  isNegotiable,
+  takesParticipants,
+  type Agreement,
+  type SpaceMember,
+  type SpaceValueTag,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -21,6 +29,8 @@ type Props = {
   canEdit: boolean;
   canDelete: boolean;
   members: SpaceMember[];
+  /** Custom value tags of the space (principles only). */
+  customTags: SpaceValueTag[];
   currentUserId: string;
   isOwner: boolean;
   copy: {
@@ -28,6 +38,7 @@ type Props = {
     notes: Dictionary["notes"];
     participants: Dictionary["participants"];
     negotiation: Dictionary["negotiation"];
+    values: Dictionary["values"];
     common: Dictionary["common"];
   };
 };
@@ -39,6 +50,7 @@ export function AgreementItem({
   canEdit,
   canDelete,
   members,
+  customTags,
   currentUserId,
   isOwner,
   copy,
@@ -116,6 +128,17 @@ export function AgreementItem({
           members={members}
           currentUserId={currentUserId}
           copy={copy}
+        />
+      )}
+      {agreement.category === "base" && !editing && (
+        <PrincipleValues
+          lang={lang}
+          agreement={agreement}
+          spaceId={agreement.space_id}
+          customTags={customTags}
+          members={members}
+          currentUserId={currentUserId}
+          copy={copy.values}
         />
       )}
       <AgreementParticipants

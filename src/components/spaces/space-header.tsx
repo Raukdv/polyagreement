@@ -10,7 +10,8 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { deleteSpace } from "@/lib/actions/spaces";
 import { RAINBOW, hueFor } from "@/lib/rainbow";
-import type { SpaceKind } from "@/lib/types";
+import type { RelationshipType, SpaceKind } from "@/lib/types";
+import { RelationshipTypeTags } from "@/components/spaces/relationship-type-tags";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -20,6 +21,8 @@ type Props = {
     name: string;
     description: string | null;
     kind: SpaceKind;
+    relationship_types: RelationshipType[];
+    custom_relationship_types: string[];
   };
   isOwner: boolean;
   copy: {
@@ -69,6 +72,11 @@ export function SpaceHeader({ lang, space, isOwner, copy }: Props) {
             {copy.spaces.kinds[space.kind]}
           </Badge>
         </div>
+        <RelationshipTypeTags
+          types={space.relationship_types}
+          custom={space.custom_relationship_types}
+          copy={copy.spaces.relationshipTypes}
+        />
         {space.description && (
           <p className="max-w-2xl text-sm whitespace-pre-line text-muted-foreground">{space.description}</p>
         )}

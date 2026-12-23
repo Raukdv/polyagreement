@@ -2,6 +2,22 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Personas: página propia y resumen en el espacio
+
+- Pedido del usuario: el panel Personas de la columna lateral era estrecho e incómodo (chips en columna, formulario siempre visible). Mismo enfoque que «Nuevo espacio».
+- `/spaces/[id]/people`: tarjetas en rejilla (1/2/3 columnas) para las personas del espacio (tú primero, luego el creador) y para las externas (borde discontinuo). Cada tarjeta lista **todos** los vínculos de esa persona (los tuyos primero, resaltados «contigo»), con etiqueta, tipos y «X le llama…». Acciones en la cabecera de cada tarjeta: vínculo (`BondEditor`), quitar/salir, editar/borrar externa. «Añadir persona» (solo creador, popover por correo) y «Añadir persona externa» arriba de cada sección; botón «Ver mapa».
+- En el espacio, `PeopleSummary` sustituye a los dos paneles: lista compacta con tu vínculo con cada persona (primer tipo +N), número de externas y enlace «Ver vínculos y gestionar». Borrados `members-panel.tsx` y `external-people-panel.tsx`.
+- Helper `bondRowsBySpace` (`components/people/bond-rows.ts`): vínculos de cada persona vistos desde cada lado.
+- tsc, lint, `next build` OK; `/people` → 307 sin sesión. Pendiente: prueba del usuario.
+
+## 2026-12-23 — Lista de espacios en rejilla y «Nuevo espacio» por pasos
+
+- Decisiones del usuario: página propia por pasos y lista en rejilla a todo el ancho.
+- `/spaces`: cabecera con botón «Nuevo espacio»; tarjetas en 1/2/3 columnas (inicial, nombre, tipo, etiquetas, descripción, contadores) y una tarjeta discontinua «+ Nuevo espacio» al final; estado vacío con botón.
+- `/spaces/new` (`NewSpaceWizard` en `create-space-form.tsx`): 3 pasos en un solo formulario (los pasos ocultos solo se esconden con `hidden`, así el último envía todo): 1) nombre (obligatorio, aviso accesible) + tipo en tarjetas con icono y explicación; 2) etiquetas, opcionales («Seguir sin etiquetas»); 3) descripción + resumen. Barra de progreso, foco al título de cada paso, Enter avanza en vez de crear. Al crear, la acción ya redirige al espacio.
+- `RelationshipTypesField` (también en editar espacio): buscador sin acentos que mira en todos los grupos, contador «n de 5 elegidas» y `onChange` para el resumen.
+- tsc, lint, `next build` OK; `/spaces/new` → 307 sin sesión. Pendiente: prueba del usuario.
+
 ## 2026-12-23 — Mapa: vista «Tarjetas» (React Flow)
 
 - Pedido del usuario: probar el estilo del Schema Visualizer de Supabase. Cambio de vista «Red | Tarjetas» en `/spaces/[id]/map`; «Red» sigue por defecto (mejor en móvil y con pocas personas).

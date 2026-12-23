@@ -55,7 +55,7 @@
  * 400 accent/dot · 600 strong accent · 700 text/icon (AA on 50–100) · 800 dark text.
  * Usage: bg-rb-blue-100 text-rb-blue-700, border-l-rb-red-400, etc.
  */
-@theme {
+@theme static {
   --color-rb-red-50: oklch(0.98 0.014 20);
   --color-rb-red-100: oklch(0.95 0.04 20);
   --color-rb-red-200: oklch(0.905 0.068 20);

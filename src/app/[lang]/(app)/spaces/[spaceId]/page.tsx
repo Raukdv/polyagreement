@@ -6,6 +6,7 @@ import { CategoryCard } from "@/components/agreements/category-card";
 import { NegotiatedLink } from "@/components/agreements/negotiated-link";
 import { ReviewLink } from "@/components/review/review-link";
 import { ValuesLink } from "@/components/values/values-link";
+import { MapLink } from "@/components/map/map-link";
 import { ExternalPeoplePanel } from "@/components/spaces/external-people-panel";
 import { MembersPanel } from "@/components/spaces/members-panel";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
@@ -87,6 +88,7 @@ async function SpaceDetail({
           ))}
           <NegotiatedLink lang={lang} spaceId={space.id} count={negotiated.length} copy={dict.negotiated} />
           <ValuesLink lang={lang} spaceId={space.id} copy={dict.values} />
+          <MapLink lang={lang} spaceId={space.id} copy={dict.map} />
           <ReviewLink lang={lang} spaceId={space.id} copy={dict.review} />
         </div>
         <div className="flex flex-col gap-4 lg:order-none">

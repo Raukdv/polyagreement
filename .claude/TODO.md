@@ -16,11 +16,12 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 - [~] (hecho, migración aplicada y verificada; pendiente de prueba) **Tipo de vínculo entre miembros del espacio:** catálogo de 40 tipos neutros, hasta 3 por vínculo + nombre propio; en el panel Personas.
 - [~] (hecho, migración aplicada y verificada; pendiente de prueba) **Vínculos externos:** añadir personas que no tienen cuenta ni están en el espacio, con **nombre y tipo de relación**, para tenerlas en cuenta en los acuerdos y en el mapa.
 - [~] **Tipos de vínculo como etiquetas:** cubierto por el catálogo de vínculos (40, hasta 3 por vínculo; lo propio va en «nombre del vínculo» y «cómo le llamas»). Falta decidir si los vínculos externos usan el mismo catálogo.
-- [~] (hecho como prueba de UI/UX; pendiente de opinión del usuario) **Mapa de relaciones (prueba de UI/UX):** ver el espacio como un diagrama de red (no como árbol genealógico): personas y vínculos externos como nodos, y el tipo de vínculo en las conexiones.
+- [~] (hecho como prueba de UI/UX con dos vistas, «Red» y «Tarjetas»; pendiente de opinión del usuario) **Mapa de relaciones (prueba de UI/UX):** ver el espacio como un diagrama de red (no como árbol genealógico): personas y vínculos externos como nodos, y el tipo de vínculo en las conexiones.
   - Privacidad: los vínculos externos son terceros sin cuenta → guardar lo mínimo (nombre o alias), decidir quién los ve y permitir borrarlos.
 
 **C. Relación entre acuerdos**
 - [ ] **Enlazar negociables con límites:** poder relacionar un negociable con el límite (u otro acuerdo) que lo condiciona, y verlo desde ambos lados.
+  - Idea de vista (2026-12-23): diagrama de tarjetas estilo «Schema Visualizer» de Supabase con React Flow (`@xyflow/react`, ya instalado para el mapa) + dagre: cada acuerdo es una tarjeta con su categoría y color, y las líneas dicen «condiciona a / depende de». Es donde más rinde ese estilo (grafo de entidades con relaciones). Requiere tabla de enlaces entre acuerdos.
 
 **D. Visibilidad y avisos**
 - [ ] **Dejar claro quién ve qué:** en cada acuerdo y en sus notas, mostrar quién puede verlos (todo el espacio, solo las personas involucradas…) y revisar si las reglas actuales son las correctas.

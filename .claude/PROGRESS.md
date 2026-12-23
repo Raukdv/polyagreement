@@ -2,6 +2,13 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Mapa: vista «Tarjetas» (React Flow)
+
+- Pedido del usuario: probar el estilo del Schema Visualizer de Supabase. Cambio de vista «Red | Tarjetas» en `/spaces/[id]/map`; «Red» sigue por defecto (mejor en móvil y con pocas personas).
+- Tarjetas: `src/components/map/cards-map.tsx` con `@xyflow/react` 12 + `@dagrejs/dagre` 3 (MIT). Cada persona (o externa, borde discontinuo) es una tarjeta con una fila por vínculo; la línea sale de la fila por el lado que mira a la otra tarjeta (4 handles ocultos por fila), en escalones (`smoothstep`), color por grupo, discontinua para externas. Arrastrar, zoom, minimapa (oculto en móvil), botón «Ordenar» (re-calcula con dagre LR). Selección compartida con el panel lateral; los filtros de la leyenda remontan la vista con distribución nueva. Sin guardar posiciones (no hay tabla; se reordena al volver).
+- Carga diferida con `next/dynamic` (doc de Next: lo que aparece tras una interacción): chunk aparte de ~75 KB gz, solo al abrir «Tarjetas». CSS de la librería importado en el componente (permitido en App Router).
+- Prueba de distribución (1–6 miembros, 0–30 externas): sin solapes. tsc, lint, `next build` OK. Pendiente: prueba del usuario.
+
 ## 2026-12-23 — Mapa de relaciones (prueba de UI/UX)
 
 - Página `/spaces/[id]/map` + tarjeta «Mapa de relaciones» en el espacio. SVG propio, sin dependencias ni migración.

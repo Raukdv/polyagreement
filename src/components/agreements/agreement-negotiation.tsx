@@ -228,7 +228,9 @@ function OpenRequest({
             <Scale className="size-4 text-rb-yellow-800" aria-hidden />
             {t.openTitle}
           </p>
-          <p className="text-xs text-muted-foreground">{t.proposedBy.replace("{name}", nameOf(request.proposer_id))}</p>
+          <p className="text-xs text-muted-foreground">
+            {isProposer ? t.yourProposal : t.proposedBy.replace("{name}", nameOf(request.proposer_id))}
+          </p>
         </div>
         {isProposer && (
           <form action={withdrawAction}>

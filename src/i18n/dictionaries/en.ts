@@ -254,6 +254,7 @@ export const en: Dictionary = {
     sent: "Proposal sent",
     openTitle: "Proposal under review",
     proposedBy: "Proposed by {name}",
+    yourProposal: "Your proposal",
     current: "Current",
     proposed: "Proposed",
     noDetails: "No details",

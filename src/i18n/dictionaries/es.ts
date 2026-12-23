@@ -252,6 +252,7 @@ export const es = {
     sent: "Propuesta enviada",
     openTitle: "Propuesta en revisión",
     proposedBy: "Propuesta de {name}",
+    yourProposal: "Tu propuesta",
     current: "Actual",
     proposed: "Propuesta",
     noDetails: "Sin detalles",

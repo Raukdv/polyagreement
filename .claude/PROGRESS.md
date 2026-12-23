@@ -2,6 +2,14 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Mapa de relaciones (prueba de UI/UX)
+
+- Página `/spaces/[id]/map` + tarjeta «Mapa de relaciones» en el espacio. SVG propio, sin dependencias ni migración.
+- Distribución determinista: miembros en anillo interior, personas externas en anillo exterior cerca de las personas con las que tienen vínculo (media circular + huecos uniformes). Línea continua = vínculo entre miembros, discontinua = con persona externa; color por grupo del primer tipo (afectivo rojo, amistad naranja, familia verde, convivencia teal, profesional azul).
+- Interacción: tocar una persona resalta sus vínculos y abre el panel lateral (tipos, nombre del vínculo, «X le llama…», navegar a la otra persona); leyenda que oculta grupos; botón para ocultar personas externas; etiquetas en las líneas si hay ≤ 10; accesible por teclado; lista de todos los vínculos debajo (útil en móvil).
+- `@theme static` en la paleta arcoíris de `globals.css`: Tailwind 4 solo emitía las variables usadas en clases y el SVG necesita cualquier tono por `var(--color-rb-…)`.
+- Prueba de distribución con datos simulados (1–6 miembros, 0–30 externas): todo dentro del lienzo; con muchas externas se acortan sus nombres. tsc, lint, `next build` OK; `/map` → 307 sin sesión. Pendiente: prueba del usuario.
+
 ## 2026-12-23 — Personas externas (sin cuenta)
 
 - Decisiones del usuario: cualquier miembro las añade; editar/borrar quien la añadió o el creador del espacio; cada miembro define su propio vínculo con la externa (mismo catálogo de 40, hasta 3 + cómo le llama); en negociables, no negociables y límites se marca «Afecta a» (informativo) con filtro por persona; se guarda solo nombre o alias (40) + nota opcional (200), visible para todo el espacio.

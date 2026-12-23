@@ -16,7 +16,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 - [~] (hecho, migración aplicada y verificada; pendiente de prueba) **Tipo de vínculo entre miembros del espacio:** catálogo de 40 tipos neutros, hasta 3 por vínculo + nombre propio; en el panel Personas.
 - [~] (hecho, migración aplicada y verificada; pendiente de prueba) **Vínculos externos:** añadir personas que no tienen cuenta ni están en el espacio, con **nombre y tipo de relación**, para tenerlas en cuenta en los acuerdos y en el mapa.
 - [~] **Tipos de vínculo como etiquetas:** cubierto por el catálogo de vínculos (40, hasta 3 por vínculo; lo propio va en «nombre del vínculo» y «cómo le llamas»). Falta decidir si los vínculos externos usan el mismo catálogo.
-- [ ] **Mapa de relaciones (prueba de UI/UX):** ver el espacio como un diagrama de red (no como árbol genealógico): personas y vínculos externos como nodos, y el tipo de vínculo en las conexiones.
+- [~] (hecho como prueba de UI/UX; pendiente de opinión del usuario) **Mapa de relaciones (prueba de UI/UX):** ver el espacio como un diagrama de red (no como árbol genealógico): personas y vínculos externos como nodos, y el tipo de vínculo en las conexiones.
   - Privacidad: los vínculos externos son terceros sin cuenta → guardar lo mínimo (nombre o alias), decidir quién los ve y permitir borrarlos.
 
 **C. Relación entre acuerdos**
@@ -25,6 +25,9 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 **D. Visibilidad y avisos**
 - [ ] **Dejar claro quién ve qué:** en cada acuerdo y en sus notas, mostrar quién puede verlos (todo el espacio, solo las personas involucradas…) y revisar si las reglas actuales son las correctas.
 - [ ] **Revisar todos los avisos de interacción:** que se avise bien cuando alguien acepta o rechaza una propuesta, se sale de un acuerdo, o edita, comenta o cambia algo que creó otra persona (que el autor se entere).
+
+**F. UX de espacios (pedido del usuario, 2026-12-23)**
+- [ ] **Mejorar la lista de espacios y el formulario «Nuevo espacio»:** hoy es incómodo registrar un espacio. La lista ocupa una columna estrecha con mucho vacío y el formulario lateral es muy largo (todas las etiquetas de tipo de relación desplegadas). Ideas: crear el espacio en un diálogo o una página propia por pasos (nombre y tipo → etiquetas → descripción), etiquetas plegadas tras un botón o con búsqueda, y tarjetas de espacio en rejilla. De momento puede quedarse así.
 
 **E. Contenido de ayuda**
 - [ ] **Sección de consejos (tips):** información básica sobre límites y negociables, y sobre cómo funcionan las relaciones no monógamas éticas (ENM) y los acuerdos profesionales.

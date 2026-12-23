@@ -10,7 +10,7 @@ Entradas más recientes arriba.
 - Tarjeta de categoría: insignia «N por revisar» (partes sin voto en solicitudes abiertas) y etiqueta «En revisión» junto al acuerdo en la vista previa. `CategoryCard` recibe `currentUserId`.
 - «Propuesta de tú» → `yourProposal` («Tu propuesta») cuando quien mira propuso.
 - tsc, lint, `next build` OK. **Probado en producción con 2 cuentas** (verificado en la BD): Ana propone → Raul recibe `negotiation_requested`; Raul acepta → solicitud `accepted` (2 votos), acuerdo renombrado, entrada en `negotiation_log`, Ana recibe `negotiation_accepted`.
-- Detalle abierto: el aviso `negotiation_requested` de quien vota queda sin leer si vota sin abrir la campana (opción: marcarlo leído al votar, requiere migración).
+- Aviso `negotiation_requested` sin leer tras votar → migración `20261231000000_negotiation_notifications_read.sql`: trigger en `negotiation_votes` (marca leído el aviso de quien vota) y en `negotiation_requests` al cerrarse (marca leídos todos los de ese acuerdo si no hay otra abierta) + limpieza única. Ejecutada y verificada en la BD (2 triggers, funciones definer sin execute para anon/authenticated, aviso de Raul ya leído).
 
 ## 2026-12-22 — Favicon con el logo
 

@@ -114,7 +114,7 @@ export async function getSpaces(lang: Locale): Promise<SpaceSummary[]> {
   const { data, error } = await supabase
     .from("spaces")
     .select(
-      "id, owner_id, name, description, kind, relationship_types, custom_relationship_types, space_members(count), agreements(count)",
+      "id, owner_id, name, description, kind, relationship_types, custom_relationship_types, space_members!space_members_space_id_fkey(count), agreements(count)",
     )
     .order("created_at", { ascending: false });
 
@@ -141,7 +141,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     .from("spaces")
     .select(
       `id, owner_id, name, description, kind, relationship_types, custom_relationship_types,
-       space_members ( user_id, role, created_at, profiles ( first_name, last_name, email ) ),
+       space_members!space_members_space_id_fkey ( user_id, role, created_at, profiles ( first_name, last_name, email ) ),
        agreements ( id, space_id, author_id, category, title, description, created_at, updated_at,
                     profiles!agreements_author_id_fkey ( first_name, last_name, email ),
                     agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email ) ),

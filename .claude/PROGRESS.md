@@ -8,7 +8,9 @@ Entradas más recientes arriba.
 - Formulario: «Enviar propuesta» desactivado hasta que cambie título o detalles (misma normalización que la BD) + pista `changeHint`. Mensaje `noChange` suavizado.
 - `openTitle` → «Propuesta en revisión» / "Proposal under review".
 - Tarjeta de categoría: insignia «N por revisar» (partes sin voto en solicitudes abiertas) y etiqueta «En revisión» junto al acuerdo en la vista previa. `CategoryCard` recibe `currentUserId`.
-- tsc, lint, `next build` OK. Pendiente: prueba del usuario con 2 cuentas.
+- «Propuesta de tú» → `yourProposal` («Tu propuesta») cuando quien mira propuso.
+- tsc, lint, `next build` OK. **Probado en producción con 2 cuentas** (verificado en la BD): Ana propone → Raul recibe `negotiation_requested`; Raul acepta → solicitud `accepted` (2 votos), acuerdo renombrado, entrada en `negotiation_log`, Ana recibe `negotiation_accepted`.
+- Detalle abierto: el aviso `negotiation_requested` de quien vota queda sin leer si vota sin abrir la campana (opción: marcarlo leído al votar, requiere migración).
 
 ## 2026-12-22 — Favicon con el logo
 

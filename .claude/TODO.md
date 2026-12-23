@@ -37,7 +37,7 @@
 ## Pruebas para la próxima tanda (el usuario las dejó para después, 2026-12-22)
 
 - [ ] Revisión con IA: diff limpio (comas solo resaltadas), "Corregir este acuerdo" → "Aplicar" en "Parejas románticas" (revisar "llevar→llegar a").
-- [ ] Negociación con 2 cuentas: Ana cambia título/detalles y envía → Raul ve aviso en campana, «1 por revisar» en Negociables y el recuadro «Propuesta en revisión» con Aceptar/Rechazar.
+- [x] Negociación con 2 cuentas: Ana cambia título/detalles y envía → Raul ve aviso en campana, «1 por revisar» en Negociables y el recuadro «Propuesta en revisión» con Aceptar/Rechazar.
 - [x] Contador de detalles: visto en producción (1293 / 4000 en amarillo, 0 / 500 en nuevo acuerdo).
 
 ## Mejoras pendientes del MVP

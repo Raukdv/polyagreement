@@ -1,5 +1,9 @@
 # Pendientes
 
+## Siguiente sesión (acordado 2026-12-23)
+
+- [ ] **Empezar por la revisión visual en móvil** (ver «Revisión visual en móvil» en «Opciones para la siguiente tanda»): todas las páginas a 360/390/430 px (Edge headless con emulación móvil sí baja a 360), desbordes horizontales, cabecera, tarjetas, formularios, globos y tutoriales; seguir `guides/design-ui-rules.md`. Las páginas de la app piden sesión: acordar con el usuario cómo probarlas (que pruebe en su móvil y mande capturas, o una cuenta de prueba que él cree; nunca pedir ni guardar su contraseña). Después: planear la app móvil (PWA → APK).
+
 ## Próxima tanda: revisión de PolyAgreement (lista del usuario, 2026-12-23)
 
 Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es prioridad.

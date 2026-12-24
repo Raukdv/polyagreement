@@ -203,3 +203,88 @@
     @apply font-sans;
   }
 }
+/*
+ * Landing motion. Every rule that moves something is inside
+ * prefers-reduced-motion: no-preference, so with reduced motion the page
+ * renders in its final, static state. Elements are visible by default.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .motion-rise {
+    animation: landing-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--motion-delay, 0ms) both;
+  }
+
+  .reveal {
+    transition:
+      opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--motion-delay, 0ms),
+      translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--motion-delay, 0ms);
+  }
+  .reveal[data-reveal="hidden"] {
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+
+  .parallax-layer {
+    translate: 0 calc(var(--parallax, 0) * var(--depth, 0.2) * 1px);
+    will-change: translate;
+  }
+  .blob-drift {
+    animation: landing-drift 18s ease-in-out infinite alternate;
+  }
+
+  .hm-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      landing-pop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) var(--motion-delay, 0ms) both,
+      landing-float 6s ease-in-out var(--float-delay, 0ms) infinite alternate;
+  }
+  .hm-draw {
+    stroke-dasharray: 1 1;
+    animation: landing-draw 0.8s ease-out var(--motion-delay, 0ms) both;
+  }
+  .hm-fade {
+    animation: landing-fade 0.6s ease-out var(--motion-delay, 0ms) both;
+  }
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+}
+@keyframes landing-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes landing-float {
+  from {
+    translate: 0 -3px;
+  }
+  to {
+    translate: 0 3px;
+  }
+}
+@keyframes landing-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes landing-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes landing-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+}

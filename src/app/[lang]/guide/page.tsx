@@ -161,7 +161,10 @@ function Card({ card, guide }: { card: GuideCard; guide: GuideContent }) {
   const CategoryIcon = meta?.icon;
 
   return (
-    <article className={cn("flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-sm", meta && ["border-l-4", meta.accent])}>
+    <article
+      id={card.category ? `guide-${card.category}` : undefined}
+      className={cn("flex scroll-mt-20 flex-col gap-2 rounded-2xl border bg-card p-4 shadow-sm", meta && ["border-l-4", meta.accent])}
+    >
       <h3 className="flex items-center gap-2 font-medium">
         {meta && CategoryIcon && (
           <span className={cn("flex size-6 items-center justify-center rounded-lg", meta.chip)}>

@@ -35,6 +35,41 @@ export const en: Dictionary = {
     ctaPrimary: "Create account",
     ctaSecondary: "Sign in",
     guideLink: "Read the guide: boundaries, ethical non-monogamy and working agreements",
+    mapCaption: "Example · bonds map",
+    mapLabel:
+      "Example of a bonds map with made-up names: Alex is partners with Sam and has a romantic bond with Río; Sam and Río are metamours; Alex and Kai are siblings; Kai and Sam are business partners; Río is friends with Noa, who has no account.",
+    mapNoAccount: "No account",
+    howEyebrow: "How it works",
+    howTitle: "From conversation to clear agreement",
+    steps: [
+      {
+        title: "Create a space",
+        text: "One per relationship, group or team. Add the people and describe your bonds.",
+      },
+      {
+        title: "Write your agreements",
+        text: "Sort them into four categories, mark who they affect and choose who can see them.",
+      },
+      {
+        title: "Review and renegotiate",
+        text: "Propose changes and vote on each proposal, schedule reminders and download a PDF when you need it.",
+      },
+    ],
+    categoriesEyebrow: "Categories",
+    categoriesTitle: "Four kinds of agreement",
+    categoriesIntro:
+      "Each agreement goes in the category that fits it best, so you can see at a glance what guides the space, what is open to discussion, what is firm and what each person protects.",
+    categoriesMore: "Read more in the guide",
+    exampleLabel: "Example",
+    examples: {
+      base: "We tell each other the truth, even when it is hard.",
+      negotiable: "Give a day's notice if plans change.",
+      non_negotiable: "Always use protection with new partners.",
+      boundary: "If an argument gets heated, I take a break and we pick it up later.",
+    },
+    ctaTitle: "Start with a space",
+    ctaText: "Create your account, open a space and write your first agreement.",
+    ctaGuide: "Read the guide",
   },
   auth: {
     loginTitle: "Sign in",

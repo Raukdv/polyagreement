@@ -33,6 +33,41 @@ export const es = {
     ctaPrimary: "Crear cuenta",
     ctaSecondary: "Iniciar sesión",
     guideLink: "Leer la guía: límites, no monogamias éticas y acuerdos de trabajo",
+    mapCaption: "Ejemplo · mapa de vínculos",
+    mapLabel:
+      "Ejemplo de mapa de vínculos con nombres inventados: Alex es pareja de Sam y tiene un vínculo romántico con Río; Sam y Río son metamores; Alex y Kai son hermanos; Kai y Sam son socios; Río tiene amistad con Noa, que no tiene cuenta.",
+    mapNoAccount: "Sin cuenta",
+    howEyebrow: "Cómo funciona",
+    howTitle: "De la conversación a un acuerdo claro",
+    steps: [
+      {
+        title: "Crea un espacio",
+        text: "Uno por relación, grupo o equipo. Añade a las personas y describe vuestros vínculos.",
+      },
+      {
+        title: "Escribe los acuerdos",
+        text: "Ordénalos en cuatro categorías, marca a quién afectan y elige quién puede verlos.",
+      },
+      {
+        title: "Revisa y renegocia",
+        text: "Propón cambios y votad cada propuesta, programa recordatorios y descarga el PDF cuando lo necesites.",
+      },
+    ],
+    categoriesEyebrow: "Categorías",
+    categoriesTitle: "Cuatro tipos de acuerdo",
+    categoriesIntro:
+      "Cada acuerdo va en la categoría que mejor lo describe. Así se ve de un vistazo qué guía al espacio, qué se puede hablar, qué es firme y qué cuida cada persona.",
+    categoriesMore: "Leer más en la guía",
+    exampleLabel: "Ejemplo",
+    examples: {
+      base: "Nos decimos la verdad, también cuando cuesta.",
+      negotiable: "Avisar con un día de antelación si cambia un plan.",
+      non_negotiable: "Protección con parejas nuevas, siempre.",
+      boundary: "Si una discusión sube de tono, me tomo una pausa y la retomamos después.",
+    },
+    ctaTitle: "Empieza por un espacio",
+    ctaText: "Crea tu cuenta, abre un espacio y escribe el primer acuerdo.",
+    ctaGuide: "Leer la guía",
   },
   auth: {
     loginTitle: "Iniciar sesión",

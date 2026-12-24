@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Invitaciones a espacios
+
+- Decisiones del usuario: invitar por email a cuentas existentes + enlace de un solo uso que caduca en 7 días; invita cualquier miembro; el creador ve todas las pendientes y puede cancelarlas; commit junto con el arreglo de la portada.
+- Antes: el creador añadía por email y la persona entraba sin aceptar; la respuesta «no hay cuenta con ese correo» revelaba quién estaba registrado.
+- Migraciones:
+  - `20270107000000_space_invitations.sql` (ya aplicada por el usuario y verificada, solo lectura): tabla `space_invitations` (email o enlace; del enlace solo se guarda el hash SHA-256; lectura por columnas sin el hash; RLS: quien invita ve las suyas y el creador todas; sin escritura directa); funciones definer: `invite_to_space_by_email` (respuesta igual haya cuenta o no; `self`, `already_member`, `already_invited`, renueva una caducada), `create_space_invite_link` (devuelve el token una sola vez), `cancel_space_invitation`, `my_space_invitations`, `respond_space_invitation`, `get_space_invite_link`, `respond_space_invite_link`; límites 30 pendientes por espacio y 30 nuevas por persona y día; salir del espacio cancela las invitaciones que enviaste (con guarda para cascadas); avisos `invitation_accepted` (a quien invitó y al creador) e `invitation_declined` (a quien invitó, con el correo que escribió; en enlaces «alguien»); se elimina `add_space_member`.
+  - `20270108000000_invitations_existing_accounts.sql` (aplicada por el usuario y verificada, solo lectura): en producción *Confirm email* está desactivado, así que una invitación por email ya no se busca por correo al leerla (cualquiera podría registrar un correo ajeno y quedársela): se ata a la cuenta que tenía ese correo al invitar (`invitee_id`, no legible desde la API). Sin cuenta: queda pendiente hasta caducar; a esa persona se le manda un enlace.
+- App: botón «Invitar» para todo miembro en Personas (por correo, o crear enlace con copiar y fecha de caducidad; el enlace solo se muestra al crearlo); lista «Invitaciones pendientes» con cancelar; página `/invitations` con aceptar y entrar / rechazar y aviso de qué verán los demás; página `/invite/[token]` (estado válido, caducada, usada, cancelada, ya eres miembro; `referrer: no-referrer`); aviso de invitaciones en «Espacios» y fila propia en la campana (el contador las suma); el proxy protege `/invitations` y `/invite/*` y manda al login con `next`; login y registro solo aceptan `next` de enlaces de invitación y lo conservan entre sí y en el correo de confirmación. Eliminados `addMember`, `AddMemberPopover` y los textos de añadir directo.
+- Pruebas: clúster Postgres local con las 19 migraciones; 12 escenarios (email uniforme, aceptar/rechazar, tabla y hash no legibles, enlaces de un uso, cancelar, caducar y renovar, registro posterior sin acceso hasta reinvitar, salir cancela, límites, anon sin acceso, cascadas). Redirecciones del proxy y `next` en login/registro comprobados en Edge (válido se conserva; externos, `//`, otras rutas o segmentos extra se ignoran). tsc, lint y `next build` OK. Pendiente: prueba con 2 cuentas en producción.
+
 ## 2026-12-23 — Nueva portada
 
 - Decisiones del usuario: mantener el estilo del inicio y las tarjetas de categorías; imagen animada = mini mapa de vínculos; movimiento sutil; secciones = «Cómo funciona» + categorías (más inicio y llamada final).
@@ -10,6 +20,7 @@ Entradas más recientes arriba.
 - `globals.css`: bloque «Landing motion»; todo lo que se mueve va dentro de `prefers-reduced-motion: no-preference` (entrada del inicio, reveal, parallax, deriva de manchas, mapa: nodos aparecen y flotan, líneas se dibujan, etiquetas aparecen).
 - Textos nuevos `landing.*` en es/en.
 - Pruebas: tsc, lint y `next build` OK; capturas con Edge headless a 1280 px y 390 px (iframe, porque headless no baja de 496 px): sin desbordes; con «reducir movimiento» todo estático y visible; por CDP: al cargar 6 bloques bajo el pliegue ocultos, tras bajar 0 ocultos y `--parallax` actualizado, sin scroll horizontal; con «reducir movimiento» nada se oculta ni hay parallax.
+- Arreglo (visto por el usuario en Firefox): al volver atrás tras navegar dentro de la app, bloques de la portada quedaban ocultos (Next conserva la página en `<Activity>` y vuelve a ejecutar el efecto sin remontar; la salida temprana no limpiaba el estado). `Reveal` ahora vuelve al estado neutro visible en la limpieza y en cualquier salida sin animar. Reproducido y verificado con Firefox headless por WebDriver BiDi (pantalla 125 %): atrás por navegación de la app 5–6 bloques atascados → 0; recarga a media página y atrás con bfcache OK; Edge sin regresiones.
 
 ## 2026-12-23 — Guía pública (bloque E)
 

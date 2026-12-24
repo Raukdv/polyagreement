@@ -115,7 +115,8 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 
 ## Seguridad / privacidad
 
-- `add_space_member` permite al owner saber si un email está registrado (enumeración limitada a usuarios autenticados que son owners). Aceptable para la demo; las invitaciones futuras lo resuelven.
+- ~~`add_space_member` permitía al owner saber si un email está registrado.~~ Resuelto (2026-12-23) con invitaciones: la respuesta por email es siempre la misma y la función se eliminó.
+- Supabase Auth en producción tiene *Confirm email* desactivado (2026-12-23: 0 correos de confirmación enviados, cuentas confirmadas al registrarse). Por eso una invitación por email se ata a la cuenta que ya tenía ese correo al invitar (`invitee_id`), nunca al correo en el momento de leerla. Activar la confirmación necesita SMTP propio (Resend ya está verificado para recordatorios).
 - Los miembros de un espacio ven nombre y email de los demás miembros (policy `profiles_select_self_or_shared`).
 - Solo se usa la publishable key; no hay service role en la app.
 

@@ -56,6 +56,8 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
   const callbackError =
     errorParam === "callback" || errorParam === "link" || errorParam === "expired" || errorParam === "oauth";
   const next = inviteNext(searchParams.get("next"));
+  // Back from "Delete my account" in Profile.
+  const accountDeleted = searchParams.get("deleted") === "1";
   const linkHandled = useRef(false);
   useEffect(() => {
     if (linkHandled.current) return;
@@ -63,9 +65,11 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
     // #message=…); the callback route can't see it, so it lands here.
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const errorCode = errorParam === "expired" ? "otp_expired" : (hash.get("error_code") ?? hash.get("error"));
-    if (!callbackError && !errorCode) return;
+    if (!callbackError && !errorCode && !accountDeleted) return;
     linkHandled.current = true;
-    if (errorParam === "oauth") {
+    if (accountDeleted) {
+      toast.success(auth.accountDeleted, { duration: 8000 });
+    } else if (errorParam === "oauth") {
       toast.error(auth.googleError);
     } else if (errorCode === "otp_expired") {
       toast.error(auth.linkExpired, { description: auth.linkExpiredHint, duration: 12000 });
@@ -77,9 +81,10 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
     // Drop the error from the address bar so a reload doesn't show it again.
     const url = new URL(window.location.href);
     url.searchParams.delete("error");
+    url.searchParams.delete("deleted");
     url.hash = "";
     window.history.replaceState(null, "", url.pathname + url.search);
-  }, [callbackError, errorParam, auth]);
+  }, [callbackError, errorParam, accountDeleted, auth]);
 
   return (
     <div className="flex flex-col gap-4">

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { locales } from "@/i18n/config";
 import { logAuthError } from "@/lib/auth/log-error";
 import { requireUser } from "@/lib/dal";
+import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
 
@@ -163,4 +164,28 @@ export async function changePassword(_prev: ActionState, formData: FormData): Pr
   // Keep this session, end the rest.
   await supabase.auth.signOut({ scope: "others" });
   return ok(dict.password.changed);
+}
+
+/**
+ * Deletes the signed-in account (delete_my_account in the migrations: shared
+ * spaces pass to the earliest other member, the rest of their data goes),
+ * then clears the session cookies. Asks to type a word, not the password,
+ * so Google-only accounts can do it too.
+ */
+export async function deleteAccount(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const copy = dict.profile.deleteAccount;
+  if (str(formData, "confirm").toUpperCase() !== copy.confirmWord) return fail(copy.mismatch);
+
+  const { supabase } = await requireUser(lang);
+  const { error } = await supabase.rpc("delete_my_account");
+  if (error) {
+    logAuthError("delete account", error);
+    return fail(dict.errors.generic);
+  }
+
+  // The user no longer exists, so only the local session is cleared.
+  const client = await createClient();
+  await client.auth.signOut({ scope: "local" });
+  redirect(`/${lang}/login?deleted=1`);
 }

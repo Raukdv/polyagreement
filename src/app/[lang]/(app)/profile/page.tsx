@@ -8,6 +8,7 @@ import { getI18n } from "@/i18n/server";
 import { getProfileSettings } from "@/lib/dal";
 import { SectionTour } from "@/components/tours/tour-provider";
 import { ToursSettings } from "@/components/profile/tours-settings";
+import { DeleteAccount } from "@/components/profile/delete-account";
 
 export default async function ProfilePage() {
   const { lang, dict } = await getI18n();
@@ -44,6 +45,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         <PasswordForm lang={lang} copy={dict.password} />
       </div>
       <ToursSettings copy={dict.tours.settings} error={dict.errors.generic} />
+      <DeleteAccount lang={lang} copy={dict.profile.deleteAccount} cancelLabel={dict.common.cancel} />
     </div>
   );
 }

@@ -98,6 +98,7 @@ export const es = {
     linkExpiredHint:
       "Los enlaces de los correos sirven una sola vez y vencen pronto. Si era para cambiar tu correo, puede que el cambio ya esté hecho: entra con el correo nuevo. Si era para recuperar la contraseña, pide un enlace nuevo.",
     emailChangeHalf: "Enlace confirmado. Abre también el enlace que llegó a tu otro correo para terminar el cambio.",
+    accountDeleted: "Tu cuenta se eliminó. Gracias por usar PolyAgreement.",
     googleButton: "Continuar con Google",
     orEmail: "o con tu correo",
     googleError: "No se pudo entrar con Google. Inténtalo de nuevo.",
@@ -301,6 +302,22 @@ export const es = {
     languageHint: "También se usará en los correos que te enviemos.",
     languages: { es: "Español", en: "English" },
     saved: "Perfil actualizado",
+    deleteAccount: {
+      title: "Eliminar mi cuenta",
+      hint: "Borra tu cuenta y todo lo que escribiste. No se puede deshacer.",
+      button: "Eliminar mi cuenta",
+      dialogTitle: "¿Eliminar tu cuenta?",
+      dialogDescription: "Esto no se puede deshacer. Al eliminarla:",
+      points: [
+        "Los espacios que creaste y tienen más personas pasan a quien entró primero; los espacios donde no hay nadie más se borran.",
+        "Se borran tus acuerdos, notas, propuestas y votos, también en los espacios de otras personas.",
+        "Sales de todos tus espacios y se borran tu perfil y tu acceso, también el de Google.",
+      ],
+      confirmLabel: "Escribe ELIMINAR para confirmar",
+      confirmWord: "ELIMINAR",
+      confirm: "Eliminar para siempre",
+      mismatch: "Escribe ELIMINAR para confirmar.",
+    },
   },
   members: {
     title: "Personas",

@@ -100,6 +100,7 @@ export const en: Dictionary = {
     linkExpiredHint:
       "Email links work once and expire soon. If it was to change your email, the change may already be done: log in with the new email. If it was to reset your password, request a new link.",
     emailChangeHalf: "Link confirmed. Also open the link sent to your other email address to finish the change.",
+    accountDeleted: "Your account was deleted. Thanks for using PolyAgreement.",
     googleButton: "Continue with Google",
     orEmail: "or with your email",
     googleError: "Couldn't sign in with Google. Try again.",
@@ -303,6 +304,22 @@ export const en: Dictionary = {
     languageHint: "Also used for the emails we send you.",
     languages: { es: "Español", en: "English" },
     saved: "Profile updated",
+    deleteAccount: {
+      title: "Delete my account",
+      hint: "Deletes your account and everything you wrote. This can't be undone.",
+      button: "Delete my account",
+      dialogTitle: "Delete your account?",
+      dialogDescription: "This can't be undone. When you delete it:",
+      points: [
+        "Spaces you created that have other people pass to whoever joined first; spaces with nobody else are deleted.",
+        "Your agreements, notes, proposals and votes are deleted, also in other people's spaces.",
+        "You leave all your spaces, and your profile and sign-in (Google too) are deleted.",
+      ],
+      confirmLabel: "Type DELETE to confirm",
+      confirmWord: "DELETE",
+      confirm: "Delete forever",
+      mismatch: "Type DELETE to confirm.",
+    },
   },
   members: {
     title: "People",

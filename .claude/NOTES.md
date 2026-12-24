@@ -19,6 +19,13 @@ Caminos posibles, de menos a más trabajo (por investigar al planear):
 - **App nativa (React Native / Expo):** reescribir la interfaz; solo si hace falta algo muy nativo.
 - Idea inicial: PWA primero, luego APK con TWA. Decidir con el usuario: tienda o APK directo, avisos push, modo sin conexión.
 
+## Vínculos: combinaciones (decisión 2026-12-24)
+
+- Hasta 4 tipos por vínculo. Varios tipos a la vez son normales (p. ej. pareja + convivencia + coparentalidad + socios).
+- Bloqueo: tipos íntimos (románticos o sexuales) + parentesco o tutela (padres e hijos, hermanos, abuelos y nietos, familia extendida, tutela). Familia política y familia elegida sí se pueden combinar: no son parentesco de sangre y es habitual (p. ej. pareja que se casó con la familia de la otra, o la familia elegida en comunidades LGBTQ+).
+- Nota discreta, sin bloquear: íntimo + poder (relación laboral, mentoría, cuidados). La app no juzga relaciones entre adultos; solo sugiere hablarlo.
+- La regla vive en tres sitios que deben coincidir: `src/lib/types.ts` (UI y acciones) y la función SQL `bond_types_ok` (migración `20270110000000`). Si se agrega un tipo al catálogo, actualizar los tres (y la lista completa del catálogo en la función).
+
 ## Gotchas técnicos (Next.js 16.5)
 
 - React Flow: el id del marcador de flecha se arma con el color (`color=…&type=arrowclosed`); usar colores hex en `markerEnd`, no `var(--…)` ni `oklch(…)` (ver `components/links/links-types.ts`).
@@ -147,6 +154,7 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 
 - Vercel Hobby: solo uso no comercial.
 - Supabase Free: el proyecto se pausa tras ~1 semana sin actividad; máx. 2 proyectos activos; 500 MB.
+- Supabase Free (proyectos creados después del 2026-06-03): con el proveedor de correo de Supabase no se pueden usar plantillas propias de Auth; hace falta SMTP propio. Fuente: https://supabase.com/changelog/46599-changes-to-email-template-customisation-on-free-tier
 
 
 ## IA: proveedor (decisión 2026-12-22)

@@ -2,6 +2,20 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Vínculos: hasta 4 tipos y combinaciones éticas
+
+- Pedido del usuario (a raíz de un comentario): subir el máximo de tipos por vínculo y que un vínculo sexual o romántico no se pueda marcar a la vez como parentesco (supondría incesto). Decidido: máximo 4, bloqueo y una nota discreta.
+- Reglas (`src/lib/types.ts`): 14 tipos íntimos (pareja, matrimonio, sexoafectivo, romántico, sexual, casual, explorando, ex pareja, amistad íntima, amigos con derechos…) no se combinan con 5 de parentesco o tutela (padres e hijos, hermanos, abuelos y nietos, familia extendida, tutela). Sí se combinan con familia política, familia elegida, coparentalidad, convivencia, trabajo, etc. (p. ej. «ex pareja + coparentalidad»).
+- Nota discreta (no bloquea): si un tipo íntimo va con uno de poder (relación laboral, mentoría, cuidados), el editor muestra «Cuando una persona tiene poder sobre la otra… conviene hablarlo y dejarlo claro».
+- Editor de vínculos: los chips que chocarían se deshabilitan con el motivo en el `title` y aparece una línea bajo el contador explicando la regla. El servidor (`setBond`, `setExternalBond`) rechaza la combinación aunque llegue a mano.
+- Base de datos: migración `20270110000000_bond_combinations.sql` con la función `bond_types_ok` (1–4 tipos, del catálogo, sin íntimo + parentesco) usada por los `check` de `member_bonds` y `external_bonds`. Antes de escribirla: en producción ningún vínculo combinaba íntimo y parentesco. Probada en Postgres local: 7 casos válidos aceptados y 8 inválidos rechazados (incluye 5 tipos, vacío, tipo desconocido y un `update`).
+- Probado el editor en una página temporal (ya borrada) en Edge headless a 360 px. tsc, eslint y build OK.
+- Plantillas de correo de Auth con el diseño de la app (pedido del usuario): logo, franja arcoíris, tarjeta blanca sobre fondo lila suave y botón violeta (`--primary`), en español arriba e inglés abajo, enlace de respaldo y texto de vista previa. HTML con tablas y estilos en línea (Gmail, Outlook, móvil). Se generan las tres desde `supabase/email-templates/build.py`; revisadas en Edge a 640 y 360 px.
+- Registro de errores de Auth (`src/lib/auth/log-error.ts`): registro, recuperar contraseña y cambio de correo escriben en los logs del servidor (Vercel) el estado, el código y el mensaje, con cualquier correo tapado. La página sigue con su mensaje genérico. Motivo: tras configurar el SMTP no llegaba ningún correo y la app decía «enviado» (a propósito, para no revelar qué correos tienen cuenta).
+- Diagnóstico del SMTP (solo lectura): ninguna cuenta con `recovery_sent_at` ni tokens pendientes → Supabase no logra enviar. En Resend el dominio verificado es el subdominio `poly.…` y la única API key no se usó desde hace 2 días → la contraseña del SMTP no es una key válida o el remitente no es de ese subdominio.
+- SMTP propio con Resend funcionando (17:54 UTC): el correo de cambio llegó con el diseño y desde el subdominio verificado. Las pruebas anteriores «no enviaban» porque se pidió recuperar contraseña con el correo viejo de la cuenta: Supabase responde 200 sin enviar si no hay cuenta (los logs no mostraban `mail.send` ni error).
+- Correos de Supabase: llegaron con la plantilla por defecto en inglés. Causa: los proyectos Free creados después del 2026-06-03 con el proveedor de correo de Supabase no pueden usar plantillas propias; hace falta SMTP propio (Resend). Ver TODO.
+
 ## 2026-12-24 — Página «Confirmar» para los enlaces de correo
 
 - Nueva página `/[lang]/confirm?token_hash=…&type=…`: no verifica nada al abrirla; el botón llama a `verifyOtp` con `token_hash` (server action `confirmEmailLink`). Así el enlace funciona en cualquier navegador o dispositivo (sin la cookie PKCE) y un filtro de correo que lo abra no lo gasta.

@@ -2,6 +2,19 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Entrar con Google y analíticas de Vercel
+
+- Pedido del usuario: login con terceros (Google) sin costo, y Vercel Analytics en todo el sitio.
+- Costo: Google no cobra por «Sign in with Google» con los permisos básicos (openid, email, profile); Supabase Free incluye el login social dentro de sus 50.000 usuarios activos al mes. Sin logo en la pantalla de Google no hace falta la verificación de marca.
+- Botón «Continuar con Google» arriba de los formularios de login y registro, con separador «o con tu correo» (`components/auth/google-sign-in.tsx`, logo «G» oficial). Server action `signInWithGoogle`: `signInWithOAuth` con PKCE (el verificador va en una cookie), `prompt=select_account`, y vuelve a `/auth/callback?next=…&via=google`; conserva el enlace de invitación.
+- Callback: con `via=google` y sin código (la persona canceló o Supabase falló) → login con «No se pudo entrar con Google». En la primera entrada con Google la cuenta toma el idioma de la página de origen (Google no manda idioma). Los errores de los enlaces de correo siguen con su aviso.
+- Migración `20270111000000_profile_names_from_provider.sql`: `handle_new_user` toma el nombre de Google (`full_name` / `name`, que Supabase sí pasa; nombre y apellido por separado no llegan): primera palabra = nombre, resto = apellido, recortados a 80. El registro con correo no cambia. Probada en Postgres local con 8 casos.
+- Si el correo de Google coincide con una cuenta existente, Supabase las une (misma cuenta, sin duplicados).
+- Interruptor `NEXT_PUBLIC_GOOGLE_SIGNIN` (`lib/auth/google-enabled.ts`): solo con `true` se muestra el botón y la acción acepta la petición. Así el código se puede subir antes de publicar la app de Google (en «Testing» solo entran los usuarios de prueba). Documentado en `.env.example`. Probado: con `false` no hay botón y el formulario de correo sigue igual; con `true` aparece. `next build` correcto.
+- Configuración del usuario (2026-12-24): proyecto de Google Cloud reutilizado sin facturación (costo 0), cliente OAuth nuevo «PolyAgreement web» (el viejo era de SpacetimeAuth y no se reutiliza), permisos openid/email/profile, 3 usuarios de prueba; Google activado en Supabase. Prueba real en local: entrada correcta, Google unido a la cuenta existente (siguen 3 cuentas), perfil e idioma intactos.
+- Probado en local (servidor propio en el 3001): botón en es/en, el clic lleva a `/auth/v1/authorize?provider=google` con PKCE y `redirect_to` correcto (Supabase responde «provider is not enabled» hasta que el usuario lo active), invitación conservada, avisos de cancelación y de enlace de correo. tsc, eslint y build OK.
+- Analíticas: `@vercel/analytics` 2.0.1 en el layout raíz (`components/web-analytics.tsx`, sin cookies). Antes de enviar, `beforeSend` quita la consulta y el `#` de la URL y cambia tokens de invitación e ids por `[token]` / `[id]`. Además, `referrer: strict-origin` en todo el sitio (las páginas con token siguen con `no-referrer`), para que un `next` o una invitación no viajen en el referrer.
+
 ## 2026-12-24 — Vínculos: hasta 4 tipos y combinaciones éticas
 
 - Pedido del usuario (a raíz de un comentario): subir el máximo de tipos por vínculo y que un vínculo sexual o romántico no se pueda marcar a la vez como parentesco (supondría incesto). Decidido: máximo 4, bloqueo y una nota discreta.

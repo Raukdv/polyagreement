@@ -26,6 +26,17 @@ Caminos posibles, de menos a más trabajo (por investigar al planear):
 - Nota discreta, sin bloquear: íntimo + poder (relación laboral, mentoría, cuidados). La app no juzga relaciones entre adultos; solo sugiere hablarlo.
 - La regla vive en tres sitios que deben coincidir: `src/lib/types.ts` (UI y acciones) y la función SQL `bond_types_ok` (migración `20270110000000`). Si se agrega un tipo al catálogo, actualizar los tres (y la lista completa del catálogo en la función).
 
+## Login con Google (decisión 2026-12-24)
+
+- Flujo de redirección estándar de Supabase (`signInWithOAuth`, PKCE en servidor). En la pantalla de Google aparece el dominio `<ref>.supabase.co` («para continuar a…»). Mostrar el dominio propio cuesta dinero con Custom Domains de Supabase (Pro); la alternativa gratis es el botón de Google Identity Services + `signInWithIdToken` (más código: script de Google y nonce). Queda como mejora opcional.
+- Supabase une automáticamente identidades con el mismo correo. Con *Confirm email* apagado eso permite pre-secuestrar una cuenta (registrar el correo ajeno con contraseña antes de que la dueña entre con Google) → activar *Confirm email*.
+- Logo en la pantalla de Google = verificación de marca (página de inicio en dominio verificado y enlace a política de privacidad; no existe todavía). Sin logo no hace falta.
+- Fuentes: https://supabase.com/docs/guides/auth/social-login/auth-google , https://supabase.com/docs/guides/auth/auth-identity-linking , https://supabase.com/pricing , https://support.google.com/cloud/answer/13464321 , https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification
+
+## Analíticas (2026-12-24)
+
+- Vercel Web Analytics: sin cookies; `beforeSend` en `components/web-analytics.tsx` quita consulta, `#`, tokens de invitación e ids antes de enviar. Si se agrega una ruta con un secreto en el path, añadirla ahí.
+
 ## Gotchas técnicos (Next.js 16.5)
 
 - React Flow: el id del marcador de flecha se arma con el color (`color=…&type=arrowclosed`); usar colores hex en `markerEnd`, no `var(--…)` ni `oklch(…)` (ver `components/links/links-types.ts`).

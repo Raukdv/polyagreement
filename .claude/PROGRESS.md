@@ -2,6 +2,12 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Español neutro latinoamericano
+
+- Diccionario `es.ts` y guía `src/content/guide/es.ts` pasados de español de España a neutro: «vosotros/os/vuestro» → «ustedes/su» (y verbos: escriban, pongan, reserven, hagan, retomen, acuerden, comparten, coinciden…); añadir → agregar (botones, avisos y textos); caduca → vence; pulsa → presiona/selecciona; rellena → completa; «le llama» → «le dice»; compañeros de piso → de casa; «Amistad con derecho» → «con derechos»; «has creado/ha dado/han aceptado» → pretérito simple; móviles → teléfonos; «contacta con» → «comunícate con»; «ajustes» → «configuración»; números de la guía en formato RAE (24 500, 3500).
+- IA (revisión y comparación de valores): se pide «neutral Latin American Spanish (tú and ustedes, never vosotros)» en vez de «Spanish».
+- El correo del recordatorio (SQL) ya era neutro. Las comillas «» se mantienen.
+
 ## 2026-12-24 — Revisión visual en móvil (2): páginas de la app
 
 - Cuenta de prueba creada por el usuario; espacio de ejemplo con datos inventados (9 acuerdos en las 4 categorías, uno largo; una persona externa con vínculo y marcada como «afecta a»; un enlace entre acuerdos; valores y postura en un principio). Sin usar la IA.

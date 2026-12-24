@@ -3,6 +3,7 @@
 ## Siguiente sesión (acordado 2026-12-23)
 
 - [x] (hecho 2026-12-24: públicas y de la app; ver PROGRESS) **Empezar por la revisión visual en móvil** (ver «Revisión visual en móvil» en «Opciones para la siguiente tanda»): todas las páginas a 360/390/430 px (Edge headless con emulación móvil sí baja a 360), desbordes horizontales, cabecera, tarjetas, formularios, globos y tutoriales; seguir `guides/design-ui-rules.md`. Las páginas de la app piden sesión: acordar con el usuario cómo probarlas (que pruebe en su móvil y mande capturas, o una cuenta de prueba que él cree; nunca pedir ni guardar su contraseña). Decidido 2026-12-24: cuenta de prueba que crea el usuario; inicia sesión él mismo en un Edge con ventana que abro yo (perfil en el scratchpad), y yo lo manejo por CDP.
+- [ ] Revisar las plantillas de los correos de Supabase Auth (confirmar cuenta, recuperar contraseña, cambio de correo) en el panel: que estén en español neutro como la app (decisión 2026-12-24).
 - [ ] Pendiente de la revisión móvil: pantallas de dos personas (propuestas y votos, vínculos entre miembros, invitación aceptada) y un espacio grande (muchas personas en el mapa red/tarjetas). Solo si hace falta: segunda cuenta de prueba e invitar a la cuenta principal del usuario. Al acabar, el usuario puede borrar la cuenta y el espacio de prueba.
 
 ## Próxima tanda: revisión de PolyAgreement (lista del usuario, 2026-12-23)

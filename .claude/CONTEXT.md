@@ -55,6 +55,7 @@ Guías heredadas del proyecto InfoManager en [`../guides/`](../guides/):
 ## Más decisiones
 
 - 2026-12-21 — Idioma: URL `/es/...` y `/en/...`. Sin prefijo se usa el último idioma elegido (cookie) o español; **no** se usa el idioma del navegador.
+- 2026-12-24 — **Español neutro latinoamericano** (pedido del usuario): «tú» para una persona y «ustedes» para varias, nunca «vosotros» ni «os/vuestro»; pretérito simple («creaste», no «has creado»); vocabulario: agregar (no añadir), vence/venció (no caduca), presiona/selecciona (no pulsa), teléfono (no móvil), compañeros de casa (no de piso), «le dice» (cómo llama a alguien). Se mantienen las comillas «» (norma RAE). Vale para el diccionario, la guía, los correos y el idioma que se pide a la IA.
 - 2026-12-21 — Tipos de espacio: `relationship`, `professional`, `other`.
 - 2026-12-21 — Categorías técnicas: `base`, `negotiable`, `non_negotiable`, `boundary`
   (visible: Acuerdos base / Negociables / No negociables / Límites — Base agreements / Negotiables / Non-negotiables / Boundaries).

@@ -2,6 +2,9 @@
 
 ## Siguiente sesión (acordado 2026-12-23)
 
+- [x] (2026-12-24: aplicada y verificada en solo lectura: security definer, solo `authenticated` y `service_role`, anon sin permiso) **Usuario: ejecutar en Supabase la migración `20270112000000_delete_account.sql` antes del push** del código de «Eliminar mi cuenta».
+- [ ] Probar «Eliminar mi cuenta» con una cuenta desechable (local usa la BD de producción): crear cuenta, crear un espacio con otra cuenta de prueba como miembro, borrar y comprobar el traspaso.
+- [ ] **Páginas legales (2026-12-24, investigación en NOTES.md → «Legal: privacidad y responsable»):** `/privacy` y `/terms` en es/en, enlazadas desde el pie de la portada, el registro y el login (Google exige homepage, privacidad y términos para publicar). Responsable: Raúl Díaz, desarrollador independiente; contacto público: polyagreement.contacto@gmail.com (correo solo de la app, decidido 2026-12-24; foto de perfil hecha con el ícono de la app). Pendiente decidir: casilla obligatoria en el registro (18+ y consentimiento explícito para datos sensibles) y aviso de consentimiento antes de la revisión con IA.
 - [ ] **Usuario: Google y analíticas** (2026-12-24). El botón de Google está detrás de `NEXT_PUBLIC_GOOGLE_SIGNIN=true`: sin esa variable no aparece, así que el push ya es seguro.
   1. [x] (2026-12-24: aplicada y verificada en solo lectura) Ejecutar en Supabase la migración `20270111000000_profile_names_from_provider.sql`.
   2. (2026-12-24: proyecto reutilizado sin facturación, cliente nuevo «PolyAgreement web», permisos openid/email/profile, 3 usuarios de prueba; falta **Publish app**, que pide una URL de política de privacidad) Google Cloud Console (gratis): proyecto nuevo → Google Auth Platform → *Branding* (nombre PolyAgreement, correo de soporte, sin logo para no necesitar verificación) → *Audience*: External y **Publish app** (en «Testing» solo entran usuarios de prueba) → *Clients*: OAuth client «Web application» con orígenes `https://poly.lngeneralservices.com` y `http://localhost:3000`, y redirect URI = la «Callback URL» que muestra Supabase en el proveedor Google (`https://<ref>.supabase.co/auth/v1/callback`).
@@ -57,6 +60,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 
 ## Opciones para la siguiente tanda (anotadas 2026-12-23)
 
+- [ ] (Opción de 2026-12-24, no elegida aún) Datos de los estudios en tarjetas existentes de la Guía y acuerdos nuevos en plantillas: ver NOTES.md → «Estudios académicos revisados».
 - [ ] Historial y versiones de un acuerdo; estado (propuesto / aceptado / en revisión).
 - [x] Plantillas por tipo de espacio (2026-12-24: 14 plantillas en 4 grupos, paso 4 de «Nuevo espacio» y página en el espacio).
 - [ ] IA que sugiera enlaces entre acuerdos (p. ej. un límite que parece nacer de un principio). Investigación en NOTES.md → «Enlaces entre acuerdos».

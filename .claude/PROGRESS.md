@@ -2,6 +2,19 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Eliminar mi cuenta
+
+- Pedido del usuario (para la política de privacidad: el derecho a borrar). Decidido: los espacios que la persona creó y tienen más miembros pasan al miembro que entró primero; los espacios donde está sola se borran; sus acuerdos, notas, propuestas y votos se borran en todos lados. Confirmación escribiendo ELIMINAR / DELETE (sirve para cuentas solo de Google, sin contraseña).
+- Migración `20270112000000_delete_account.sql`: `delete_my_account()` (security definer, solo `authenticated`). Traspasa espacios y borra de forma explícita y en orden (espacios propios sin más miembros, acuerdos propios, participaciones, notas) mientras el perfil existe, y al final borra el usuario de `auth.users` (cascada al resto). Hacerlo solo por cascada fallaría: los triggers de «salió del acuerdo» escriben avisos que apuntan a un perfil ya borrado.
+- Probado en Postgres local con todas las migraciones: anon sin permiso; sin sesión «not signed in»; espacio compartido pasa al miembro más antiguo (rol owner); espacio solo borrado; acuerdos, notas, propuestas e invitaciones de la persona borrados; acuerdos de otras personas intactos sin ella; avisos a otras personas con actor nulo. En producción, `postgres` tiene DELETE sobre `auth.users`.
+- App: tarjeta «Eliminar mi cuenta» al final de Perfil (`components/profile/delete-account.tsx`) con diálogo que explica qué se borra; la acción `deleteAccount` comprueba la palabra en el servidor, llama a la función, cierra la sesión local y lleva a `/login?deleted=1`, que muestra «Tu cuenta se eliminó». Visto a 390 px con una página temporal (borrada); sin sesión lleva al login sin tocar la BD. tsc, eslint y `next build` correctos.
+
+## 2026-12-24 — Guía: 3 tarjetas a partir de estudios académicos
+
+- Pedido del usuario: revisar 9 estudios sobre acuerdos. Verificadas las 9 citas (6 tenían errores) y leídos resumen o texto completo; detalle en NOTES.md → «Estudios académicos revisados».
+- El usuario eligió solo tarjetas nuevas. Añadidas en es/en: «La monogamia también se acuerda» (Acuerdos: lo básico), «Expectativas no dichas» (Acuerdos profesionales) y «Cuando un acuerdo se rompe» (Comunicación y cuidado). 7 fuentes nuevas en `content/guide/sources.ts`, en el orden en que aparecen.
+- Cada cifra se comprobó contra el resumen publicado (Europe PMC, Crossref, OpenAlex) o el texto completo. tsc, eslint y `next build` correctos; `/es/guide` y `/en/guide` muestran las tarjetas y las fuentes.
+
 ## 2026-12-24 — Entrar con Google y analíticas de Vercel
 
 - Pedido del usuario: login con terceros (Google) sin costo, y Vercel Analytics en todo el sitio.

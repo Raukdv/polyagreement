@@ -2,6 +2,21 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Plantillas contrastadas con fuentes
+
+- Pedido del usuario: comprobar que las plantillas y los ejemplos sean prácticos y estén bien matizados. Se contrastaron con guías de Gottman, Atlassian, Harvard (startups), Freelancers Union, plantillas universitarias de mentoría, convivencia y grupos de estudio, guías de coparentalidad (extensión de Missouri, Gobierno de Canadá, HelpGuide), AARP / Family Caregiver Alliance, Seeds for Change y mediación vecinal. Fuentes en NOTES.md.
+- Todo coincide en lo esencial. Matices agregados (es/en): pausa de al menos 20 min y retomar en ≤ 24 h (pareja); cómo desempatamos (socios); cambios de alcance por escrito, la entrega se corre si el feedback llega tarde, recargos por retraso y contrato (cliente y proveedor); confidencialidad con permiso de ambas partes (mentoría); canal escrito y «si hay un convenio o resolución judicial, manda lo que diga» (coparentalidad); repartir según cercanía y tiempo (familia que cuida); revisar acuerdos al entrar gente nueva (colectivo); reglas de colaboración del curso (grupo de estudio); mediación antes de escalar y normas locales de ruido (vecindad); veto alineado con la guía: nada que afecte a alguien sin que lo sepa y pueda opinar (poliamor).
+
+## 2026-12-24 — Matiz de alcance: no solo relaciones
+
+- Objetivo (pedido del usuario): que se note, sin forzarlo, que PolyAgreement también sirve para trabajo, convivencia y comunidad, no solo para no monogamias éticas o monogamia.
+- Portada: subtítulo «En pareja, en casa, en el trabajo o en un colectivo…»; paso 1 «Uno por relación, casa, equipo o colectivo»; los ejemplos de las 4 categorías llevan contexto y son de ámbitos distintos (Equipo de trabajo, Casa compartida, Relación abierta, Familia); enlace a la guía «buenos acuerdos, trabajo en equipo y no monogamias éticas»; descripción (meta) con los distintos ámbitos. El mapa de la portada ya tenía un vínculo profesional (socios): sin cambios.
+- Ejemplos de cada categoría (globo (i), tarjeta y página de la categoría) según el tipo del espacio: relación, profesional u otro (`agreements.categories.*.examples`).
+- Nuevo espacio: el nombre de ejemplo cambia con el tipo (relación, equipo, huerto del barrio); paso 2 «¿Qué describe mejor al espacio?» (antes «¿Qué tipo de relación es?»); pistas de tipo con convivencia y colectivos; el campo de etiquetas se llama «Etiquetas». Textos de la lista de espacios más amplios.
+- Guía: la sección «Acuerdos profesionales» va antes de «No monogamias éticas»; ejemplo del no negociable de trabajo (el de protección sigue en «Cómo se relacionan»); «la relación o el proyecto»; «Muchas relaciones y equipos…».
+- Tutoriales y personas externas: ejemplos que incluyen convivencia, trabajo, comunidad y clientes.
+- IA: el contexto del prompt pasa de «una pareja o un grupo» a «una pareja, una familia, una casa, un equipo de trabajo o un grupo comunitario».
+
 ## 2026-12-24 — Plantillas de acuerdos por tipo de espacio
 
 - 14 plantillas en 4 grupos (contenido en `src/content/templates/`: `catalog.ts` sin textos, `es.ts`/`en.ts` con títulos y detalles):

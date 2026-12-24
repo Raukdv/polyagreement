@@ -178,6 +178,24 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 - Ojo: `external_people` y otras tablas tienen insert por columnas (no se puede fijar `id`). Al quitar a alguien de un acuerdo o del espacio se borran sus avisos de ese acuerdo/espacio: no confundirlo con un aviso que no llegó.
 - `pg_ctl start` deja el proceso enganchado a la tubería de la herramienta: lanzarlo y comprobar con `psql`; pararlo con `pg_ctl -m fast stop` y borrar la carpeta.
 
+## Plantillas: contraste con fuentes (2026-12-24)
+
+Cada plantilla se contrastó con guías prácticas (no son estudios científicos, salvo donde se indica). Resultado: los temas coinciden; se agregaron matices concretos.
+
+- Pareja (pausa en una discusión): Gottman recomienda al menos 20 min para calmarse y retomar en ≤ 24 h — https://www.gottman.com/blog/flooding/ , https://extension.usu.edu/relationships/faq/cooling-hot-heads
+- Poliamor (veto): la guía ya cita https://psychologytoday.com/ca/blog/the-polyamorists-next-door/202307/whats-the-hierarchy-in-multiple-partner-relationships ; la plantilla se alineó: nada que afecte a alguien sin que lo sepa y pueda opinar (la jerarquía explícita y conocida puede funcionar).
+- Equipo: tiempos de respuesta concretos, horario sin respuestas esperadas, quién decide (DACI) y revisar al entrar gente — https://www.atlassian.com/team-playbook/plays/working-agreements , https://www.atlassian.com/blog/teamwork/team-agreements-examples-and-purpose , https://resources.rework.com/guides/team-productivity/team-working-agreement
+- Socios: roles, dedicación, decisiones y desempate, salidas, PI y vesting con asesoría legal — https://startupguide.hbs.edu/people/founding-team/terms-to-include-in-your-founders-agreement , https://gusto.com/resources/glossary/founders-agreement
+- Cliente y proveedor: alcance, rondas de cambios, cambios por escrito, calendario que se corre si el feedback se retrasa, pagos y recargos por escrito — https://blog.freelancersunion.org/2013/09/11/8-contract-provisions-every-freelancer-should-know/ , https://www.upwork.com/resources/how-to-make-freelance-contract , https://www.honeybook.com/blog/how-to-write-a-freelance-contract
+- Mentoría: metas de quien recibe la mentoría, frecuencia (semanal a mensual), confidencialidad salvo acuerdo de ambas partes, feedback en ambas direcciones — https://www.studentlife.utoronto.ca/wp-content/uploads/Mentoring-Agreement-Template.pdf , https://graduate.asu.edu/graduate-insider/creating-mentoring-agreement
+- Compañeros de casa: renta, servicios, limpieza, visitas (aviso y noches), silencio entre semana/fin de semana; no son contratos — https://cdn.vanderbilt.edu/vu-wpfsx/wp-content/uploads/sites/125/2026/01/Sample-Roommate-Agreement_SB.pdf , https://offcampus.ufl.edu/wp-content/uploads/2026/05/OCL-Roommate-Guide-2026-1.pdf
+- Coparentalidad: decisiones de salud y escuela en conjunto (si hay resolución judicial, manda), calendario, gastos, normas parecidas, no hablar mal de la otra parte, no usar a hijas/hijos como mensajeros, canal escrito — https://extension.missouri.edu/publications/gh6130 , https://www.justice.gc.ca/eng/fl-df/parent/ppt-ecppp/index.html , https://www.helpguide.org/family/parenting/co-parenting-tips-for-divorced-parents , https://raisingchildren.net.au/grown-ups/family-diversity/co-parenting/co-parenting
+- Familia que cuida: repartir según cercanía, tiempo y recursos; quien vive lejos lleva cuentas o trámites; reunión con orden del día; resumen escrito y calendario; descanso (respiro) — https://www.aarp.org/caregiving/life-balance/conflicts-with-siblings/ , https://www.caregiver.org/caregiving-and-sibling-relationships-challenges-and-opportunities
+- Colectivo: acuerdos de grupo hechos por el grupo, consenso (no es unanimidad), revisar al entrar gente nueva — https://seedsforchange.org.uk/groupagree , https://www.seedsforchange.org.uk/shortconsensus
+- Grupo de estudio: reglas desde la primera sesión, preparar antes, repartir temas, no copiar y seguir las reglas de colaboración del curso — https://www.northwestern.edu/academic-support-learning/documents/sample-study-group-ground-rules.pdf , https://learningcenter.unc.edu/tips-and-tools/group-study , https://www.cmu.edu/student-success/other-resources/fast-facts/group-study.pdf
+- Vecindad: hablar en persona primero; mediación comunitaria como paso siguiente; ruido dentro de lo acordado y de las normas locales — https://clark.wa.gov/county-manager/good-neighbor-relations , https://nolo.com/legal-encyclopedia/when-mediation-can-help-solve-neighbor-dispute.html
+- Relación abierta, salud sexual y consentimiento: ya cubiertos por las fuentes de la guía (CDC, Conley 2012, APA Div. 44).
+
 ## Guía: investigación (2026-12-23)
 
 - Criterio: preferir estudios revisados por pares, organismos de salud y guías profesionales; los términos de comunidad (podcasts, manifiestos, blogs) se citan como tales. Lista completa y URLs en `src/content/guide/sources.ts`.

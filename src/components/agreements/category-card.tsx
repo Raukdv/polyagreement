@@ -5,13 +5,15 @@ import { CATEGORY_META } from "@/components/agreements/category-meta";
 import { CategoryPreviewList } from "@/components/agreements/category-preview-list";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { categorySlug, type Agreement, type AgreementCategory } from "@/lib/types";
+import { categorySlug, type Agreement, type AgreementCategory, type SpaceKind } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
   lang: Locale;
   dict: Dictionary;
   spaceId: string;
+  /** Picks the example that fits the space (relationship, work, other). */
+  kind: SpaceKind;
   category: AgreementCategory;
   agreements: Agreement[];
   currentUserId: string;
@@ -21,7 +23,7 @@ type Props = {
  * Summary of one category on the space page. The whole card opens the
  * category view (stretched link); titles and "show more" sit above it.
  */
-export function CategoryCard({ lang, dict, spaceId, category, agreements, currentUserId }: Props) {
+export function CategoryCard({ lang, dict, spaceId, kind, category, agreements, currentUserId }: Props) {
   const meta = CATEGORY_META[category];
   const Icon = meta.icon;
   const copy = dict.agreements.categories[category];
@@ -58,7 +60,7 @@ export function CategoryCard({ lang, dict, spaceId, category, agreements, curren
               category={category}
               label={copy.label}
               concept={copy.concept}
-              example={copy.example}
+              example={copy.examples[kind]}
               infoLabel={dict.agreements.infoLabel}
               exampleLabel={dict.agreements.exampleLabel}
               guide={{ href: `/${lang}/guide#agreements`, label: dict.agreements.guideMore }}

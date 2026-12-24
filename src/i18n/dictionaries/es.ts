@@ -1,7 +1,7 @@
 export const es = {
   meta: {
     title: "PolyAgreement",
-    description: "Tus acuerdos, claros y a mano.",
+    description: "Acuerdos claros y a mano: en pareja, en familia, en casa, en el trabajo o en comunidad.",
   },
   common: {
     appName: "PolyAgreement",
@@ -29,10 +29,10 @@ export const es = {
     eyebrow: "Acuerdos claros",
     title: "Tus acuerdos, en un solo lugar",
     subtitle:
-      "Lleva lo que acordaste por escrito a algo vivo: principios, negociables, no negociables y límites, ordenados por espacio.",
+      "En pareja, en casa, en el trabajo o en un colectivo: lleva lo que acordaron a algo vivo, con principios, negociables, no negociables y límites ordenados por espacio.",
     ctaPrimary: "Crear cuenta",
     ctaSecondary: "Iniciar sesión",
-    guideLink: "Leer la guía: límites, no monogamias éticas y acuerdos de trabajo",
+    guideLink: "Leer la guía: buenos acuerdos, trabajo en equipo y no monogamias éticas",
     mapCaption: "Ejemplo · mapa de vínculos",
     mapLabel:
       "Ejemplo de mapa de vínculos con nombres inventados: Alex es pareja de Sam y tiene un vínculo romántico con Río; Sam y Río son metamores; Alex y Kai son hermanos; Kai y Sam son socios; Río tiene amistad con Noa, que no tiene cuenta.",
@@ -42,7 +42,7 @@ export const es = {
     steps: [
       {
         title: "Crea un espacio",
-        text: "Uno por relación, grupo o equipo. Agrega a las personas y describe sus vínculos.",
+        text: "Uno por relación, casa, equipo o colectivo. Agrega a las personas y describe sus vínculos.",
       },
       {
         title: "Escribe los acuerdos",
@@ -60,10 +60,16 @@ export const es = {
     categoriesMore: "Leer más en la guía",
     exampleLabel: "Ejemplo",
     examples: {
-      base: "Nos decimos la verdad, también cuando cuesta.",
-      negotiable: "Avisar con un día de antelación si cambia un plan.",
+      base: "Las ideas se discuten; las personas se respetan.",
+      negotiable: "Los turnos de limpieza rotan cada semana.",
       non_negotiable: "Protección con parejas nuevas, siempre.",
       boundary: "Si una discusión sube de tono, me tomo una pausa y la retomamos después.",
+    },
+    exampleContexts: {
+      base: "Equipo de trabajo",
+      negotiable: "Casa compartida",
+      non_negotiable: "Relación abierta",
+      boundary: "Familia",
     },
     ctaTitle: "Empieza por un espacio",
     ctaText: "Crea tu cuenta, abre un espacio y escribe el primer acuerdo.",
@@ -117,17 +123,17 @@ export const es = {
   },
   spaces: {
     title: "Mis espacios",
-    subtitle: "Cada espacio agrupa los acuerdos de una relación o un proyecto.",
+    subtitle: "Cada espacio agrupa los acuerdos de una relación, una casa, un equipo o un grupo.",
     empty: "Aún no tienes espacios",
     emptyHint: "Crea tu primer espacio para empezar a registrar acuerdos.",
     createTitle: "Nuevo espacio",
-    newSpaceHint: "Para una relación, un proyecto o cualquier acuerdo.",
+    newSpaceHint: "Para una relación, una casa compartida, un equipo o cualquier grupo.",
     wizard: {
       subtitle: "Cuatro pasos cortos. Todo se puede cambiar después.",
       progress: "Pasos para crear el espacio",
       steps: ["Nombre y tipo", "Etiquetas", "Descripción", "Plantilla"],
       stepOf: "Paso {n} de {total}",
-      titles: ["¿Cómo se llama el espacio?", "¿Qué tipo de relación es?", "Últimos detalles", "¿Empezar con una plantilla?"],
+      titles: ["¿Cómo se llama el espacio?", "¿Qué describe mejor al espacio?", "Últimos detalles", "¿Empezar con una plantilla?"],
       hints: [
         "Un nombre que reconozcan todas las personas del espacio.",
         "Opcional. Ayuda a dar contexto; puedes elegir varias o ninguna.",
@@ -135,9 +141,9 @@ export const es = {
         "Opcional. Acuerdos de ejemplo según el tipo de espacio y sus etiquetas.",
       ],
       kindHints: {
-        relationship: "Pareja, poliamor, amistad, familia…",
+        relationship: "Pareja, poliamor, amistad, familia, convivencia…",
         professional: "Socios, equipo, clientes…",
-        other: "Cualquier otro tipo de acuerdo.",
+        other: "Colectivo, asociación, vecindad, grupo de estudio…",
       },
       guideHint: "¿Dudas sobre cómo empezar? Lee la guía",
       nameRequired: "Ponle un nombre al espacio.",
@@ -148,7 +154,11 @@ export const es = {
       noTags: "Sin etiquetas",
     },
     name: "Nombre",
-    namePlaceholder: "Ej. Nuestra relación",
+    namePlaceholders: {
+      relationship: "Ej. Nuestra relación",
+      professional: "Ej. Equipo de diseño",
+      other: "Ej. Huerto del barrio",
+    },
     description: "Descripción",
     descriptionPlaceholder: "¿De qué trata este espacio?",
     kind: "Tipo",
@@ -158,7 +168,7 @@ export const es = {
       other: "Otro",
     },
     relationshipTypes: {
-      label: "Tipo de relación",
+      label: "Etiquetas",
       hint: "Elige hasta {max} etiquetas que describan el espacio.",
       chosen: "{n} de {max} elegidas.",
       search: "Buscar etiqueta",
@@ -352,25 +362,41 @@ export const es = {
         hint: "Los valores que guían a todo el espacio.",
         concept:
           "Valen para todas las personas del espacio. Son valores compartidos, no reglas concretas: no se negocian ni se votan; si cambian, se editan.",
-        example: "Ser honestos aunque incomode.",
+        examples: {
+          relationship: "Ser honestos aunque incomode.",
+          professional: "Las ideas se discuten; las personas se respetan.",
+          other: "Cada persona aporta lo que puede, sin juzgar a nadie.",
+        },
       },
       negotiable: {
         label: "Negociables",
         hint: "Puntos abiertos a conversación y cambio.",
         concept: "Pueden cambiar si las personas involucradas lo conversan y llegan a un nuevo acuerdo.",
-        example: "Cuántas noches a la semana pasamos juntos.",
+        examples: {
+          relationship: "Cuántas noches a la semana pasamos juntos.",
+          professional: "Cada cuánto nos reunimos para revisar el proyecto.",
+          other: "Cómo nos repartimos las tareas y cada cuánto se rotan.",
+        },
       },
       non_negotiable: {
         label: "No negociables",
         hint: "Puntos firmes que no están en discusión.",
         concept: "Son firmes para alguien: se respetan tal cual y no se cambian negociando.",
-        example: "Usar protección con otras parejas.",
+        examples: {
+          relationship: "Usar protección con otras parejas.",
+          professional: "Los datos de clientes no salen de las herramientas aprobadas.",
+          other: "El dinero común se usa solo para lo que acordamos.",
+        },
       },
       boundary: {
         label: "Límites",
         hint: "Lo que no se acepta.",
         concept: "Lo que una persona no acepta para sí. Marca hasta dónde llega y cuida su bienestar.",
-        example: "No compartir fotos mías sin preguntarme.",
+        examples: {
+          relationship: "No compartir fotos mías sin preguntarme.",
+          professional: "No respondo mensajes fuera de mi horario, salvo urgencias.",
+          other: "Mis cosas no se usan sin preguntarme.",
+        },
       },
     },
     empty: "Sin acuerdos en esta categoría",
@@ -560,7 +586,7 @@ export const es = {
     title: "Personas externas",
     hint: "Personas sin cuenta que importan en este espacio. Solo se guarda un nombre o alias y una nota corta.",
     empty: "Nadie todavía.",
-    emptyLong: "Nadie todavía. Agrega aquí a parejas, metamores u otras personas sin cuenta que importan en el espacio.",
+    emptyLong: "Nadie todavía. Agrega aquí a personas sin cuenta que importan en el espacio: parejas, metamores, familia, clientes…",
     add: "Agregar persona externa",
     nameLabel: "Nombre o alias",
     namePlaceholder: "Ej. Laura",
@@ -936,11 +962,11 @@ export const es = {
       spaces: {
         intro: {
           title: "Te damos la bienvenida",
-          text: "Un espacio reúne los acuerdos de una relación o de un equipo: pareja, polícula, amistad, familia o trabajo. Este recorrido te enseña lo básico.",
+          text: "Un espacio reúne los acuerdos de una relación, una casa, un equipo o un grupo: pareja, polícula, familia, convivencia, trabajo o comunidad. Este recorrido te enseña lo básico.",
         },
         spacesNew: {
           title: "Crear un espacio",
-          text: "Empieza aquí: le das un nombre, eliges el tipo y, si quieres, etiquetas como «Poliamor» o «Sociedad».",
+          text: "Empieza aquí: le das un nombre, eliges el tipo y, si quieres, etiquetas como «Poliamor», «Equipo de trabajo» o «Vecindad».",
         },
         spacesInvites: {
           title: "Invitaciones",
@@ -952,7 +978,7 @@ export const es = {
         },
         headerGuide: {
           title: "Guía",
-          text: "Consejos para escribir buenos acuerdos y conceptos de las no monogamias éticas.",
+          text: "Consejos para escribir buenos acuerdos, también en el trabajo, y conceptos de las no monogamias éticas.",
         },
         headerTour: {
           title: "Ver de nuevo",
@@ -1082,7 +1108,7 @@ export const es = {
         },
         peopleExternals: {
           title: "Personas externas",
-          text: "Personas sin cuenta, por ejemplo la pareja de alguien, con su nombre y tipo de vínculo. Son solo una etiqueta para tenerlas en cuenta.",
+          text: "Personas sin cuenta, por ejemplo la pareja de alguien o un cliente, con su nombre y tipo de vínculo. Son solo una etiqueta para tenerlas en cuenta.",
         },
         peopleMap: {
           title: "Ver el mapa",

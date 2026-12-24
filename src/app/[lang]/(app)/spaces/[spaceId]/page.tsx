@@ -87,6 +87,7 @@ async function SpaceDetail({
                 lang={lang}
                 dict={dict}
                 spaceId={space.id}
+                kind={space.kind}
                 category={category}
                 agreements={space.agreements.filter((a) => a.category === category)}
                 currentUserId={userId}

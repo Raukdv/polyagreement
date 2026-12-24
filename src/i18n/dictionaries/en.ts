@@ -3,7 +3,7 @@ import type { Dictionary } from "./es";
 export const en: Dictionary = {
   meta: {
     title: "PolyAgreement",
-    description: "Your agreements, clear and at hand.",
+    description: "Clear agreements at hand: as a couple, as a family, at home, at work or in a community.",
   },
   common: {
     appName: "PolyAgreement",
@@ -31,10 +31,10 @@ export const en: Dictionary = {
     eyebrow: "Clear agreements",
     title: "Your agreements, in one place",
     subtitle:
-      "Turn what you agreed on paper into something alive: principles, negotiables, non-negotiables and boundaries, organized by space.",
+      "As a couple, at home, at work or in a collective: turn what you agreed into something alive, with principles, negotiables, non-negotiables and boundaries organized by space.",
     ctaPrimary: "Create account",
     ctaSecondary: "Sign in",
-    guideLink: "Read the guide: boundaries, ethical non-monogamy and working agreements",
+    guideLink: "Read the guide: good agreements, teamwork and ethical non-monogamy",
     mapCaption: "Example · bonds map",
     mapLabel:
       "Example of a bonds map with made-up names: Alex is partners with Sam and has a romantic bond with Río; Sam and Río are metamours; Alex and Kai are siblings; Kai and Sam are business partners; Río is friends with Noa, who has no account.",
@@ -44,7 +44,7 @@ export const en: Dictionary = {
     steps: [
       {
         title: "Create a space",
-        text: "One per relationship, group or team. Add the people and describe your bonds.",
+        text: "One per relationship, household, team or collective. Add the people and describe your bonds.",
       },
       {
         title: "Write your agreements",
@@ -62,10 +62,16 @@ export const en: Dictionary = {
     categoriesMore: "Read more in the guide",
     exampleLabel: "Example",
     examples: {
-      base: "We tell each other the truth, even when it is hard.",
-      negotiable: "Give a day's notice if plans change.",
+      base: "Ideas get debated; people get respected.",
+      negotiable: "Cleaning shifts rotate every week.",
       non_negotiable: "Always use protection with new partners.",
       boundary: "If an argument gets heated, I take a break and we pick it up later.",
+    },
+    exampleContexts: {
+      base: "Work team",
+      negotiable: "Shared house",
+      non_negotiable: "Open relationship",
+      boundary: "Family",
     },
     ctaTitle: "Start with a space",
     ctaText: "Create your account, open a space and write your first agreement.",
@@ -119,17 +125,17 @@ export const en: Dictionary = {
   },
   spaces: {
     title: "My spaces",
-    subtitle: "Each space groups the agreements of a relationship or a project.",
+    subtitle: "Each space groups the agreements of a relationship, a household, a team or a group.",
     empty: "No spaces yet",
     emptyHint: "Create your first space to start recording agreements.",
     createTitle: "New space",
-    newSpaceHint: "For a relationship, a project or any agreement.",
+    newSpaceHint: "For a relationship, a shared home, a team or any group.",
     wizard: {
       subtitle: "Four short steps. Everything can be changed later.",
       progress: "Steps to create the space",
       steps: ["Name and type", "Tags", "Description", "Template"],
       stepOf: "Step {n} of {total}",
-      titles: ["What is the space called?", "What kind of relationship is it?", "Last details", "Start from a template?"],
+      titles: ["What is the space called?", "What best describes the space?", "Last details", "Start from a template?"],
       hints: [
         "A name everyone in the space will recognise.",
         "Optional. It gives context; choose several or none.",
@@ -137,9 +143,9 @@ export const en: Dictionary = {
         "Optional. Example agreements based on the kind of space and its tags.",
       ],
       kindHints: {
-        relationship: "Partners, polyamory, friendship, family…",
+        relationship: "Partners, polyamory, friendship, family, housemates…",
         professional: "Business partners, team, clients…",
-        other: "Any other kind of agreement.",
+        other: "Collective, association, neighbors, study group…",
       },
       guideHint: "Not sure how to start? Read the guide",
       nameRequired: "Give the space a name.",
@@ -150,7 +156,11 @@ export const en: Dictionary = {
       noTags: "No tags",
     },
     name: "Name",
-    namePlaceholder: "e.g. Our relationship",
+    namePlaceholders: {
+      relationship: "e.g. Our relationship",
+      professional: "e.g. Design team",
+      other: "e.g. Neighborhood garden",
+    },
     description: "Description",
     descriptionPlaceholder: "What is this space about?",
     kind: "Type",
@@ -160,7 +170,7 @@ export const en: Dictionary = {
       other: "Other",
     },
     relationshipTypes: {
-      label: "Relationship type",
+      label: "Tags",
       hint: "Choose up to {max} tags that describe the space.",
       chosen: "{n} of {max} chosen.",
       search: "Search tags",
@@ -354,25 +364,41 @@ export const en: Dictionary = {
         hint: "The values that guide the whole space.",
         concept:
           "They apply to everyone in the space. They're shared values, not concrete rules: they aren't negotiated or voted on; if they change, they're edited.",
-        example: "Being honest even when it's uncomfortable.",
+        examples: {
+          relationship: "Being honest even when it's uncomfortable.",
+          professional: "Ideas get debated; people get respected.",
+          other: "Everyone gives what they can, without judging anyone.",
+        },
       },
       negotiable: {
         label: "Negotiables",
         hint: "Points open to conversation and change.",
         concept: "They can change when the people involved talk it through and reach a new agreement.",
-        example: "How many nights a week we spend together.",
+        examples: {
+          relationship: "How many nights a week we spend together.",
+          professional: "How often we meet to review the project.",
+          other: "How we split the chores and how often they rotate.",
+        },
       },
       non_negotiable: {
         label: "Non-negotiables",
         hint: "Firm points that are not up for discussion.",
         concept: "They're firm for someone: respected as they are, not traded away.",
-        example: "Using protection with other partners.",
+        examples: {
+          relationship: "Using protection with other partners.",
+          professional: "Client data stays in the approved tools.",
+          other: "Shared money is only used for what we agreed.",
+        },
       },
       boundary: {
         label: "Boundaries",
         hint: "What is not accepted.",
         concept: "What a person won't accept for themselves. It marks their limit and protects their wellbeing.",
-        example: "Don't share photos of me without asking.",
+        examples: {
+          relationship: "Don't share photos of me without asking.",
+          professional: "I don't answer messages outside my working hours, except emergencies.",
+          other: "My things aren't used without asking me.",
+        },
       },
     },
     empty: "No agreements in this category",
@@ -562,7 +588,7 @@ export const en: Dictionary = {
     title: "External people",
     hint: "People without an account who matter in this space. Only a name or alias and a short note are stored.",
     empty: "Nobody yet.",
-    emptyLong: "Nobody yet. Add partners, metamours or other people without an account who matter in the space.",
+    emptyLong: "Nobody yet. Add people without an account who matter in the space: partners, metamours, family, clients…",
     add: "Add external person",
     nameLabel: "Name or alias",
     namePlaceholder: "E.g. Laura",
@@ -938,11 +964,11 @@ export const en: Dictionary = {
       spaces: {
         intro: {
           title: "Welcome",
-          text: "A space holds the agreements of one relationship or team: a couple, a polycule, friends, family or work. This tour shows you the basics.",
+          text: "A space holds the agreements of one relationship, household, team or group: a couple, a polycule, family, housemates, work or community. This tour shows you the basics.",
         },
         spacesNew: {
           title: "Create a space",
-          text: "Start here: give it a name, pick the type and, if you like, tags such as “Polyamory” or “Business partnership”.",
+          text: "Start here: give it a name, pick the type and, if you like, tags such as “Polyamory”, “Work team” or “Neighbors”.",
         },
         spacesInvites: {
           title: "Invitations",
@@ -954,7 +980,7 @@ export const en: Dictionary = {
         },
         headerGuide: {
           title: "Guide",
-          text: "Tips for writing good agreements, and the main ideas of ethical non-monogamy.",
+          text: "Tips for writing good agreements, at work too, and the main ideas of ethical non-monogamy.",
         },
         headerTour: {
           title: "Replay",
@@ -1084,7 +1110,7 @@ export const en: Dictionary = {
         },
         peopleExternals: {
           title: "External people",
-          text: "People without an account, such as someone's partner, with their name and bond type. Just a tag to keep them in mind.",
+          text: "People without an account, such as someone's partner or a client, with their name and bond type. Just a tag to keep them in mind.",
         },
         peopleMap: {
           title: "See the map",

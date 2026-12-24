@@ -120,7 +120,7 @@ export function buildReviewInput(agreements: Agreement[], lang: Locale): ReviewI
 
 function systemPrompt(lang: Locale) {
   const language = lang === "es" ? SPANISH : "English";
-  return `You review the agreements that the people in a shared space wrote down (for example a couple or a group).
+  return `You review the agreements that the people in a shared space wrote down (for example a couple, a family, a household, a work team or a community group).
 Each item has an id, a category, a title and optional details.
 Categories: "base" = shared principles or values that guide everyone in the space (not concrete rules); "negotiable" = can be renegotiated; "non_negotiable" = firm, not up for negotiation; "boundary" = a person's limits.
 
@@ -489,7 +489,7 @@ export function buildValuesInput(
 
 function valuesPrompt(lang: Locale) {
   const language = lang === "es" ? SPANISH : "English";
-  return `You help the people of a shared space (for example a couple or a group) compare how they relate to the principles they wrote down.
+  return `You help the people of a shared space (for example a couple, a family, a household, a work team or a community group) compare how they relate to the principles they wrote down.
 Each item is a principle with an id, a title, optional value tags, and the stance of each person: "share" (agrees), "nuance" (agrees with nuances) or "disagree". People are only letters (A, B…); comments are their own words.
 
 Find:

@@ -5,7 +5,7 @@ export const en: GuideContent = {
   eyebrow: "Guide",
   title: "Clear agreements, calmer relationships",
   intro:
-    "The basics for writing good agreements: what each category means, how ethical non-monogamy and professional agreements work, and how to look after each other while talking about it all. Each card sums up the idea; sources are at the end.",
+    "The basics for writing good agreements: what each category means, how professional agreements and ethical non-monogamy work, and how to look after each other while talking about it all. Each card sums up the idea; sources are at the end.",
   tocLabel: "In this guide",
   readMore: "Read more",
   exampleLabel: "Example",
@@ -52,9 +52,9 @@ export const en: GuideContent = {
           category: "non_negotiable",
           title: "Non-negotiables",
           summary: "Firm conditions for the relationship, or the project, to work for you.",
-          example: "Use protection with other partners.",
+          example: "Client data stays in the approved tools.",
           more: [
-            "They work like a “hard limit”: if they are not met, the relationship as it is stops being viable for that person.",
+            "They work like a “hard limit”: if they are not met, the relationship or project, as it is, stops being viable for that person.",
             "Firm doesn't mean forever: they can change over time, but they are not renegotiated day to day.",
             "Keep them few and clear. If everything is non-negotiable, there is nothing left to agree on.",
           ],
@@ -79,7 +79,7 @@ export const en: GuideContent = {
             "Boundary: about you. “I don't stay over on weeknights.”",
             "Rule: tries to decide for someone else. “You can't stay over with anyone.” It tends to breed resentment, and when it affects someone who didn't choose it, it's control.",
             "Agreement: decided together by the people it affects, and reviewed. “We let each other know before staying over somewhere.”",
-            "Many relationships start with rules and, by talking, turn them into boundaries and agreements everyone owns.",
+            "Many relationships and teams start with rules and, by talking, turn them into boundaries and agreements everyone owns.",
           ],
           sources: ["boundariesRules"],
         },
@@ -104,6 +104,65 @@ export const en: GuideContent = {
             "Reviewable: set a date or a reminder to talk about it again.",
           ],
           sources: ["hoff2010"],
+        },
+      ],
+    },
+    {
+      id: "professional",
+      title: "Professional agreements",
+      intro:
+        "Teams, partners, clients or collaborations: working agreements prevent misunderstandings about who does what, how you communicate and what happens when something goes wrong.",
+      cards: [
+        {
+          title: "What to agree on",
+          summary: "What tends to cause conflict if it isn't discussed early.",
+          more: [
+            "Roles and responsibilities: who does it, who decides, who is consulted and who is informed (a RACI matrix lays exactly this out).",
+            "Scope: what the work includes and what it doesn't.",
+            "Communication: channels, response times and working hours.",
+            "Decisions: how they are made and who has the final say.",
+            "Conflict: what to do when you disagree and who to turn to.",
+          ],
+          sources: ["atlassian"],
+        },
+        {
+          title: "The four categories at work",
+          summary: "Principles, negotiables, non-negotiables and boundaries fit a team too.",
+          more: [
+            "Principle: “We raise issues early, even bad news.”",
+            "Negotiable: “We reply to messages within one working day.”",
+            "Non-negotiable: “Client data is only stored in approved tools.”",
+            "Boundary: “I don't take calls after 7 p.m.”",
+          ],
+        },
+        {
+          title: "Negotiate on interests",
+          summary:
+            "The Harvard method (Fisher, Ury and Patton, “Getting to Yes”): focus on what each side needs, not on their positions.",
+          more: [
+            "Separate the people from the problem.",
+            "Focus on interests, not positions: behind “I want this” there is usually a “because I need…”.",
+            "Invent options for mutual gain before deciding.",
+            "Use objective criteria: data, standards, precedent.",
+            "Know your BATNA (best alternative to a negotiated agreement): if an offer is worse than your alternative, turning it down is reasonable.",
+          ],
+          sources: ["ponPrincipled", "ponBatna"],
+        },
+        {
+          title: "Psychological safety",
+          summary: "Teams work better when people can speak up without fear of backlash.",
+          more: [
+            "Amy Edmondson (1999) defined it as a shared belief that the team is safe for interpersonal risk-taking: asking questions, admitting mistakes or disagreeing.",
+            "Writing working agreements together, and revisiting them from time to time, helps build it.",
+          ],
+          sources: ["edmondson", "atlassian"],
+        },
+        {
+          title: "It's not a contract",
+          summary: "These agreements organize how you work together, but they don't replace a contract.",
+          more: [
+            "For legal or financial obligations (payments, intellectual property, legally binding confidentiality), use a contract and, if needed, professional advice.",
+          ],
         },
       ],
     },
@@ -194,65 +253,6 @@ export const en: GuideContent = {
             "Never reviewing them: what worked at first may not work a few months later.",
           ],
           sources: ["goodtherapy", "unicorn"],
-        },
-      ],
-    },
-    {
-      id: "professional",
-      title: "Professional agreements",
-      intro:
-        "Teams, partners, clients or collaborations: working agreements prevent misunderstandings about who does what, how you communicate and what happens when something goes wrong.",
-      cards: [
-        {
-          title: "What to agree on",
-          summary: "What tends to cause conflict if it isn't discussed early.",
-          more: [
-            "Roles and responsibilities: who does it, who decides, who is consulted and who is informed (a RACI matrix lays exactly this out).",
-            "Scope: what the work includes and what it doesn't.",
-            "Communication: channels, response times and working hours.",
-            "Decisions: how they are made and who has the final say.",
-            "Conflict: what to do when you disagree and who to turn to.",
-          ],
-          sources: ["atlassian"],
-        },
-        {
-          title: "The four categories at work",
-          summary: "Principles, negotiables, non-negotiables and boundaries fit a team too.",
-          more: [
-            "Principle: “We raise issues early, even bad news.”",
-            "Negotiable: “We reply to messages within one working day.”",
-            "Non-negotiable: “Client data is only stored in approved tools.”",
-            "Boundary: “I don't take calls after 7 p.m.”",
-          ],
-        },
-        {
-          title: "Negotiate on interests",
-          summary:
-            "The Harvard method (Fisher, Ury and Patton, “Getting to Yes”): focus on what each side needs, not on their positions.",
-          more: [
-            "Separate the people from the problem.",
-            "Focus on interests, not positions: behind “I want this” there is usually a “because I need…”.",
-            "Invent options for mutual gain before deciding.",
-            "Use objective criteria: data, standards, precedent.",
-            "Know your BATNA (best alternative to a negotiated agreement): if an offer is worse than your alternative, turning it down is reasonable.",
-          ],
-          sources: ["ponPrincipled", "ponBatna"],
-        },
-        {
-          title: "Psychological safety",
-          summary: "Teams work better when people can speak up without fear of backlash.",
-          more: [
-            "Amy Edmondson (1999) defined it as a shared belief that the team is safe for interpersonal risk-taking: asking questions, admitting mistakes or disagreeing.",
-            "Writing working agreements together, and revisiting them from time to time, helps build it.",
-          ],
-          sources: ["edmondson", "atlassian"],
-        },
-        {
-          title: "It's not a contract",
-          summary: "These agreements organize how you work together, but they don't replace a contract.",
-          more: [
-            "For legal or financial obligations (payments, intellectual property, legally binding confidentiality), use a contract and, if needed, professional advice.",
-          ],
         },
       ],
     },

@@ -136,7 +136,7 @@ async function CategoryView({
               category={category}
               label={copy.label}
               concept={copy.concept}
-              example={copy.example}
+              example={copy.examples[space.kind]}
               infoLabel={dict.agreements.infoLabel}
               exampleLabel={dict.agreements.exampleLabel}
               guide={{ href: `/${lang}/guide#agreements`, label: dict.agreements.guideMore }}

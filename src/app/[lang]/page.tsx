@@ -144,7 +144,7 @@ export default async function LandingPage() {
                     </div>
                     <p className={cn("mt-auto rounded-lg px-3 py-2 text-sm", meta.surface)}>
                       <span className={cn("block font-mono text-xs tracking-wide uppercase", meta.ink)}>
-                        {copy.exampleLabel}
+                        {copy.exampleLabel} · {copy.exampleContexts[category]}
                       </span>
                       {copy.examples[category]}
                     </p>

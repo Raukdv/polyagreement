@@ -42,7 +42,7 @@ function SpaceFields({ copy, defaults }: { copy: Dictionary["spaces"]; defaults?
           required
           maxLength={120}
           defaultValue={defaults?.name}
-          placeholder={copy.namePlaceholder}
+          placeholder={copy.namePlaceholders[kind]}
           className="h-10"
         />
       </div>
@@ -221,7 +221,7 @@ export function NewSpaceWizard({
               setName(event.target.value);
               if (event.target.value.trim()) setNameError(false);
             }}
-            placeholder={copy.namePlaceholder}
+            placeholder={copy.namePlaceholders[kind]}
             className="h-10"
           />
           {nameError && (

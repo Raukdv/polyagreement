@@ -5,7 +5,7 @@ export const es: GuideContent = {
   eyebrow: "Guía",
   title: "Acuerdos claros, relaciones más tranquilas",
   intro:
-    "Conceptos básicos para escribir buenos acuerdos: qué significa cada categoría, cómo funcionan las no monogamias éticas y los acuerdos profesionales, y cómo cuidarse al hablar de todo esto. Cada tarjeta resume la idea; las fuentes están al final.",
+    "Conceptos básicos para escribir buenos acuerdos: qué significa cada categoría, cómo funcionan los acuerdos profesionales y las no monogamias éticas, y cómo cuidarse al hablar de todo esto. Cada tarjeta resume la idea; las fuentes están al final.",
   tocLabel: "En esta guía",
   readMore: "Leer más",
   exampleLabel: "Ejemplo",
@@ -52,9 +52,9 @@ export const es: GuideContent = {
           category: "non_negotiable",
           title: "No negociables",
           summary: "Condiciones firmes para que la relación, o el proyecto, funcione para ti.",
-          example: "Usar protección con otras parejas.",
+          example: "Los datos de clientes no salen de las herramientas aprobadas.",
           more: [
-            "Funcionan como un «límite duro»: si no se cumplen, la relación tal como está deja de ser viable para esa persona.",
+            "Funcionan como un «límite duro»: si no se cumplen, la relación o el proyecto, tal como está, deja de ser viable para esa persona.",
             "Firme no significa eterno: pueden cambiar con el tiempo, pero no se renegocian en el día a día.",
             "Conviene que sean pocos y claros. Si todo es no negociable, no queda espacio para acordar.",
           ],
@@ -79,7 +79,7 @@ export const es: GuideContent = {
             "Límite: habla de ti. «No duermo fuera entre semana».",
             "Regla: intenta decidir por otra persona. «No puedes quedarte a dormir con nadie». Suele generar resentimiento, y si afecta a alguien que no la eligió, es control.",
             "Acuerdo: lo deciden juntas las personas afectadas y lo revisan. «Avisamos antes de quedarnos a dormir fuera».",
-            "Muchas relaciones empiezan con reglas y, hablando, las convierten en límites y acuerdos que todas asumen como propios.",
+            "Muchas relaciones y equipos empiezan con reglas y, hablando, las convierten en límites y acuerdos que todas asumen como propios.",
           ],
           sources: ["boundariesRules"],
         },
@@ -104,6 +104,65 @@ export const es: GuideContent = {
             "Revisable: pongan una fecha o un recordatorio para volver a hablarlo.",
           ],
           sources: ["hoff2010"],
+        },
+      ],
+    },
+    {
+      id: "professional",
+      title: "Acuerdos profesionales",
+      intro:
+        "Equipos, socios, clientes o colaboraciones: los acuerdos de trabajo evitan malentendidos sobre quién hace qué, cómo se comunican y qué pasa cuando algo falla.",
+      cards: [
+        {
+          title: "Qué conviene acordar",
+          summary: "Lo que suele generar conflictos si no se habla a tiempo.",
+          more: [
+            "Roles y responsabilidades: quién lo hace, quién decide, a quién se consulta y a quién se informa (la matriz RACI ordena justo eso).",
+            "Alcance: qué incluye el trabajo y qué no.",
+            "Comunicación: canales, tiempos de respuesta y horarios.",
+            "Decisiones: cómo se toman y quién tiene la última palabra.",
+            "Conflictos: qué hacer cuando hay desacuerdo y a quién acudir.",
+          ],
+          sources: ["atlassian"],
+        },
+        {
+          title: "Las cuatro categorías en el trabajo",
+          summary: "Principios, negociables, no negociables y límites también encajan en un equipo.",
+          more: [
+            "Principio: «Nos decimos las cosas a tiempo, aunque sean malas noticias».",
+            "Negociable: «Respondemos los mensajes en 24 horas laborables».",
+            "No negociable: «Los datos de clientes solo se guardan en las herramientas aprobadas».",
+            "Límite: «No atiendo llamadas después de las 19:00».",
+          ],
+        },
+        {
+          title: "Negociar por intereses",
+          summary:
+            "El método de la Universidad de Harvard (Fisher, Ury y Patton, «Obtenga el sí»): centrarse en lo que cada parte necesita, no en sus posturas.",
+          more: [
+            "Separar a las personas del problema.",
+            "Centrarse en los intereses, no en las posiciones: detrás de un «quiero esto» suele haber un «porque necesito…».",
+            "Inventar opciones de beneficio mutuo antes de decidir.",
+            "Usar criterios objetivos: datos, estándares, precedentes.",
+            "Conocer tu MAAN (mejor alternativa a un acuerdo negociado): si una propuesta es peor que tu alternativa, no aceptarla es razonable.",
+          ],
+          sources: ["ponPrincipled", "ponBatna"],
+        },
+        {
+          title: "Seguridad psicológica",
+          summary: "Los equipos funcionan mejor cuando se puede hablar sin miedo a represalias.",
+          more: [
+            "Amy Edmondson (1999) la definió como la creencia compartida de que el equipo es un lugar seguro para asumir riesgos interpersonales: preguntar, admitir errores o discrepar.",
+            "Escribir los acuerdos de trabajo entre todas las personas, y revisarlos de vez en cuando, ayuda a construirla.",
+          ],
+          sources: ["edmondson", "atlassian"],
+        },
+        {
+          title: "No es un contrato",
+          summary: "Estos acuerdos ordenan la convivencia, pero no sustituyen a un contrato.",
+          more: [
+            "Para obligaciones legales o económicas (pagos, propiedad intelectual, confidencialidad con valor legal), usen un contrato y, si hace falta, asesoramiento profesional.",
+          ],
         },
       ],
     },
@@ -194,65 +253,6 @@ export const es: GuideContent = {
             "No revisarlos: lo que servía al principio puede no servir unos meses después.",
           ],
           sources: ["goodtherapy", "unicorn"],
-        },
-      ],
-    },
-    {
-      id: "professional",
-      title: "Acuerdos profesionales",
-      intro:
-        "Equipos, socios, clientes o colaboraciones: los acuerdos de trabajo evitan malentendidos sobre quién hace qué, cómo se comunican y qué pasa cuando algo falla.",
-      cards: [
-        {
-          title: "Qué conviene acordar",
-          summary: "Lo que suele generar conflictos si no se habla a tiempo.",
-          more: [
-            "Roles y responsabilidades: quién lo hace, quién decide, a quién se consulta y a quién se informa (la matriz RACI ordena justo eso).",
-            "Alcance: qué incluye el trabajo y qué no.",
-            "Comunicación: canales, tiempos de respuesta y horarios.",
-            "Decisiones: cómo se toman y quién tiene la última palabra.",
-            "Conflictos: qué hacer cuando hay desacuerdo y a quién acudir.",
-          ],
-          sources: ["atlassian"],
-        },
-        {
-          title: "Las cuatro categorías en el trabajo",
-          summary: "Principios, negociables, no negociables y límites también encajan en un equipo.",
-          more: [
-            "Principio: «Nos decimos las cosas a tiempo, aunque sean malas noticias».",
-            "Negociable: «Respondemos los mensajes en 24 horas laborables».",
-            "No negociable: «Los datos de clientes solo se guardan en las herramientas aprobadas».",
-            "Límite: «No atiendo llamadas después de las 19:00».",
-          ],
-        },
-        {
-          title: "Negociar por intereses",
-          summary:
-            "El método de la Universidad de Harvard (Fisher, Ury y Patton, «Obtenga el sí»): centrarse en lo que cada parte necesita, no en sus posturas.",
-          more: [
-            "Separar a las personas del problema.",
-            "Centrarse en los intereses, no en las posiciones: detrás de un «quiero esto» suele haber un «porque necesito…».",
-            "Inventar opciones de beneficio mutuo antes de decidir.",
-            "Usar criterios objetivos: datos, estándares, precedentes.",
-            "Conocer tu MAAN (mejor alternativa a un acuerdo negociado): si una propuesta es peor que tu alternativa, no aceptarla es razonable.",
-          ],
-          sources: ["ponPrincipled", "ponBatna"],
-        },
-        {
-          title: "Seguridad psicológica",
-          summary: "Los equipos funcionan mejor cuando se puede hablar sin miedo a represalias.",
-          more: [
-            "Amy Edmondson (1999) la definió como la creencia compartida de que el equipo es un lugar seguro para asumir riesgos interpersonales: preguntar, admitir errores o discrepar.",
-            "Escribir los acuerdos de trabajo entre todas las personas, y revisarlos de vez en cuando, ayuda a construirla.",
-          ],
-          sources: ["edmondson", "atlassian"],
-        },
-        {
-          title: "No es un contrato",
-          summary: "Estos acuerdos ordenan la convivencia, pero no sustituyen a un contrato.",
-          more: [
-            "Para obligaciones legales o económicas (pagos, propiedad intelectual, confidencialidad con valor legal), usen un contrato y, si hace falta, asesoramiento profesional.",
-          ],
         },
       ],
     },

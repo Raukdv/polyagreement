@@ -9,6 +9,8 @@ import type {
   AgreementCategory,
   AgreementNote,
   AppNotification,
+  IncomingInvitation,
+  InviteLinkInfo,
   NegotiationLogEntry,
   NegotiationRequest,
   NegotiationVote,
@@ -31,6 +33,7 @@ import type {
   ProfileSettings,
   ProfileSummary,
   SpaceDetail,
+  SpaceInvitation,
   SpaceKind,
   SpaceMember,
   SpaceSummary,
@@ -422,7 +425,7 @@ type NotificationRow = {
  */
 export async function getNotifications(lang: Locale): Promise<NotificationFeed> {
   const { supabase } = await requireUser(lang);
-  const [{ data }, { count }] = await Promise.all([
+  const [{ data }, { count }, invitations] = await Promise.all([
     supabase
       .from("notifications")
       .select(
@@ -435,6 +438,7 @@ export async function getNotifications(lang: Locale): Promise<NotificationFeed> 
       .limit(NOTIFICATIONS_LIMIT)
       .overrideTypes<NotificationRow[], { merge: false }>(),
     supabase.from("notifications").select("id", { count: "exact", head: true }).is("read_at", null),
+    getMyInvitations(lang),
   ]);
 
   const items: AppNotification[] = (data ?? [])
@@ -454,5 +458,98 @@ export async function getNotifications(lang: Locale): Promise<NotificationFeed> 
       createdAt: row.created_at,
     }));
 
-  return { unread: count ?? 0, items };
+  return { unread: count ?? 0, items, invitations: invitations.length };
+}
+
+// ---------------------------------------------------------------------------
+// Invitations
+// ---------------------------------------------------------------------------
+
+type IncomingInvitationRow = {
+  id: string;
+  space_id: string;
+  space_name: string;
+  space_kind: SpaceKind;
+  inviter_name: string | null;
+  created_at: string;
+  expires_at: string;
+};
+
+/** Email invitations addressed to the signed-in person (confirmed email only, set in SQL). */
+export const getMyInvitations = cache(async (lang: Locale): Promise<IncomingInvitation[]> => {
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase.rpc("my_space_invitations");
+  if (error || !Array.isArray(data)) return [];
+  return (data as IncomingInvitationRow[]).map((row) => ({
+    id: row.id,
+    spaceId: row.space_id,
+    spaceName: row.space_name,
+    spaceKind: row.space_kind,
+    inviterName: row.inviter_name,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+  }));
+});
+
+/**
+ * Pending, unexpired invitations of a space. RLS returns the caller's own
+ * and, for the space owner, all of them. The token hash is not readable.
+ */
+export async function getSpaceInvitations(lang: Locale, spaceId: string): Promise<SpaceInvitation[]> {
+  const { supabase } = await requireUser(lang);
+  const { data } = await supabase
+    .from("space_invitations")
+    .select("id, kind, invitee_email, invited_by, created_at, expires_at")
+    .eq("space_id", spaceId)
+    .eq("status", "pending")
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false })
+    .overrideTypes<
+      {
+        id: string;
+        kind: "email" | "link";
+        invitee_email: string | null;
+        invited_by: string;
+        created_at: string;
+        expires_at: string;
+      }[],
+      { merge: false }
+    >();
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    kind: row.kind,
+    email: row.invitee_email,
+    invitedBy: row.invited_by,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+  }));
+}
+
+/** What an invitation link leads to, for the signed-in person. */
+export async function getInviteLink(lang: Locale, token: string): Promise<InviteLinkInfo> {
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase.rpc("get_space_invite_link", { p_token: token });
+  if (error || !data) return { status: "not_found" };
+  const row = data as {
+    status: InviteLinkInfo["status"];
+    space_id?: string;
+    space_name?: string;
+    space_kind?: SpaceKind;
+    inviter_name?: string | null;
+    expires_at?: string;
+  };
+  if (row.status === "valid") {
+    return {
+      status: "valid",
+      spaceName: row.space_name ?? "",
+      spaceKind: row.space_kind ?? "other",
+      inviterName: row.inviter_name ?? null,
+      expiresAt: row.expires_at ?? "",
+    };
+  }
+  if (row.status === "already_member" && row.space_id) return { status: "already_member", spaceId: row.space_id };
+  if (["expired", "used", "cancelled", "not_authenticated"].includes(row.status)) {
+    return { status: row.status as "expired" | "used" | "cancelled" | "not_authenticated" };
+  }
+  return { status: "not_found" };
 }

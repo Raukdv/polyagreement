@@ -119,42 +119,6 @@ export async function deleteSpace(_prev: ActionState, formData: FormData): Promi
   redirect(`/${lang}/spaces`);
 }
 
-const addMemberSchema = z.object({
-  spaceId: z.uuid(),
-  email: z.email(),
-});
-
-export async function addMember(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const { lang, dict } = dictFor(formData);
-  const parsed = addMemberSchema.safeParse({
-    spaceId: str(formData, "spaceId"),
-    email: str(formData, "email"),
-  });
-  if (!parsed.success) return fail(dict.errors.invalid);
-
-  const { supabase } = await requireUser(lang);
-  const { data, error } = await supabase.rpc("add_space_member", {
-    p_space_id: parsed.data.spaceId,
-    p_email: parsed.data.email,
-  });
-
-  if (error) return fail(dict.errors.generic);
-
-  switch (data as string) {
-    case "added":
-      refresh();
-      return ok(dict.members.added);
-    case "not_owner":
-      return fail(dict.errors.notOwner);
-    case "user_not_found":
-      return fail(dict.errors.userNotFound);
-    case "already_member":
-      return fail(dict.errors.alreadyMember);
-    default:
-      return fail(dict.errors.generic);
-  }
-}
-
 const removeMemberSchema = z.object({
   spaceId: z.uuid(),
   userId: z.uuid(),

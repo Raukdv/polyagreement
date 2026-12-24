@@ -8,6 +8,11 @@ import { cn } from "@/lib/utils";
  * default: only elements that start below the fold are hidden, and only after
  * hydration, so nothing stays hidden if JavaScript fails. With reduced motion
  * it does nothing (the CSS lives inside prefers-reduced-motion: no-preference).
+ *
+ * The effect can stop and start again without a remount: Next keeps a page
+ * hidden in <Activity> after navigating away and shows it again on Back. So
+ * the cleanup always puts the element back to its neutral, visible state, and
+ * a run that decides not to animate clears any hidden state too.
  */
 export function Reveal({
   children,
@@ -23,9 +28,19 @@ export function Reveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    if (!el || el.dataset.reveal === "shown") return;
+    // Neutral state: no attribute, fully visible.
+    const reset = () => {
+      if (el.dataset.reveal === "hidden") delete el.dataset.reveal;
+    };
+    if (
+      typeof IntersectionObserver === "undefined" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      el.getBoundingClientRect().top < window.innerHeight
+    ) {
+      reset();
+      return;
+    }
 
     el.dataset.reveal = "hidden";
     const observer = new IntersectionObserver(
@@ -38,7 +53,10 @@ export function Reveal({
       { rootMargin: "0px 0px -8% 0px" },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      reset();
+    };
   }, []);
 
   return (

@@ -4,13 +4,14 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { bondRowsBySpace } from "@/components/people/bond-rows";
 import { ExternalCard, MemberCard } from "@/components/people/people-cards";
-import { AddMemberPopover } from "@/components/spaces/add-member-form";
+import { InvitePopover } from "@/components/invitations/invite-popover";
+import { PendingInvitations } from "@/components/invitations/pending-invitations";
 import { AddExternalForm } from "@/components/spaces/external-person-forms";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { getSession, getSpace } from "@/lib/dal";
+import { getSession, getSpace, getSpaceInvitations } from "@/lib/dal";
 import { displayName, EXTERNAL_PEOPLE_MAX } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -36,7 +37,11 @@ async function PeopleView({
   params: Promise<{ spaceId: string }>;
 }) {
   const { spaceId } = await params;
-  const [space, { userId }] = await Promise.all([getSpace(lang, spaceId), getSession()]);
+  const [space, { userId }, invitations] = await Promise.all([
+    getSpace(lang, spaceId),
+    getSession(),
+    getSpaceInvitations(lang, spaceId),
+  ]);
   if (!userId) notFound();
 
   const isOwner = space.owner_id === userId;
@@ -84,7 +89,7 @@ async function PeopleView({
           <h2 id="members-title" className="font-medium">
             {dict.members.inSpace} <span className="text-muted-foreground">· {space.members.length}</span>
           </h2>
-          {isOwner && <AddMemberPopover lang={lang} spaceId={space.id} copy={dict.members} />}
+          <InvitePopover lang={lang} spaceId={space.id} copy={dict.invitations} />
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {members.map((member) => (
@@ -101,8 +106,17 @@ async function PeopleView({
             />
           ))}
         </div>
-        {!isOwner && <p className="text-xs text-muted-foreground">{dict.members.onlyOwnerAdds}</p>}
+        <p className="text-xs text-muted-foreground">{dict.invitations.anyMemberHint}</p>
       </section>
+
+      <PendingInvitations
+        lang={lang}
+        dict={dict}
+        invitations={invitations}
+        nameOf={nameOf}
+        currentUserId={userId}
+        isOwner={isOwner}
+      />
 
       <section aria-labelledby="externals-title" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

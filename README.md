@@ -31,10 +31,13 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
    - `20270104000000_external_people.sql` (people without an account: name/alias and note, each member's bond with them, which agreements affect them)
    - `20270105000000_agreement_links.sql` (links between agreements of a space: comes from / conditions / related; bell notice to the authors)
    - `20270106000000_agreement_visibility.sql` (agreements visible to the whole space or only to the people involved; notices for people added, leaving or removed, edits, deletions by the space owner, «affects»/values changes and withdrawn proposals)
+   - `20270107000000_space_invitations.sql` (invitations: any member invites by email or with a single-use link that expires in 7 days; the person accepts or declines; the direct add `add_space_member` is dropped)
+   - `20270108000000_invitations_existing_accounts.sql` (an email invitation goes to the account that had the address when inviting; people without an account get a link)
 3. **Authentication → URL Configuration**
    - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.
 4. Optional for a private demo: **Authentication → Sign In / Providers → Email** → turn off *Confirm email*.
+   With it off, anyone can sign up with an address they do not own. Invitations stay safe (an email invitation goes to the account that already had the address), but keep it on for real use.
    Supabase's built-in email sender only allows a few emails per hour.
 5. **Project Settings → API**: copy the project URL and the publishable key.
 6. Optional, reminder emails ([Resend](https://resend.com), free plan): verify your domain in Resend, create an API key

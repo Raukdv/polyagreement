@@ -1,4 +1,4 @@
-import { ArrowRight, FileText, FolderHeart, Plus, Users } from "lucide-react";
+import { ArrowRight, FileText, FolderHeart, MailOpen, Plus, Users } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RelationshipTypeTags } from "@/components/spaces/relationship-type-tags";
@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { getSpaces } from "@/lib/dal";
+import { getMyInvitations, getSpaces } from "@/lib/dal";
 import { RAINBOW, hueFor } from "@/lib/rainbow";
 import { cn } from "@/lib/utils";
 
@@ -27,10 +27,39 @@ export default async function SpacesPage() {
         </Link>
       </div>
 
+      <Suspense fallback={null}>
+        <InvitationsBanner lang={lang} dict={dict} />
+      </Suspense>
+
       <Suspense fallback={<ListSkeleton />}>
         <SpaceList lang={lang} dict={dict} />
       </Suspense>
     </div>
+  );
+}
+
+/** Pending invitations addressed to the signed-in person, if any. */
+async function InvitationsBanner({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const invitations = await getMyInvitations(lang);
+  if (invitations.length === 0) return null;
+  const copy = dict.invitations;
+  const text =
+    invitations.length === 1 ? copy.bannerOne : copy.bannerMany.replace("{count}", String(invitations.length));
+
+  return (
+    <Link
+      href={`/${lang}/invitations`}
+      className="group flex items-center gap-3 rounded-2xl border border-rb-violet-200 bg-rb-violet-50 px-4 py-3 transition outline-none hover:border-rb-violet-300 focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-rb-violet-100 text-rb-violet-700">
+        <MailOpen className="size-4" aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 text-sm font-medium text-rb-violet-800">{text}</span>
+      <span className="flex items-center gap-1 text-sm text-rb-violet-700">
+        {copy.bannerAction}
+        <ArrowRight className="size-4 transition group-hover:translate-x-0.5" aria-hidden />
+      </span>
+    </Link>
   );
 }
 

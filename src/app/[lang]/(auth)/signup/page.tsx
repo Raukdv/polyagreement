@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { SignupForm } from "@/components/auth/auth-forms";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getI18n } from "@/i18n/server";
@@ -15,7 +16,10 @@ export default async function SignupPage() {
         <CardDescription>{auth.signupSubtitle}</CardDescription>
       </CardHeader>
       <CardContent>
-        <SignupForm lang={lang} auth={auth} />
+        {/* useSearchParams reads the URL at request time (invitation links). */}
+        <Suspense>
+          <SignupForm lang={lang} auth={auth} />
+        </Suspense>
       </CardContent>
     </Card>
   );

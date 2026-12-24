@@ -408,6 +408,8 @@ export const NOTIFICATION_TYPES = [
   "externals_changed",
   "values_changed",
   "negotiation_withdrawn",
+  "invitation_accepted",
+  "invitation_declined",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -431,7 +433,37 @@ export type AppNotification = {
 export type NotificationFeed = {
   unread: number;
   items: AppNotification[];
+  /** Pending invitations to spaces addressed to the signed-in person. */
+  invitations: number;
 };
+
+/** Pending invitation sent from a space (seen by its inviter and the space owner). */
+export type SpaceInvitation = {
+  id: string;
+  kind: "email" | "link";
+  /** Address typed by the inviter (email invitations only). */
+  email: string | null;
+  invitedBy: string;
+  createdAt: string;
+  expiresAt: string;
+};
+
+/** Email invitation addressed to the signed-in person. */
+export type IncomingInvitation = {
+  id: string;
+  spaceId: string;
+  spaceName: string;
+  spaceKind: SpaceKind;
+  inviterName: string | null;
+  createdAt: string;
+  expiresAt: string;
+};
+
+/** What an invitation link leads to (only usable links show the space). */
+export type InviteLinkInfo =
+  | { status: "valid"; spaceName: string; spaceKind: SpaceKind; inviterName: string | null; expiresAt: string }
+  | { status: "already_member"; spaceId: string }
+  | { status: "expired" | "used" | "cancelled" | "not_found" | "not_authenticated" };
 
 export const REMINDER_FREQUENCIES = [7, 15, 30] as const;
 export type ReminderFrequency = (typeof REMINDER_FREQUENCIES)[number];

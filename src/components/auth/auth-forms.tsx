@@ -1,5 +1,6 @@
 "use client";
 
+import { MailOpen } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect } from "react";
@@ -11,9 +12,28 @@ import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { login, requestPasswordReset, resetPassword, signup } from "@/lib/actions/auth";
+import { inviteNext } from "@/lib/invitations";
 import { initialActionState } from "@/lib/types";
 
 type Props = { lang: Locale; auth: Dictionary["auth"] };
+
+/** Keeps an invitation link across the login and signup pages. */
+function withNext(path: string, next: string | null): string {
+  return next ? `${path}?next=${encodeURIComponent(next)}` : path;
+}
+
+/** Hidden "come back here" field plus a short note, when arriving from an invitation link. */
+function InviteNext({ next, hint }: { next: string; hint: string }) {
+  return (
+    <>
+      <input type="hidden" name="next" value={next} />
+      <p className="flex items-start gap-2 rounded-xl bg-rb-violet-50 px-3 py-2 text-sm text-rb-violet-800" role="status">
+        <MailOpen className="mt-0.5 size-4 shrink-0" aria-hidden />
+        {hint}
+      </p>
+    </>
+  );
+}
 
 function Field({ id, label, ...input }: { id: string; label: string } & React.ComponentProps<"input">) {
   return (
@@ -30,6 +50,7 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
 
   const searchParams = useSearchParams();
   const callbackError = searchParams.get("error") === "callback";
+  const next = inviteNext(searchParams.get("next"));
   useEffect(() => {
     if (callbackError) toast.error(auth.callbackError);
   }, [callbackError, auth.callbackError]);
@@ -37,6 +58,7 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="lang" value={lang} />
+      {next && <InviteNext next={next} hint={auth.inviteHint} />}
       <Field id="email" label={auth.email} type="email" autoComplete="email" required />
       <div className="flex flex-col gap-1.5">
         <Field id="password" label={auth.password} type="password" autoComplete="current-password" required />
@@ -50,7 +72,7 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
       <SubmitButton className="mt-2 h-10">{auth.loginButton}</SubmitButton>
       <p className="text-center text-sm text-muted-foreground">
         {auth.noAccount}{" "}
-        <Link href={`/${lang}/signup`} className="font-medium text-primary hover:underline">
+        <Link href={withNext(`/${lang}/signup`, next)} className="font-medium text-primary hover:underline">
           {auth.goSignup}
         </Link>
       </p>
@@ -61,6 +83,7 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
 export function SignupForm({ lang, auth }: Props) {
   const [state, action] = useActionState(signup, initialActionState);
   useActionToast(state);
+  const next = inviteNext(useSearchParams().get("next"));
 
   if (state.status === "success") {
     return (
@@ -73,6 +96,7 @@ export function SignupForm({ lang, auth }: Props) {
   return (
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="lang" value={lang} />
+      {next && <InviteNext next={next} hint={auth.inviteHint} />}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="first_name" label={auth.firstName} autoComplete="given-name" required maxLength={80} />
         <Field id="last_name" label={auth.lastName} autoComplete="family-name" maxLength={80} />
@@ -90,7 +114,7 @@ export function SignupForm({ lang, auth }: Props) {
       <SubmitButton className="mt-2 h-10">{auth.signupButton}</SubmitButton>
       <p className="text-center text-sm text-muted-foreground">
         {auth.haveAccount}{" "}
-        <Link href={`/${lang}/login`} className="font-medium text-primary hover:underline">
+        <Link href={withNext(`/${lang}/login`, next)} className="font-medium text-primary hover:underline">
           {auth.goLogin}
         </Link>
       </p>

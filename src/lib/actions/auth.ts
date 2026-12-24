@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { hasLocale } from "@/i18n/config";
 import { hasRecentEmailLinkLogin, requireUser } from "@/lib/dal";
+import { inviteNext } from "@/lib/invitations";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
@@ -34,7 +35,7 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
     return fail(error.code === "invalid_credentials" ? dict.errors.invalidCredentials : dict.errors.generic);
   }
 
-  redirect(`/${lang}/spaces`);
+  redirect(inviteNext(formData.get("next")) ?? `/${lang}/spaces`);
 }
 
 export async function signup(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -51,12 +52,14 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
   }
 
   const { email, password, first_name, last_name } = parsed.data;
+  // After confirming the email (or right away), an invitation link comes back.
+  const next = inviteNext(formData.get("next")) ?? `/${lang}/spaces`;
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      emailRedirectTo: `${await getOrigin()}/auth/callback?next=/${lang}/spaces`,
+      emailRedirectTo: `${await getOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
       data: { first_name, last_name, preferred_language: lang },
     },
   });
@@ -70,7 +73,7 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
   }
 
   // Email confirmation disabled in Supabase → session exists right away.
-  if (data.session) redirect(`/${lang}/spaces`);
+  if (data.session) redirect(next);
 
   return ok(dict.auth.checkEmail);
 }

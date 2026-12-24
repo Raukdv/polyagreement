@@ -1,10 +1,11 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, defaultLocale, hasLocale, type Locale } from "@/i18n/config";
+import { inviteNext } from "@/lib/invitations";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 const HOME = "/spaces";
-const PROTECTED_PREFIXES = ["/spaces", "/profile"];
+const PROTECTED_PREFIXES = ["/spaces", "/profile", "/invitations", "/invite"];
 
 function isProtected(subpath: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => subpath === prefix || subpath.startsWith(`${prefix}/`));
@@ -54,17 +55,18 @@ export async function proxy(request: NextRequest) {
   const isSignedIn = Boolean(data?.claims?.sub);
 
   // 3. Optimistic redirects. Real authorization is enforced by RLS and the DAL.
-  const redirectTo = (path: string) => {
+  const redirectTo = (path: string, next?: string | null) => {
     const target = request.nextUrl.clone();
     target.pathname = `/${lang}${path}`;
-    target.search = "";
+    target.search = next ? `?next=${encodeURIComponent(next)}` : "";
     const redirect = NextResponse.redirect(target);
     response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
     return redirect;
   };
 
   if (!isSignedIn && isProtected(subpath)) {
-    return redirectTo("/login");
+    // An invitation link comes back after signing in or up.
+    return redirectTo("/login", inviteNext(`/${lang}${subpath}`));
   }
   if (isSignedIn && GUEST_ONLY.includes(subpath)) {
     return redirectTo(HOME);

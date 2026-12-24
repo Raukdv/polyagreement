@@ -7,6 +7,9 @@ import {
   CircleX,
   Handshake,
   Link2,
+  MailCheck,
+  MailOpen,
+  MailX,
   MessageSquare,
   MessageSquareX,
   Pencil,
@@ -53,9 +56,14 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   externals_changed: { icon: Users, tone: "bg-rb-teal-100 text-rb-teal-800" },
   values_changed: { icon: Tags, tone: "bg-rb-green-100 text-rb-green-800" },
   negotiation_withdrawn: { icon: Undo2, tone: "bg-rb-yellow-100 text-rb-yellow-800" },
+  invitation_accepted: { icon: MailCheck, tone: "bg-rb-green-100 text-rb-green-800" },
+  invitation_declined: { icon: MailX, tone: "bg-rb-orange-100 text-rb-orange-800" },
 };
 
 type Copy = Dictionary["notifications"];
+
+/** Notices whose text already names the space (no "space ·" prefix underneath). */
+const SPACE_IN_TEXT = new Set<NotificationType>(["space_added", "reminder", "invitation_accepted", "invitation_declined"]);
 
 function hrefFor(lang: Locale, n: AppNotification): string {
   const space = `/${lang}/spaces/${n.spaceId}`;
@@ -139,6 +147,7 @@ export function NotificationsBell({ lang, copy, initial }: Props) {
     setOpen(false);
     if (!n.read) {
       setFeed((f) => ({
+        ...f,
         unread: Math.max(0, f.unread - 1),
         items: f.items.map((item) => (item.id === n.id ? { ...item, read: true } : item)),
       }));
@@ -148,26 +157,34 @@ export function NotificationsBell({ lang, copy, initial }: Props) {
   }
 
   function markAll() {
-    setFeed((f) => ({ unread: 0, items: f.items.map((item) => ({ ...item, read: true })) }));
+    setFeed((f) => ({ ...f, unread: 0, items: f.items.map((item) => ({ ...item, read: true })) }));
     startTransition(() => markAllNotificationsRead(lang));
   }
 
   const unreadLabel = copy.unread.replace("{count}", String(feed.unread));
+  // Pending invitations count too: they wait for an answer.
+  const badge = feed.unread + feed.invitations;
+  const invitationsText =
+    feed.invitations === 1 ? copy.invitationsOne : copy.invitationsMany.replace("{count}", String(feed.invitations));
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger
-        aria-label={feed.unread > 0 ? `${copy.open} (${unreadLabel})` : copy.open}
+        aria-label={
+          badge > 0
+            ? `${copy.open} (${[feed.unread > 0 && unreadLabel, feed.invitations > 0 && invitationsText].filter(Boolean).join(", ")})`
+            : copy.open
+        }
         title={copy.title}
         className="relative flex size-8 items-center justify-center rounded-lg text-muted-foreground transition outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-muted data-popup-open:text-foreground"
       >
         <Bell className="size-4" aria-hidden />
-        {feed.unread > 0 && (
+        {badge > 0 && (
           <span
             aria-hidden
             className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rb-red-700 px-1 text-[10px] leading-none font-semibold text-white"
           >
-            {feed.unread > 9 ? "9+" : feed.unread}
+            {badge > 9 ? "9+" : badge}
           </span>
         )}
       </PopoverTrigger>
@@ -188,9 +205,27 @@ export function NotificationsBell({ lang, copy, initial }: Props) {
           )}
         </div>
 
-        {feed.items.length === 0 ? (
+        {feed.invitations > 0 && (
+          <div className="border-b p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                router.push(`/${lang}/invitations`);
+              }}
+              className="flex w-full items-center gap-3 rounded-lg bg-rb-violet-50 px-2 py-2 text-left transition outline-none hover:bg-rb-violet-100 focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-rb-violet-100 text-rb-violet-800">
+                <MailOpen className="size-3.5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1 text-sm font-medium">{invitationsText}</span>
+            </button>
+          </div>
+        )}
+
+        {feed.items.length === 0 && feed.invitations === 0 ? (
           <p className="px-3 py-8 text-center text-sm text-muted-foreground">{copy.empty}</p>
-        ) : (
+        ) : feed.items.length === 0 ? null : (
           <ul className="max-h-96 overflow-y-auto p-1">
             {feed.items.map((n) => {
               const { icon: Icon, tone } = ICONS[n.type];
@@ -210,7 +245,7 @@ export function NotificationsBell({ lang, copy, initial }: Props) {
                     <span className="min-w-0 flex-1">
                       <span className={cn("line-clamp-2 text-sm", !n.read && "font-medium")}>{messageFor(copy, n)}</span>
                       <span className="mt-0.5 block truncate text-xs text-muted-foreground">
-                        {n.type === "space_added" || n.type === "reminder" ? null : `${n.spaceName} · `}
+                        {SPACE_IN_TEXT.has(n.type) ? null : `${n.spaceName} · `}
                         {now !== null && timeAgo(lang, n.createdAt, now)}
                       </span>
                     </span>

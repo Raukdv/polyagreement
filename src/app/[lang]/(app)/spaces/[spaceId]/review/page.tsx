@@ -23,6 +23,7 @@ import {
   type ReviewIssueType,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 const ISSUE_HUES: Record<ReviewIssueType, RainbowHue> = {
   spelling: "teal",
@@ -39,6 +40,7 @@ export default async function ReviewPage({ params }: PageProps<"/[lang]/spaces/[
     <div className="flex flex-col gap-6">
       <Suspense fallback={<ReviewSkeleton />}>
         <ReviewView lang={lang} dict={dict} params={params} />
+        <SectionTour id="review" steps={dict.tours.sections.review} />
       </Suspense>
     </div>
   );
@@ -87,7 +89,7 @@ async function ReviewView({
         </div>
       </header>
 
-      <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
+      <section data-tour="reviewRun" className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
         <div className="flex gap-3 rounded-xl bg-rb-orange-50 p-3 text-sm">
           <Info className="mt-0.5 size-4 shrink-0 text-rb-orange-700" aria-hidden />
           <div className="flex flex-col gap-1">
@@ -115,7 +117,7 @@ async function ReviewView({
           {space.agreements.length === 0 ? t.empty : t.neverRun}
         </p>
       ) : (
-        <section className="flex flex-col gap-4">
+        <section data-tour="reviewResults" className="flex flex-col gap-4">
           <div className="flex flex-col gap-1 text-xs text-muted-foreground">
             <p>
               {t.lastReview.replace("{date}", `${date.format(new Date(review.created_at))} UTC`)}

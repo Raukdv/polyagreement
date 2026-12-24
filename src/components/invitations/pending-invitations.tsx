@@ -27,7 +27,7 @@ export function PendingInvitations({
   const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" });
 
   return (
-    <section aria-labelledby="invitations-title" className="flex flex-col gap-3">
+    <section data-tour="peoplePending" aria-labelledby="invitations-title" className="flex flex-col gap-3">
       <div>
         <h2 id="invitations-title" className="font-medium">
           {copy.pendingTitle} <span className="text-muted-foreground">· {invitations.length}</span>

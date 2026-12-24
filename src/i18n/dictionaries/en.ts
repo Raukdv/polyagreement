@@ -889,6 +889,293 @@ export const en: Dictionary = {
     invitationsOne: "You have 1 invitation to a space",
     invitationsMany: "You have {count} invitations to spaces",
   },
+  tours: {
+    ui: {
+      replay: "Show this section's tutorial",
+      next: "Next",
+      prev: "Back",
+      done: "Got it",
+      progress: "{{current}} of {{total}}",
+      close: "Close the tutorial",
+      dontShow: "Don't show tutorials again",
+    },
+    settings: {
+      title: "Tutorials",
+      hint: "Step-by-step tours of each section.",
+      statusOn: "They start on their own the first time you open each section. Replay them any time with the (?) button at the top.",
+      statusOff: "They don't start on their own. You can still open them with the (?) button at the top.",
+      reset: "Show them all again",
+      disable: "Don't show tutorials",
+      resetDone: "Done: tutorials will start again in each section.",
+      disabledDone: "Done: tutorials won't start on their own anymore.",
+    },
+    sections: {
+      spaces: {
+        intro: {
+          title: "Welcome",
+          text: "A space holds the agreements of one relationship or team: a couple, a polycule, friends, family or work. This tour shows you the basics.",
+        },
+        spacesNew: {
+          title: "Create a space",
+          text: "Start here: give it a name, pick the type and, if you like, tags such as “Polyamory” or “Business partnership”.",
+        },
+        spacesInvites: {
+          title: "Invitations",
+          text: "When someone invites you to their space, you'll see it here and in the bell. Nobody joins a space without accepting.",
+        },
+        spacesList: {
+          title: "Your spaces",
+          text: "Each card shows the type, the tags and how many agreements and people it has. Open it to see its agreements.",
+        },
+        headerGuide: {
+          title: "Guide",
+          text: "Tips for writing good agreements, and the main ideas of ethical non-monogamy.",
+        },
+        headerTour: {
+          title: "Replay",
+          text: "Every section has its own tutorial. This button replays it whenever you want.",
+        },
+        headerBell: {
+          title: "Notifications",
+          text: "The bell tells you about proposals, changes, invitations and answers in your spaces.",
+        },
+      },
+      spaceNew: {
+        intro: {
+          title: "New space",
+          text: "Three short steps. You can skip the tags and change everything later.",
+        },
+        wizardProgress: {
+          title: "Steps",
+          text: "Name and type, tags, then a description and a summary. The bar shows which step you're on.",
+        },
+        wizardForm: {
+          title: "Fill in and continue",
+          text: "Pick the type (relationship, professional or other) and press “Next”. Nothing is created until you press “Create space” on the last step.",
+        },
+      },
+      space: {
+        intro: {
+          title: "Your space",
+          text: "Everything about the space is here: its agreements, its people and the tools to review them.",
+        },
+        spaceHeader: {
+          title: "Space details",
+          text: "Name, type and tags. Download the PDF with every agreement from here and, if you created the space, edit it.",
+        },
+        spaceCategories: {
+          title: "The 4 categories",
+          text: "Principles (the values of the whole space), Negotiables (changed by proposal), Non-negotiables and Boundaries. Open one to read and create agreements.",
+        },
+        spaceTools: {
+          title: "Tools",
+          text: "Negotiated (the history of accepted changes), Values, Relationship map, Links between agreements and AI review.",
+        },
+        spacePeople: {
+          title: "People",
+          text: "Who is in the space and their bonds. Invite someone new from here.",
+        },
+        spaceReminders: {
+          title: "Reminders",
+          text: "Schedule a reminder to review the agreements every so often.",
+        },
+      },
+      category: {
+        intro: {
+          title: "Agreements in this category",
+          text: "This is where agreements are read, created and looked after. Let's go through each part.",
+        },
+        categoryNav: {
+          title: "Switch category",
+          text: "Jump between Principles, Negotiables, Non-negotiables and Boundaries without going back.",
+        },
+        categoryHeader: {
+          title: "What this category is",
+          text: "Press (i) to see what it means and an example. In Negotiables, the link to Negotiated is here too.",
+        },
+        categoryFilters: {
+          title: "Filter",
+          text: "Show only the agreements with a given value, or the ones that affect an external person.",
+        },
+        agreement: {
+          title: "An agreement",
+          text: "Title and details. Whoever wrote it can edit it (pencil) or delete it.",
+        },
+        agreementNegotiation: {
+          title: "Propose a change",
+          text: "In Negotiables, someone involved proposes a change and the others vote. It applies once everyone accepts.",
+        },
+        agreementValues: {
+          title: "The principle's values",
+          text: "Tag the principle with values (honesty, care…) and mark where you stand: you share it, with nuances, or not.",
+        },
+        agreementPeople: {
+          title: "People and visibility",
+          text: "Who is involved and who can see it: the whole space or only the people involved.",
+        },
+        agreementExternals: {
+          title: "Affects",
+          text: "Mark which external people (no account) the agreement affects. It's for information only.",
+        },
+        agreementLinks: {
+          title: "Links",
+          text: "Relate this agreement to others: “comes from”, “conditions”…",
+        },
+        agreementNotes: {
+          title: "Notes",
+          text: "Comments on the agreement. Only the people who can take part in it see them.",
+        },
+        categoryNew: {
+          title: "New agreement",
+          text: "Write a clear title and, if needed, the details. Depending on the category, you also pick the people involved and who sees it.",
+        },
+      },
+      negotiated: {
+        intro: {
+          title: "Negotiated",
+          text: "The history of accepted changes to Negotiables: what it said before, what it says now, who proposed it and who accepted it.",
+        },
+        negotiatedList: {
+          title: "Each change",
+          text: "Compare the previous version with the new one. Press the title to open the agreement.",
+        },
+      },
+      people: {
+        intro: {
+          title: "People",
+          text: "The people in the space, their bonds and the external people who matter in the agreements.",
+        },
+        peopleInvite: {
+          title: "Invite",
+          text: "Any member can invite by email (to an existing account) or with a single-use link that expires in 7 days.",
+        },
+        peopleMembers: {
+          title: "Members and bonds",
+          text: "Each card shows that person's bonds. On someone else's card you can set your bond: its type and what you call each other.",
+        },
+        peoplePending: {
+          title: "Pending invitations",
+          text: "The ones nobody has answered yet. Whoever invited, or whoever created the space, can cancel them.",
+        },
+        peopleExternals: {
+          title: "External people",
+          text: "People without an account, such as someone's partner, with their name and bond type. Just a tag to keep them in mind.",
+        },
+        peopleMap: {
+          title: "See the map",
+          text: "All these relationships drawn as a network or as cards.",
+        },
+      },
+      map: {
+        intro: {
+          title: "Relationship map",
+          text: "The people in the space and their bonds, at a glance.",
+        },
+        mapViews: {
+          title: "Two views",
+          text: "“Cards” lays people out as cards; “Network” draws them as dots joined by lines.",
+        },
+        mapFilters: {
+          title: "Filter",
+          text: "Hide or show bond types and external people.",
+        },
+        mapCanvas: {
+          title: "Explore",
+          text: "Press a person to see their bonds. The colour of each line shows the bond type.",
+        },
+        mapList: {
+          title: "List",
+          text: "The same bonds as text, including what each person is called.",
+        },
+      },
+      links: {
+        intro: {
+          title: "Links between agreements",
+          text: "How agreements relate: one comes from another, conditions it… Links are created from each agreement.",
+        },
+        linksDiagram: {
+          title: "Diagram",
+          text: "Each box is an agreement in its category's colour; the arrows show the relation.",
+        },
+        linksList: {
+          title: "List",
+          text: "The same links as text. Press an agreement to open it.",
+        },
+      },
+      values: {
+        intro: {
+          title: "Values",
+          text: "Compare how each person sees the space's principles: what you share and what is worth talking about.",
+        },
+        valuesStats: {
+          title: "Summary",
+          text: "How many principles there are, how many you all share, how many to talk about and how many still need answers.",
+        },
+        valuesInUse: {
+          title: "Values in use",
+          text: "The value tags on the principles. Press one to see its principles.",
+        },
+        valuesMatrix: {
+          title: "Where each person stands",
+          text: "Each row is a principle and each column a person: shares it, with nuances, or not. You mark it on the principle itself.",
+        },
+        valuesAi: {
+          title: "Compare with AI",
+          text: "The AI sums up where you agree and suggests what to talk about. It uses one of the day's reviews and never gets your names.",
+        },
+        valuesCustom: {
+          title: "Your own tags",
+          text: "Values created in this space, besides the catalogue.",
+        },
+      },
+      review: {
+        intro: {
+          title: "AI review",
+          text: "The AI reviews the space's agreements: spelling, clarity, duplicates, contradictions and category.",
+        },
+        reviewRun: {
+          title: "Run the review",
+          text: "There's a limited number of reviews per day. First, read what is sent to the AI and what isn't.",
+        },
+        reviewResults: {
+          title: "Results",
+          text: "Suggestions grouped by type. On some you can press “Fix this agreement” and then “Apply”.",
+        },
+      },
+      invitations: {
+        intro: {
+          title: "Invitations",
+          text: "Invitations to spaces arrive here. Nobody joins a space without accepting.",
+        },
+        invitationsList: {
+          title: "Answer",
+          text: "Each invitation shows the space and who invites you. Accept to join or decline; whoever invited you gets a notification.",
+        },
+      },
+      profile: {
+        intro: {
+          title: "Your profile",
+          text: "Your details and account settings.",
+        },
+        profileForm: {
+          title: "Name and language",
+          text: "Your name is what people in your spaces see. The language is used in the app and in emails.",
+        },
+        profileEmail: {
+          title: "Email",
+          text: "Change your account's email. Your current password is required.",
+        },
+        profilePassword: {
+          title: "Password",
+          text: "Change your password whenever you like.",
+        },
+        profileTours: {
+          title: "Tutorials",
+          text: "Turn every tutorial back on, or turn them off.",
+        },
+      },
+    },
+  },
   errors: {
     generic: "Something went wrong. Please try again.",
     invalid: "Check the form fields.",

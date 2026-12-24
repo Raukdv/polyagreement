@@ -8,6 +8,7 @@ import { getI18n } from "@/i18n/server";
 import { getMyInvitations } from "@/lib/dal";
 import { hueFor, RAINBOW } from "@/lib/rainbow";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
@@ -30,6 +31,7 @@ export default async function InvitationsPage() {
       </header>
       <Suspense fallback={<div className="h-32 animate-pulse rounded-2xl bg-muted" />}>
         <InvitationList lang={lang} dict={dict} />
+        <SectionTour id="invitations" steps={dict.tours.sections.invitations} />
       </Suspense>
     </div>
   );
@@ -49,7 +51,7 @@ async function InvitationList({ lang, dict }: { lang: Locale; dict: Dictionary }
   }
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul data-tour="invitationsList" className="flex flex-col gap-3">
       {invitations.map((invitation) => {
         const tone = RAINBOW[hueFor(invitation.spaceId)];
         return (

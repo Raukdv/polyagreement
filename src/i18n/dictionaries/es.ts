@@ -887,6 +887,293 @@ export const es = {
     invitationsOne: "Tienes 1 invitación a un espacio",
     invitationsMany: "Tienes {count} invitaciones a espacios",
   },
+  tours: {
+    ui: {
+      replay: "Ver el tutorial de esta sección",
+      next: "Siguiente",
+      prev: "Anterior",
+      done: "Entendido",
+      progress: "{{current}} de {{total}}",
+      close: "Cerrar el tutorial",
+      dontShow: "No mostrar más tutoriales",
+    },
+    settings: {
+      title: "Tutoriales",
+      hint: "Recorridos paso a paso por cada sección.",
+      statusOn: "Salen solos la primera vez que abres cada sección. Puedes repetirlos cuando quieras con el botón (?) de arriba.",
+      statusOff: "No salen solos. Puedes verlos igual con el botón (?) de arriba.",
+      reset: "Volver a mostrar todos",
+      disable: "No mostrar tutoriales",
+      resetDone: "Listo: los tutoriales volverán a salir en cada sección.",
+      disabledDone: "Listo: los tutoriales ya no saldrán solos.",
+    },
+    sections: {
+      spaces: {
+        intro: {
+          title: "Te damos la bienvenida",
+          text: "Un espacio reúne los acuerdos de una relación o de un equipo: pareja, polícula, amistad, familia o trabajo. Este recorrido te enseña lo básico.",
+        },
+        spacesNew: {
+          title: "Crear un espacio",
+          text: "Empieza aquí: le das un nombre, eliges el tipo y, si quieres, etiquetas como «Poliamor» o «Sociedad».",
+        },
+        spacesInvites: {
+          title: "Invitaciones",
+          text: "Si alguien te invita a su espacio, lo verás aquí y en la campana. Nadie entra en un espacio sin aceptar.",
+        },
+        spacesList: {
+          title: "Tus espacios",
+          text: "Cada tarjeta muestra el tipo, las etiquetas y cuántos acuerdos y personas tiene. Ábrela para ver sus acuerdos.",
+        },
+        headerGuide: {
+          title: "Guía",
+          text: "Consejos para escribir buenos acuerdos y conceptos de las no monogamias éticas.",
+        },
+        headerTour: {
+          title: "Ver de nuevo",
+          text: "Cada sección tiene su tutorial. Este botón lo repite cuando quieras.",
+        },
+        headerBell: {
+          title: "Avisos",
+          text: "La campana te avisa de propuestas, cambios, invitaciones y respuestas en tus espacios.",
+        },
+      },
+      spaceNew: {
+        intro: {
+          title: "Nuevo espacio",
+          text: "Tres pasos cortos. Puedes saltarte las etiquetas y cambiarlo todo más tarde.",
+        },
+        wizardProgress: {
+          title: "Pasos",
+          text: "Nombre y tipo, etiquetas, y descripción con resumen. La barra muestra en qué paso vas.",
+        },
+        wizardForm: {
+          title: "Rellena y sigue",
+          text: "Elige el tipo (relación, profesional u otro) y pulsa «Siguiente». Nada se crea hasta pulsar «Crear espacio» en el último paso.",
+        },
+      },
+      space: {
+        intro: {
+          title: "Tu espacio",
+          text: "Aquí está todo lo del espacio: sus acuerdos, sus personas y las herramientas para revisarlos.",
+        },
+        spaceHeader: {
+          title: "Datos del espacio",
+          text: "Nombre, tipo y etiquetas. Desde aquí se descarga el PDF con todos los acuerdos y, si creaste el espacio, se edita.",
+        },
+        spaceCategories: {
+          title: "Las 4 categorías",
+          text: "Principios (los valores de todo el espacio), Negociables (se cambian por propuesta), No negociables y Límites. Abre una para ver y crear acuerdos.",
+        },
+        spaceTools: {
+          title: "Herramientas",
+          text: "Negociados (el historial de cambios aceptados), Valores, Mapa de relaciones, Enlaces entre acuerdos y Revisión con IA.",
+        },
+        spacePeople: {
+          title: "Personas",
+          text: "Quién está en el espacio y sus vínculos. Desde aquí se invita a alguien nuevo.",
+        },
+        spaceReminders: {
+          title: "Recordatorios",
+          text: "Programa un aviso para revisar los acuerdos cada cierto tiempo.",
+        },
+      },
+      category: {
+        intro: {
+          title: "Acuerdos de esta categoría",
+          text: "Aquí se leen, se crean y se cuidan los acuerdos. Veamos cada parte.",
+        },
+        categoryNav: {
+          title: "Cambiar de categoría",
+          text: "Salta entre Principios, Negociables, No negociables y Límites sin volver atrás.",
+        },
+        categoryHeader: {
+          title: "Qué es esta categoría",
+          text: "Pulsa (i) para ver qué significa y un ejemplo. En Negociables, aquí está también el enlace a Negociados.",
+        },
+        categoryFilters: {
+          title: "Filtrar",
+          text: "Muestra solo los acuerdos de un valor o los que afectan a una persona externa.",
+        },
+        agreement: {
+          title: "Un acuerdo",
+          text: "Título y detalle. Quien lo escribió puede editarlo (lápiz) o borrarlo.",
+        },
+        agreementNegotiation: {
+          title: "Proponer un cambio",
+          text: "En los Negociables, una persona involucrada propone un cambio y el resto vota. Se aplica cuando todas lo aceptan.",
+        },
+        agreementValues: {
+          title: "Valores del principio",
+          text: "Etiqueta el principio con valores (honestidad, cuidado…) y marca tu postura: lo compartes, con matices o no.",
+        },
+        agreementPeople: {
+          title: "Personas y visibilidad",
+          text: "Quién está involucrado y quién puede verlo: todo el espacio o solo las personas involucradas.",
+        },
+        agreementExternals: {
+          title: "Afecta a",
+          text: "Marca a qué personas externas (sin cuenta) afecta el acuerdo. Es solo informativo.",
+        },
+        agreementLinks: {
+          title: "Enlaces",
+          text: "Relaciona este acuerdo con otros: «nace de», «condiciona a»…",
+        },
+        agreementNotes: {
+          title: "Notas",
+          text: "Comentarios sobre el acuerdo. Solo los ven las personas que pueden participar en él.",
+        },
+        categoryNew: {
+          title: "Nuevo acuerdo",
+          text: "Escribe un título claro y, si hace falta, el detalle. Según la categoría, eliges también las personas involucradas y quién lo ve.",
+        },
+      },
+      negotiated: {
+        intro: {
+          title: "Negociados",
+          text: "El historial de cambios aceptados en los Negociables: qué decía antes, qué dice ahora, quién lo propuso y quién lo aceptó.",
+        },
+        negotiatedList: {
+          title: "Cada cambio",
+          text: "Compara la versión anterior con la nueva. Pulsa el título para ir al acuerdo.",
+        },
+      },
+      people: {
+        intro: {
+          title: "Personas",
+          text: "Las personas del espacio, sus vínculos y las personas externas que importan en los acuerdos.",
+        },
+        peopleInvite: {
+          title: "Invitar",
+          text: "Cualquier miembro puede invitar por correo (a una cuenta que ya existe) o con un enlace de un solo uso que caduca en 7 días.",
+        },
+        peopleMembers: {
+          title: "Miembros y vínculos",
+          text: "Cada tarjeta muestra los vínculos de esa persona. En la de otra persona puedes definir el vuestro: tipo y cómo os llamáis.",
+        },
+        peoplePending: {
+          title: "Invitaciones pendientes",
+          text: "Las que aún no se han respondido. Quien invitó o quien creó el espacio puede cancelarlas.",
+        },
+        peopleExternals: {
+          title: "Personas externas",
+          text: "Personas sin cuenta, por ejemplo la pareja de alguien, con su nombre y tipo de vínculo. Son solo una etiqueta para tenerlas en cuenta.",
+        },
+        peopleMap: {
+          title: "Ver el mapa",
+          text: "Todas estas relaciones dibujadas como red o como tarjetas.",
+        },
+      },
+      map: {
+        intro: {
+          title: "Mapa de relaciones",
+          text: "Las personas del espacio y sus vínculos, de un vistazo.",
+        },
+        mapViews: {
+          title: "Dos vistas",
+          text: "«Tarjetas» ordena a las personas en tarjetas; «Red» las dibuja como puntos unidos por líneas.",
+        },
+        mapFilters: {
+          title: "Filtrar",
+          text: "Oculta o muestra tipos de vínculo y a las personas externas.",
+        },
+        mapCanvas: {
+          title: "Explorar",
+          text: "Pulsa una persona para ver sus vínculos. El color de cada línea indica el tipo de vínculo.",
+        },
+        mapList: {
+          title: "Lista",
+          text: "Los mismos vínculos en texto, con cómo se llama cada persona.",
+        },
+      },
+      links: {
+        intro: {
+          title: "Enlaces entre acuerdos",
+          text: "Cómo se relacionan los acuerdos: uno nace de otro, lo condiciona… Los enlaces se crean desde cada acuerdo.",
+        },
+        linksDiagram: {
+          title: "Diagrama",
+          text: "Cada caja es un acuerdo con el color de su categoría; las flechas muestran la relación.",
+        },
+        linksList: {
+          title: "Lista",
+          text: "Los mismos enlaces en texto. Pulsa un acuerdo para abrirlo.",
+        },
+      },
+      values: {
+        intro: {
+          title: "Valores",
+          text: "Compara cómo vive cada persona los principios del espacio: qué se comparte y qué conviene hablar.",
+        },
+        valuesStats: {
+          title: "Resumen",
+          text: "Cuántos principios hay, cuántos compartís, cuántos conviene hablar y cuántos faltan por responder.",
+        },
+        valuesInUse: {
+          title: "Valores en uso",
+          text: "Las etiquetas de valores de los principios. Pulsa una para ver sus principios.",
+        },
+        valuesMatrix: {
+          title: "Postura de cada persona",
+          text: "Cada fila es un principio y cada columna una persona: lo comparte, con matices o no. La postura se marca en el propio principio.",
+        },
+        valuesAi: {
+          title: "Comparar con IA",
+          text: "La IA resume en qué coincidís y sugiere qué conversar. Gasta una de las revisiones del día y no recibe vuestros nombres.",
+        },
+        valuesCustom: {
+          title: "Etiquetas propias",
+          text: "Valores creados en este espacio, además del catálogo.",
+        },
+      },
+      review: {
+        intro: {
+          title: "Revisión con IA",
+          text: "La IA revisa los acuerdos del espacio: ortografía, claridad, duplicados, contradicciones y categoría.",
+        },
+        reviewRun: {
+          title: "Lanzar la revisión",
+          text: "Hay un número limitado de revisiones al día. Antes, lee qué se envía a la IA y qué no.",
+        },
+        reviewResults: {
+          title: "Resultados",
+          text: "Sugerencias agrupadas por tipo. En algunas puedes pulsar «Corregir este acuerdo» y luego «Aplicar».",
+        },
+      },
+      invitations: {
+        intro: {
+          title: "Invitaciones",
+          text: "Aquí llegan las invitaciones a espacios. Nadie entra en un espacio sin aceptar.",
+        },
+        invitationsList: {
+          title: "Responder",
+          text: "Cada invitación muestra el espacio y quién te invita. Acepta para entrar o recházala; a quien invitó le llega un aviso.",
+        },
+      },
+      profile: {
+        intro: {
+          title: "Tu perfil",
+          text: "Tus datos y los ajustes de la cuenta.",
+        },
+        profileForm: {
+          title: "Nombre e idioma",
+          text: "Tu nombre es lo que ven las personas de tus espacios. El idioma es el de la aplicación y el de los correos.",
+        },
+        profileEmail: {
+          title: "Correo",
+          text: "Cambia el correo de la cuenta. Se pide tu contraseña actual.",
+        },
+        profilePassword: {
+          title: "Contraseña",
+          text: "Cambia tu contraseña cuando quieras.",
+        },
+        profileTours: {
+          title: "Tutoriales",
+          text: "Vuelve a activar todos los tutoriales o apágalos.",
+        },
+      },
+    },
+  },
   errors: {
     generic: "Algo salió mal. Inténtalo de nuevo.",
     invalid: "Revisa los campos del formulario.",

@@ -19,6 +19,7 @@ import {
   type SpaceMember,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 type Status = "shared" | "toTalk" | "incomplete";
 
@@ -44,6 +45,7 @@ export default async function ValuesPage({ params }: PageProps<"/[lang]/spaces/[
     <div className="flex flex-col gap-6">
       <Suspense fallback={<ValuesSkeleton />}>
         <ValuesView lang={lang} dict={dict} params={params} />
+        <SectionTour id="values" steps={dict.tours.sections.values} />
       </Suspense>
     </div>
   );
@@ -125,14 +127,14 @@ async function ValuesView({
         </div>
       ) : (
         <>
-          <section aria-label={t.summaryTitle} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <section data-tour="valuesStats" aria-label={t.summaryTitle} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Stat label={t.statPrinciples} value={principles.length} />
             <Stat label={t.statShared} value={count("shared")} className={STATUS_CLASSES.shared} />
             <Stat label={t.statToTalk} value={count("toTalk")} className={STATUS_CLASSES.toTalk} />
             <Stat label={t.statIncomplete} value={count("incomplete")} />
           </section>
 
-          <section className="flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-sm">
+          <section data-tour="valuesInUse" className="flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-sm">
             <h2 className="text-sm font-medium">{t.valuesInUse}</h2>
             {values.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t.noValuesInUse}</p>
@@ -153,7 +155,7 @@ async function ValuesView({
             )}
           </section>
 
-          <section className="flex flex-col gap-2">
+          <section data-tour="valuesMatrix" className="flex flex-col gap-2">
             <h2 className="text-sm font-medium">{t.matrixTitle}</h2>
             <div className="overflow-x-auto rounded-2xl border bg-card shadow-sm">
               <table className="w-full min-w-max text-sm">
@@ -226,7 +228,7 @@ async function ValuesView({
             </div>
           </section>
 
-          <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
+          <section data-tour="valuesAi" className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
             <div>
               <h2 className="font-medium">{t.aiTitle}</h2>
               <p className="text-sm text-muted-foreground">{t.aiHint}</p>
@@ -299,7 +301,7 @@ async function ValuesView({
         </>
       )}
 
-      <section className="flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-sm">
+      <section data-tour="valuesCustom" className="flex flex-col gap-2 rounded-2xl border bg-card p-4 shadow-sm">
         <h2 className="text-sm font-medium">{t.customTitle}</h2>
         {space.valueTags.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t.customEmpty}</p>

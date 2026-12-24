@@ -121,7 +121,7 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl border bg-card p-0.5" role="group" aria-label={copy.map.view}>
+        <div data-tour="mapViews" className="inline-flex rounded-xl border bg-card p-0.5" role="group" aria-label={copy.map.view}>
           {(
             [
               ["cards", LayoutGrid, copy.map.viewCards],
@@ -143,7 +143,7 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.map.legend}>
+        <div data-tour="mapFilters" className="flex flex-wrap items-center gap-1.5" role="group" aria-label={copy.map.legend}>
           {usedGroups.map((group) => {
             const off = hidden.has(group);
             return (
@@ -182,7 +182,7 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
         </div>
       </div>
 
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div data-tour="mapCanvas" className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
         {view === "cards" ? (
           <CardsMap
             // Remount with a fresh layout when the filters change.

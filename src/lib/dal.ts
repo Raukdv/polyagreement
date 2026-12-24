@@ -37,6 +37,7 @@ import type {
   SpaceKind,
   SpaceMember,
   SpaceSummary,
+  TourState,
 } from "@/lib/types";
 import { displayName } from "@/lib/types";
 
@@ -476,6 +477,21 @@ type IncomingInvitationRow = {
 };
 
 /** Email invitations addressed to the signed-in person (confirmed email only, set in SQL). */
+/**
+ * Tutorials the signed-in person has seen. On an error (for example before the
+ * migration runs) they count as turned off, so they never start on every visit.
+ */
+export const getTourState = cache(async (lang: Locale): Promise<TourState> => {
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase.from("user_tours").select("seen, off").maybeSingle();
+  if (error) return { seen: [], off: true };
+  const row = data as { seen: unknown; off: unknown } | null;
+  return {
+    seen: Array.isArray(row?.seen) ? row.seen.filter((s): s is string => typeof s === "string") : [],
+    off: row?.off === true,
+  };
+});
+
 export const getMyInvitations = cache(async (lang: Locale): Promise<IncomingInvitation[]> => {
   const { supabase } = await requireUser(lang);
   const { data, error } = await supabase.rpc("my_space_invitations");

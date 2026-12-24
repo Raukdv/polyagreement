@@ -18,6 +18,7 @@ import { getI18n } from "@/i18n/server";
 import { getSession, getSpace, getMyReminder, getNegotiationLog } from "@/lib/dal";
 import { AGREEMENT_CATEGORIES } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 export default async function SpacePage({ params }: PageProps<"/[lang]/spaces/[spaceId]">) {
   const { lang, dict } = await getI18n();
@@ -33,6 +34,7 @@ export default async function SpacePage({ params }: PageProps<"/[lang]/spaces/[s
       </Link>
       <Suspense fallback={<DetailSkeleton />}>
         <SpaceDetail lang={lang} dict={dict} params={params} />
+        <SectionTour id="space" steps={dict.tours.sections.space} />
       </Suspense>
     </div>
   );
@@ -59,47 +61,57 @@ async function SpaceDetail({
 
   return (
     <>
-      <SpaceHeader
-        lang={lang}
-        space={{
-          id: space.id,
-          name: space.name,
-          description: space.description,
-          kind: space.kind,
-          relationship_types: space.relationship_types,
-          custom_relationship_types: space.custom_relationship_types,
-        }}
-        isOwner={isOwner}
-        copy={{ spaces: dict.spaces, common: dict.common, pdf: dict.pdf }}
-      />
+      <div data-tour="spaceHeader">
+        <SpaceHeader
+          lang={lang}
+          space={{
+            id: space.id,
+            name: space.name,
+            description: space.description,
+            kind: space.kind,
+            relationship_types: space.relationship_types,
+            custom_relationship_types: space.custom_relationship_types,
+          }}
+          isOwner={isOwner}
+          copy={{ spaces: dict.spaces, common: dict.common, pdf: dict.pdf }}
+        />
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
-        <div className="grid gap-4 md:grid-cols-2">
-          {AGREEMENT_CATEGORIES.map((category) => (
-            <CategoryCard
-              key={category}
-              lang={lang}
-              dict={dict}
-              spaceId={space.id}
-              category={category}
-              agreements={space.agreements.filter((a) => a.category === category)}
-              currentUserId={userId}
-            />
-          ))}
-          <NegotiatedLink lang={lang} spaceId={space.id} count={negotiated.length} copy={dict.negotiated} />
-          <ValuesLink lang={lang} spaceId={space.id} copy={dict.values} />
-          <MapLink lang={lang} spaceId={space.id} copy={dict.map} />
-          <LinksLink lang={lang} spaceId={space.id} count={space.links.length} copy={dict.links} />
-          <ReviewLink lang={lang} spaceId={space.id} copy={dict.review} />
+        <div className="flex flex-col gap-4">
+          <div data-tour="spaceCategories" className="grid gap-4 md:grid-cols-2">
+            {AGREEMENT_CATEGORIES.map((category) => (
+              <CategoryCard
+                key={category}
+                lang={lang}
+                dict={dict}
+                spaceId={space.id}
+                category={category}
+                agreements={space.agreements.filter((a) => a.category === category)}
+                currentUserId={userId}
+              />
+            ))}
+          </div>
+          <div data-tour="spaceTools" className="grid gap-4 md:grid-cols-2">
+            <NegotiatedLink lang={lang} spaceId={space.id} count={negotiated.length} copy={dict.negotiated} />
+            <ValuesLink lang={lang} spaceId={space.id} copy={dict.values} />
+            <MapLink lang={lang} spaceId={space.id} copy={dict.map} />
+            <LinksLink lang={lang} spaceId={space.id} count={space.links.length} copy={dict.links} />
+            <ReviewLink lang={lang} spaceId={space.id} copy={dict.review} />
+          </div>
         </div>
         <div className="flex flex-col gap-4 lg:order-none">
-          <PeopleSummary lang={lang} dict={dict} space={space} currentUserId={userId} />
-          <ReminderPanel
-            lang={lang}
-            spaceId={space.id}
-            reminder={reminder}
-            copy={{ reminders: dict.reminders, common: dict.common }}
-          />
+          <div data-tour="spacePeople">
+            <PeopleSummary lang={lang} dict={dict} space={space} currentUserId={userId} />
+          </div>
+          <div data-tour="spaceReminders">
+            <ReminderPanel
+              lang={lang}
+              spaceId={space.id}
+              reminder={reminder}
+              copy={{ reminders: dict.reminders, common: dict.common }}
+            />
+          </div>
         </div>
       </div>
     </>

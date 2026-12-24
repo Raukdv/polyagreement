@@ -14,6 +14,7 @@ import { getI18n } from "@/i18n/server";
 import { getSession, getSpace } from "@/lib/dal";
 import { AGREEMENT_CATEGORIES, categoryFromSlug, categorySlug, valueKeyOf, type Agreement } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 export default async function CategoryPage({
   params,
@@ -25,6 +26,7 @@ export default async function CategoryPage({
     <div className="flex flex-col gap-6">
       <Suspense fallback={<CategorySkeleton />}>
         <CategoryView lang={lang} dict={dict} params={params} searchParams={searchParams} />
+        <SectionTour id="category" steps={dict.tours.sections.category} />
       </Suspense>
     </div>
   );
@@ -93,7 +95,7 @@ async function CategoryView({
         <span className="truncate">{space.name}</span>
       </Link>
 
-      <nav aria-label={dict.agreements.categoriesNav} className="-mx-4 overflow-x-auto px-4">
+      <nav data-tour="categoryNav" aria-label={dict.agreements.categoriesNav} className="-mx-4 overflow-x-auto px-4">
         <ul className="flex w-max gap-2">
           {AGREEMENT_CATEGORIES.map((c) => {
             const current = c === category;
@@ -121,7 +123,7 @@ async function CategoryView({
         </ul>
       </nav>
 
-      <header className="flex items-start gap-4">
+      <header data-tour="categoryHeader" className="flex items-start gap-4">
         <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", meta.chip)}>
           <Icon className="size-6" aria-hidden />
         </span>
@@ -160,7 +162,7 @@ async function CategoryView({
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-label={copy.label} className="flex flex-col gap-3">
           {externalsInUse.length > 0 && (
-            <nav aria-label={dict.externals.filterLabel} className="flex flex-wrap items-center gap-1.5">
+            <nav data-tour="categoryFilters" aria-label={dict.externals.filterLabel} className="flex flex-wrap items-center gap-1.5">
               <UserRound className="size-4 text-muted-foreground" aria-hidden />
               <span className="sr-only">{dict.externals.filterLabel}</span>
               <FilterChip href={`${spaceHref}/${slug}`} active={!activeExternal}>
@@ -179,7 +181,7 @@ async function CategoryView({
             </nav>
           )}
           {values.length > 0 && (
-            <nav aria-label={dict.values.filterLabel} className="flex flex-wrap items-center gap-1.5">
+            <nav data-tour="categoryFilters" aria-label={dict.values.filterLabel} className="flex flex-wrap items-center gap-1.5">
               <Sparkles className="size-4 text-muted-foreground" aria-hidden />
               <span className="sr-only">{dict.values.filterLabel}</span>
               <FilterChip href={`${spaceHref}/${slug}`} active={!activeValue}>
@@ -234,6 +236,7 @@ async function CategoryView({
 
         <aside
           id="new-agreement"
+          data-tour="categoryNew"
           aria-labelledby="new-agreement-title"
           className="scroll-mt-24 rounded-2xl border bg-card p-5 shadow-sm lg:sticky lg:top-20"
         >

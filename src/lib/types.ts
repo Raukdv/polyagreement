@@ -388,6 +388,26 @@ export function displayName(profile: ProfileSummary | null | undefined): string 
   return profile.email?.split("@")[0] ?? "—";
 }
 
+/** Sections with a step-by-step tutorial (walkthrough). */
+export const TOUR_IDS = [
+  "spaces",
+  "spaceNew",
+  "space",
+  "category",
+  "negotiated",
+  "people",
+  "map",
+  "links",
+  "values",
+  "review",
+  "invitations",
+  "profile",
+] as const;
+export type TourId = (typeof TOUR_IDS)[number];
+
+/** Tutorials already seen by the signed-in person, and whether they turned them off. */
+export type TourState = { seen: string[]; off: boolean };
+
 export const NOTIFICATION_TYPES = [
   "space_added",
   "agreement_added",

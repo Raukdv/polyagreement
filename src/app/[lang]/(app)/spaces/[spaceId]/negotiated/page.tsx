@@ -10,6 +10,7 @@ import { getI18n } from "@/i18n/server";
 import { getNegotiationLog, getSession, getSpace } from "@/lib/dal";
 import { categorySlug, displayName } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 export default async function NegotiatedPage({ params }: PageProps<"/[lang]/spaces/[spaceId]/negotiated">) {
   const { lang, dict } = await getI18n();
@@ -18,6 +19,7 @@ export default async function NegotiatedPage({ params }: PageProps<"/[lang]/spac
     <div className="flex flex-col gap-6">
       <Suspense fallback={<NegotiatedSkeleton />}>
         <NegotiatedView lang={lang} dict={dict} params={params} />
+        <SectionTour id="negotiated" steps={dict.tours.sections.negotiated} />
       </Suspense>
     </div>
   );
@@ -73,7 +75,7 @@ async function NegotiatedView({
           {t.empty}
         </p>
       ) : (
-        <ol className="flex flex-col gap-4">
+        <ol data-tour="negotiatedList" className="flex flex-col gap-4">
           {entries.map((entry) => (
             <li key={entry.id} className="rounded-2xl border border-l-4 border-l-rb-green-300 bg-card p-4 shadow-sm">
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">

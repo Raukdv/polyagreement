@@ -12,6 +12,7 @@ import { getI18n } from "@/i18n/server";
 import { getSession, getSpace } from "@/lib/dal";
 import { categorySlug } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 const EXCERPT_MAX = 280;
 
@@ -22,6 +23,7 @@ export default async function LinksPage({ params }: PageProps<"/[lang]/spaces/[s
     <div className="flex flex-col gap-6">
       <Suspense fallback={<LinksSkeleton />}>
         <LinksView lang={lang} dict={dict} params={params} />
+        <SectionTour id="links" steps={dict.tours.sections.links} />
       </Suspense>
     </div>
   );
@@ -84,9 +86,11 @@ async function LinksView({
         <p className="rounded-2xl border border-dashed bg-card p-4 text-sm text-muted-foreground">{t.empty}</p>
       ) : (
         <>
-          <LinksDiagram nodes={nodes} edges={edges} copy={{ links: t, agreements: dict.agreements }} />
+          <div data-tour="linksDiagram">
+            <LinksDiagram nodes={nodes} edges={edges} copy={{ links: t, agreements: dict.agreements }} />
+          </div>
 
-          <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
+          <section data-tour="linksList" className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
             <h2 className="font-medium">
               {t.label} <span className="text-muted-foreground">· {edges.length}</span>
             </h2>

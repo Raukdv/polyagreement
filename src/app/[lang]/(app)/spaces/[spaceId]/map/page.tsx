@@ -12,6 +12,7 @@ import { getSession, getSpace } from "@/lib/dal";
 import { hueFor } from "@/lib/rainbow";
 import { BOND_GROUPS, displayName, type BondGroup, type BondType } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 const GROUP_OF = new Map<BondType, BondGroup>(
   BOND_GROUPS.flatMap((g) => g.keys.map((key) => [key, g.group] as [BondType, BondGroup])),
@@ -24,6 +25,7 @@ export default async function MapPage({ params }: PageProps<"/[lang]/spaces/[spa
     <div className="flex flex-col gap-6">
       <Suspense fallback={<MapSkeleton />}>
         <MapView lang={lang} dict={dict} params={params} />
+        <SectionTour id="map" steps={dict.tours.sections.map} />
       </Suspense>
     </div>
   );
@@ -142,7 +144,7 @@ async function MapView({
       <RelationshipMap nodes={nodes} edges={edges} copy={{ map: t, bonds: dict.bonds }} />
 
       {edges.length > 0 && (
-        <section className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
+        <section data-tour="mapList" className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
           <h2 className="font-medium">
             {t.listTitle} <span className="text-muted-foreground">· {edges.length}</span>
           </h2>

@@ -33,6 +33,7 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
    - `20270106000000_agreement_visibility.sql` (agreements visible to the whole space or only to the people involved; notices for people added, leaving or removed, edits, deletions by the space owner, «affects»/values changes and withdrawn proposals)
    - `20270107000000_space_invitations.sql` (invitations: any member invites by email or with a single-use link that expires in 7 days; the person accepts or declines; the direct add `add_space_member` is dropped)
    - `20270108000000_invitations_existing_accounts.sql` (an email invitation goes to the account that had the address when inviting; people without an account get a link)
+   - `20270109000000_user_tours.sql` (step-by-step tutorial per section: seen sections and "don't show again" kept per account, readable only by that person)
 3. **Authentication → URL Configuration**
    - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.

@@ -83,6 +83,7 @@ export function AgreementItem({
   return (
     <li
       id={`agreement-${agreement.id}`}
+      data-tour="agreement"
       className={cn(
         "scroll-mt-24 rounded-2xl border border-l-4 bg-card p-4 shadow-sm transition-shadow target:ring-3 target:ring-ring/50",
         accent,
@@ -136,73 +137,85 @@ export function AgreementItem({
         </div>
       )}
       {showNegotiation && !editing && (
-        <AgreementNegotiation
-          lang={lang}
-          agreement={agreement}
-          members={members}
-          currentUserId={currentUserId}
-          copy={copy}
-        />
+        <div data-tour="agreementNegotiation">
+          <AgreementNegotiation
+            lang={lang}
+            agreement={agreement}
+            members={members}
+            currentUserId={currentUserId}
+            copy={copy}
+          />
+        </div>
       )}
       {agreement.category === "base" && !editing && (
-        <PrincipleValues
+        <div data-tour="agreementValues">
+          <PrincipleValues
+            lang={lang}
+            agreement={agreement}
+            spaceId={agreement.space_id}
+            customTags={customTags}
+            members={members}
+            currentUserId={currentUserId}
+            copy={copy.values}
+          />
+        </div>
+      )}
+      <div data-tour="agreementPeople">
+        <AgreementParticipants
           lang={lang}
           agreement={agreement}
-          spaceId={agreement.space_id}
-          customTags={customTags}
           members={members}
           currentUserId={currentUserId}
-          copy={copy.values}
+          canManage={isAuthor || ownerManages}
+          canAdd={isAuthor || (wholeSpace && (isOwner || isParticipant))}
+          badge={
+            <VisibilityBadge
+              visibility={agreement.visibility}
+              label={copy.agreements.visibility[agreement.visibility]}
+              hint={copy.agreements.visibilityBadge[agreement.visibility]}
+            />
+          }
+          copy={copy}
         />
-      )}
-      <AgreementParticipants
-        lang={lang}
-        agreement={agreement}
-        members={members}
-        currentUserId={currentUserId}
-        canManage={isAuthor || ownerManages}
-        canAdd={isAuthor || (wholeSpace && (isOwner || isParticipant))}
-        badge={
-          <VisibilityBadge
-            visibility={agreement.visibility}
-            label={copy.agreements.visibility[agreement.visibility]}
-            hint={copy.agreements.visibilityBadge[agreement.visibility]}
-          />
-        }
-        copy={copy}
-      />
-      <AgreementExternals
-        lang={lang}
-        agreement={agreement}
-        externals={externals}
-        canEdit={isAuthor || isParticipant || ownerManages}
-        copy={copy}
-      />
-      <AgreementLinks
-        lang={lang}
-        agreement={agreement}
-        agreements={allAgreements}
-        links={links}
-        currentUserId={currentUserId}
-        isOwner={isOwner}
-        copy={copy}
-      />
-      {involved ? (
-        <AgreementNotes
+      </div>
+      <div data-tour="agreementExternals">
+        <AgreementExternals
           lang={lang}
-          agreementId={agreement.id}
-          wholeSpace={!takesParticipants(agreement.category)}
-          notes={agreement.notes}
+          agreement={agreement}
+          externals={externals}
+          canEdit={isAuthor || isParticipant || ownerManages}
+          copy={copy}
+        />
+      </div>
+      <div data-tour="agreementLinks">
+        <AgreementLinks
+          lang={lang}
+          agreement={agreement}
+          agreements={allAgreements}
+          links={links}
           currentUserId={currentUserId}
           isOwner={isOwner}
           copy={copy}
         />
-      ) : (
-        <p className="mt-2 flex items-center gap-1.5 border-t pt-2 text-xs text-muted-foreground">
-          <Lock className="size-3.5" aria-hidden />
-          {copy.participants.notesLocked}
-        </p>
-      )}
+      </div>
+      <div data-tour="agreementNotes">
+        {involved ? (
+          <AgreementNotes
+            lang={lang}
+            agreementId={agreement.id}
+            wholeSpace={!takesParticipants(agreement.category)}
+            notes={agreement.notes}
+            currentUserId={currentUserId}
+            isOwner={isOwner}
+            copy={copy}
+          />
+        ) : (
+          <p className="mt-2 flex items-center gap-1.5 border-t pt-2 text-xs text-muted-foreground">
+            <Lock className="size-3.5" aria-hidden />
+            {copy.participants.notesLocked}
+          </p>
+        )}
+      </div>
     </li>
   );
 }

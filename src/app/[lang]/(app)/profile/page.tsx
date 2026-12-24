@@ -6,6 +6,8 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { getProfileSettings } from "@/lib/dal";
+import { SectionTour } from "@/components/tours/tour-provider";
+import { ToursSettings } from "@/components/profile/tours-settings";
 
 export default async function ProfilePage() {
   const { lang, dict } = await getI18n();
@@ -18,6 +20,7 @@ export default async function ProfilePage() {
       </div>
       <Suspense fallback={<ProfileSkeleton />}>
         <Profile lang={lang} dict={dict} />
+        <SectionTour id="profile" steps={dict.tours.sections.profile} />
       </Suspense>
     </div>
   );
@@ -27,13 +30,20 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const profile = await getProfileSettings(lang);
   return (
     <div className="flex flex-col gap-6">
-      <ProfileForm
-        lang={lang}
-        profile={profile}
-        copy={{ profile: dict.profile, auth: dict.auth, common: dict.common }}
-      />
-      <EmailForm lang={lang} email={profile.email} pendingEmail={profile.pending_email} copy={dict.profile} />
-      <PasswordForm lang={lang} copy={dict.password} />
+      <div data-tour="profileForm">
+        <ProfileForm
+          lang={lang}
+          profile={profile}
+          copy={{ profile: dict.profile, auth: dict.auth, common: dict.common }}
+        />
+      </div>
+      <div data-tour="profileEmail">
+        <EmailForm lang={lang} email={profile.email} pendingEmail={profile.pending_email} copy={dict.profile} />
+      </div>
+      <div data-tour="profilePassword">
+        <PasswordForm lang={lang} copy={dict.password} />
+      </div>
+      <ToursSettings copy={dict.tours.settings} error={dict.errors.generic} />
     </div>
   );
 }

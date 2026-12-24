@@ -6,27 +6,36 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { GuideLink } from "@/components/public-header";
 import { SubmitButton } from "@/components/submit-button";
+import { TourButton, TourHydrator, TourProvider } from "@/components/tours/tour-provider";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { logout } from "@/lib/actions/auth";
-import { getMyProfile, getNotifications } from "@/lib/dal";
+import { getMyProfile, getNotifications, getTourState } from "@/lib/dal";
 import { displayName } from "@/lib/types";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { lang, dict } = await getI18n();
 
   return (
-    <>
+    <TourProvider lang={lang} copy={dict.tours.ui}>
+      <Suspense fallback={null}>
+        <TourState lang={lang} />
+      </Suspense>
       <header className="sticky top-0 z-30 bg-background/85 backdrop-blur">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Brand href={`/${lang}/spaces`} name={dict.common.appName} />
+          <Brand href={`/${lang}/spaces`} name={dict.common.appName} compact />
           <div className="flex items-center gap-2">
-            <GuideLink lang={lang} label={dict.common.guide} />
+            <span data-tour="headerGuide" className="flex">
+              <GuideLink lang={lang} label={dict.common.guide} />
+            </span>
             <LanguageSwitcher lang={lang} label={dict.common.language} />
-            <Suspense fallback={<div className="size-8 animate-pulse rounded-lg bg-muted" />}>
-              <NotificationsMenu lang={lang} dict={dict} />
-            </Suspense>
+            <TourButton label={dict.tours.ui.replay} />
+            <span data-tour="headerBell" className="flex">
+              <Suspense fallback={<div className="size-8 animate-pulse rounded-lg bg-muted" />}>
+                <NotificationsMenu lang={lang} dict={dict} />
+              </Suspense>
+            </span>
             <Suspense fallback={<div className="h-7 w-20 animate-pulse rounded-lg bg-muted" />}>
               <UserMenu lang={lang} dict={dict} />
             </Suspense>
@@ -35,8 +44,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div aria-hidden className="h-0.5 bg-rainbow opacity-70" />
       </header>
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-16">{children}</main>
-    </>
+    </TourProvider>
   );
+}
+
+async function TourState({ lang }: { lang: Locale }) {
+  const state = await getTourState(lang);
+  return <TourHydrator state={state} />;
 }
 
 async function NotificationsMenu({ lang, dict }: { lang: Locale; dict: Dictionary }) {

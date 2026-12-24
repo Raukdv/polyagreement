@@ -10,6 +10,7 @@ import { getI18n } from "@/i18n/server";
 import { getMyInvitations, getSpaces } from "@/lib/dal";
 import { RAINBOW, hueFor } from "@/lib/rainbow";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 export default async function SpacesPage() {
   const { lang, dict } = await getI18n();
@@ -21,7 +22,7 @@ export default async function SpacesPage() {
           <h1 className="text-2xl font-semibold tracking-tight">{dict.spaces.title}</h1>
           <p className="text-sm text-muted-foreground">{dict.spaces.subtitle}</p>
         </div>
-        <Link href={`/${lang}/spaces/new`} className={buttonVariants()}>
+        <Link href={`/${lang}/spaces/new`} className={buttonVariants()} data-tour="spacesNew">
           <Plus aria-hidden />
           {dict.spaces.createTitle}
         </Link>
@@ -33,6 +34,7 @@ export default async function SpacesPage() {
 
       <Suspense fallback={<ListSkeleton />}>
         <SpaceList lang={lang} dict={dict} />
+        <SectionTour id="spaces" steps={dict.tours.sections.spaces} />
       </Suspense>
     </div>
   );
@@ -49,6 +51,7 @@ async function InvitationsBanner({ lang, dict }: { lang: Locale; dict: Dictionar
   return (
     <Link
       href={`/${lang}/invitations`}
+      data-tour="spacesInvites"
       className="group flex items-center gap-3 rounded-2xl border border-rb-violet-200 bg-rb-violet-50 px-4 py-3 transition outline-none hover:border-rb-violet-300 focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-rb-violet-100 text-rb-violet-700">
@@ -85,7 +88,7 @@ async function SpaceList({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   }
 
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul data-tour="spacesList" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {spaces.map((space) => {
         const hue = RAINBOW[hueFor(space.id)];
         return (

@@ -162,7 +162,7 @@ export function NewSpaceWizard({
     >
       <input type="hidden" name="lang" value={lang} />
 
-      <ol className="grid grid-cols-3 gap-2" aria-label={t.progress}>
+      <ol data-tour="wizardProgress" className="grid grid-cols-3 gap-2" aria-label={t.progress}>
         {t.steps.map((label, index) => {
           const done = index < step;
           const current = index === step;

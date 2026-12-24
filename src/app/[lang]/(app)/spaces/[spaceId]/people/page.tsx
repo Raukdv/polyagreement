@@ -14,6 +14,7 @@ import { getI18n } from "@/i18n/server";
 import { getSession, getSpace, getSpaceInvitations } from "@/lib/dal";
 import { displayName, EXTERNAL_PEOPLE_MAX } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 export default async function PeoplePage({ params }: PageProps<"/[lang]/spaces/[spaceId]/people">) {
   const { lang, dict } = await getI18n();
@@ -22,6 +23,7 @@ export default async function PeoplePage({ params }: PageProps<"/[lang]/spaces/[
     <div className="flex flex-col gap-6">
       <Suspense fallback={<PeopleSkeleton />}>
         <PeopleView lang={lang} dict={dict} params={params} />
+        <SectionTour id="people" steps={dict.tours.sections.people} />
       </Suspense>
     </div>
   );
@@ -78,7 +80,7 @@ async function PeopleView({
           <h1 className="text-2xl font-semibold tracking-tight">{dict.members.title}</h1>
           <p className="text-sm text-muted-foreground">{dict.members.pageHint}</p>
         </div>
-        <Link href={`${spaceHref}/map`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+        <Link href={`${spaceHref}/map`} className={buttonVariants({ variant: "outline", size: "sm" })} data-tour="peopleMap">
           <Network aria-hidden />
           {dict.members.openMap}
         </Link>
@@ -89,9 +91,11 @@ async function PeopleView({
           <h2 id="members-title" className="font-medium">
             {dict.members.inSpace} <span className="text-muted-foreground">· {space.members.length}</span>
           </h2>
-          <InvitePopover lang={lang} spaceId={space.id} copy={dict.invitations} />
+          <div data-tour="peopleInvite">
+            <InvitePopover lang={lang} spaceId={space.id} copy={dict.invitations} />
+          </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div data-tour="peopleMembers" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {members.map((member) => (
             <MemberCard
               key={member.user_id}
@@ -118,7 +122,7 @@ async function PeopleView({
         isOwner={isOwner}
       />
 
-      <section aria-labelledby="externals-title" className="flex flex-col gap-3">
+      <section data-tour="peopleExternals" aria-labelledby="externals-title" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="externals-title" className="font-medium">

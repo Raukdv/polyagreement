@@ -4,6 +4,7 @@ import { NewSpaceWizard } from "@/components/spaces/create-space-form";
 import { buttonVariants } from "@/components/ui/button";
 import { getI18n } from "@/i18n/server";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 export default async function NewSpacePage() {
   const { lang, dict } = await getI18n();
@@ -28,9 +29,10 @@ export default async function NewSpacePage() {
         </div>
       </header>
 
-      <div className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
+      <div data-tour="wizardForm" className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
         <NewSpaceWizard lang={lang} copy={dict.spaces} common={dict.common} />
       </div>
+      <SectionTour id="spaceNew" steps={dict.tours.sections.spaceNew} />
     </div>
   );
 }

@@ -42,6 +42,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 - [ ] IA que sugiera enlaces entre acuerdos (p. ej. un límite que parece nacer de un principio). Investigación en NOTES.md → «Enlaces entre acuerdos».
 - [ ] Generar tipos de Supabase (`supabase gen types`) para quitar los casts de `dal.ts`.
 - [ ] Revisión visual en móvil (guides/design-ui-rules.md).
+- [ ] **Tutorial paso a paso (walkthrough) en cada sección** (pedido 2026-12-23): para gente nueva, un recorrido guiado que resalta cada parte de la pantalla y explica qué hace (Espacios, Nuevo espacio, el espacio con sus 4 categorías, negociación y Negociados, Personas con invitaciones, vínculos y externas, Mapa, enlaces entre acuerdos, visibilidad y notas, recordatorios, IA, PDF, avisos, Invitaciones, Perfil). Sale solo la primera vez; casilla «No mostrar más»; siempre hay un botón visible para volver a verlo. Por decidir: guardar «visto» por cuenta (BD, sirve en todos los dispositivos) o solo en el navegador; librería o componente propio (Popover de Base UI); es/en; respetar «reducir movimiento» y móvil.
 - [ ] **Planear app móvil (APK Android):** elegir camino (PWA instalable → APK con TWA/Bubblewrap, Capacitor o app nativa), avisos push y si se publica en Google Play. Opciones en NOTES.md → «App móvil».
 - [ ] Para después (pospuesto por el usuario 2026-12-23): activar *Confirm email* en Supabase Auth con SMTP propio (Resend), para que nadie registre un correo ajeno. Gasta la cuota de Resend (100/día).
 

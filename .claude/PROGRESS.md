@@ -2,6 +2,15 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Nueva portada
+
+- Decisiones del usuario: mantener el estilo del inicio y las tarjetas de categorías; imagen animada = mini mapa de vínculos; movimiento sutil; secciones = «Cómo funciona» + categorías (más inicio y llamada final).
+- `src/app/[lang]/page.tsx`: inicio en dos columnas (texto + `HeroMap`), «Cómo funciona» (3 pasos: crear espacio, escribir acuerdos con a quién afectan y quién los ve, revisar/renegociar con votos, recordatorios y PDF), «Cuatro tipos de acuerdo» (cada tarjeta con ejemplo y enlace a su tarjeta en la guía, `#guide-<categoría>`; anclas nuevas en `guide/page.tsx`) y llamada final (Crear cuenta / Leer la guía). Sigue estática (○).
+- `components/landing/`: `hero-map.tsx` (SVG del servidor con personas inventadas Alex, Sam, Kai, Río y Noa sin cuenta; mismo aspecto que el mapa real: inicial en círculo de color, persona externa punteada, color de línea por grupo con `GROUP_COLOR`, etiquetas de `dict.bonds.labels`, leyenda; `role="img"` con descripción completa), `reveal.tsx` (aparece al hacer scroll con IntersectionObserver; solo oculta lo que empieza bajo el pliegue y solo tras hidratar, así nada queda oculto si falla el JS), `parallax-backdrop.tsx` (4 manchas de color con velocidad propia `--depth`; un listener pasivo + rAF escribe `--parallax`).
+- `globals.css`: bloque «Landing motion»; todo lo que se mueve va dentro de `prefers-reduced-motion: no-preference` (entrada del inicio, reveal, parallax, deriva de manchas, mapa: nodos aparecen y flotan, líneas se dibujan, etiquetas aparecen).
+- Textos nuevos `landing.*` en es/en.
+- Pruebas: tsc, lint y `next build` OK; capturas con Edge headless a 1280 px y 390 px (iframe, porque headless no baja de 496 px): sin desbordes; con «reducir movimiento» todo estático y visible; por CDP: al cargar 6 bloques bajo el pliegue ocultos, tras bajar 0 ocultos y `--parallax` actualizado, sin scroll horizontal; con «reducir movimiento» nada se oculta ni hay parallax.
+
 ## 2026-12-23 — Guía pública (bloque E)
 
 - Decisiones del usuario: página «Guía» + enlaces en contexto; pública; todos los temas; tarjetas con «Leer más» y fuentes al final. Pidió investigar con cuidado y usar información lo más aceptada posible.

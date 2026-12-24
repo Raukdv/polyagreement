@@ -72,6 +72,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 ## Pruebas para la próxima tanda (el usuario las dejó para después, 2026-12-22)
 
 - [ ] Visibilidad (bloque D) con 3 cuentas: B crea un negociable «Solo personas involucradas» con C → el creador del espacio no lo ve (ni en el mapa, enlaces, PDF ni historial); C no ve el «+» de añadir personas; B añade a D → C recibe «añadió a…»; B edita → C y D reciben «editó»; D se sale → B y C reciben «se salió»; B quita a C → C recibe «te quitó» con el título.
+- [ ] Nueva portada: revisar en el móvil real y en Firefox (animación del mapa, aparición al bajar, parallax suave) y con «reducir movimiento» activado en el sistema.
 - [ ] Revisión con IA: diff limpio (comas solo resaltadas), "Corregir este acuerdo" → "Aplicar" en un negociable con detalle largo.
 - [x] Negociación con 2 cuentas: la cuenta B cambia título/detalles y envía → la cuenta A ve aviso en campana, «1 por revisar» en Negociables y el recuadro «Propuesta en revisión» con Aceptar/Rechazar.
 - [x] Contador de detalles: visto en producción (1293 / 4000 en amarillo, 0 / 500 en nuevo acuerdo).

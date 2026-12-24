@@ -44,7 +44,7 @@ export const es: TemplateTexts = {
         },
         pause: {
           title: "Si una discusión sube de tono, me tomo una pausa",
-          details: "Retomo la conversación cuando haya calma, dentro de las siguientes 24 horas.",
+          details: "Al menos 20 minutos para calmarme; retomo la conversación dentro de las siguientes 24 horas.",
         },
         aloneTime: {
           title: "Necesito tiempo a solas",
@@ -128,7 +128,7 @@ export const es: TemplateTexts = {
         },
         noVeto: {
           title: "Nadie decide por quien no está en la conversación",
-          details: "Sin vetos ni reglas impuestas a quien no participó en el acuerdo.",
+          details: "Ni vetos ni reglas que afecten a alguien sin que esa persona lo sepa y pueda opinar.",
         },
         jealousy: {
           title: "Si siento celos, pido hablarlo en lugar de prohibir",
@@ -230,7 +230,7 @@ export const es: TemplateTexts = {
         },
         decisions: {
           title: "Cómo tomamos decisiones importantes",
-          details: "Por consenso, por mayoría o con alguien que tiene la última palabra en cada tema.",
+          details: "Por consenso, por mayoría o con alguien que tiene la última palabra en cada tema, y cómo desempatamos.",
         },
         monthly: {
           title: "Reunión mensual de socios",
@@ -264,7 +264,7 @@ export const es: TemplateTexts = {
         },
         scope: {
           title: "Alcance del trabajo",
-          details: "Qué incluye y qué no. Lo que quede fuera se cotiza aparte.",
+          details: "Qué incluye y qué no. Los cambios de alcance se acuerdan por escrito y se cotizan aparte.",
         },
         revisions: {
           title: "Rondas de cambios incluidas",
@@ -276,11 +276,11 @@ export const es: TemplateTexts = {
         },
         deliveries: {
           title: "Calendario de entregas",
-          details: "Fecha de cada entrega y qué pasa si alguien necesita moverla.",
+          details: "Fecha de cada entrega. Si los comentarios llegan tarde, la entrega se corre los mismos días.",
         },
         payments: {
           title: "Pagos según lo acordado",
-          details: "Montos, fechas y forma de pago por escrito; un retraso se avisa antes de la fecha.",
+          details: "Montos, fechas, forma de pago y qué pasa si hay retraso, por escrito; mejor en un contrato.",
         },
         confidentiality: {
           title: "Confidencialidad de la información compartida",
@@ -318,7 +318,7 @@ export const es: TemplateTexts = {
         },
         confidential: {
           title: "Lo que se habla en las sesiones es confidencial",
-          details: "No se comparte con terceros sin permiso.",
+          details: "No se comparte con terceros sin permiso de ambas partes.",
         },
         notice: {
           title: "Si no puedo asistir, aviso con 24 horas de antelación",
@@ -382,7 +382,7 @@ export const es: TemplateTexts = {
         },
         communication: {
           title: "Cómo nos comunicamos sobre la crianza",
-          details: "Un canal para lo práctico (agenda, salud, escuela) y una reunión periódica para lo demás.",
+          details: "Un canal escrito para lo práctico (agenda, salud, escuela) y una reunión periódica para lo demás.",
         },
         expenses: {
           title: "Gastos de crianza",
@@ -394,7 +394,7 @@ export const es: TemplateTexts = {
         },
         bigDecisions: {
           title: "Las decisiones importantes de salud y escuela se toman en conjunto",
-          details: "Ninguna parte las toma sola, salvo una emergencia.",
+          details: "Ninguna parte las toma sola, salvo una emergencia. Si hay un convenio o una resolución judicial, manda lo que diga.",
         },
         messengers: {
           title: "No uso a las hijas y los hijos como mensajeros",
@@ -416,7 +416,7 @@ export const es: TemplateTexts = {
         },
         shifts: {
           title: "Turnos de cuidado",
-          details: "Quién acompaña cada día o semana, y cómo se cubren los imprevistos.",
+          details: "Según la cercanía y el tiempo de cada quien; quien vive lejos puede llevar trámites o cuentas. Y cómo cubrimos imprevistos.",
         },
         expenses: {
           title: "Gastos del cuidado",
@@ -454,7 +454,7 @@ export const es: TemplateTexts = {
         },
         assembly: {
           title: "Asamblea mensual",
-          details: "Orden del día compartido antes y un acta breve después.",
+          details: "Orden del día compartido antes y un acta breve después. Revisamos los acuerdos cuando entra gente nueva.",
         },
         rotation: {
           title: "Rotación de tareas",
@@ -500,7 +500,7 @@ export const es: TemplateTexts = {
         },
         integrity: {
           title: "Nadie presenta el trabajo de otra persona como propio",
-          details: "Estudiamos juntos; las entregas individuales son de cada quien.",
+          details: "Seguimos las reglas de colaboración de cada curso; las entregas individuales son de cada quien.",
         },
         unprepared: {
           title: "Si no preparé mi parte, aviso antes de la sesión",
@@ -514,7 +514,7 @@ export const es: TemplateTexts = {
       items: {
         talk: {
           title: "Resolvemos las diferencias hablando",
-          details: "Primero en persona, antes de escalar el problema.",
+          details: "Primero en persona; si no se resuelve, buscamos mediación antes de escalar.",
         },
         commonAreas: {
           title: "Las zonas comunes son de todas las personas",
@@ -522,7 +522,7 @@ export const es: TemplateTexts = {
         },
         noise: {
           title: "Horario de ruido",
-          details: "Obras, música y fiestas, dentro del horario acordado.",
+          details: "Obras, música y fiestas, dentro del horario acordado y de las normas locales.",
         },
         bookings: {
           title: "Uso de las zonas comunes",

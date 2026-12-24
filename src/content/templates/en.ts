@@ -44,7 +44,7 @@ export const en: TemplateTexts = {
         },
         pause: {
           title: "If an argument gets heated, I take a break",
-          details: "I come back to the conversation once things are calm, within 24 hours.",
+          details: "At least 20 minutes to calm down; I come back to the conversation within 24 hours.",
         },
         aloneTime: {
           title: "I need time on my own",
@@ -128,7 +128,7 @@ export const en: TemplateTexts = {
         },
         noVeto: {
           title: "Nobody decides for someone who isn't in the conversation",
-          details: "No vetoes and no rules imposed on people who weren't part of the agreement.",
+          details: "No vetoes or rules that affect someone unless that person knows about them and has a say.",
         },
         jealousy: {
           title: "If I feel jealous, I ask to talk instead of forbidding things",
@@ -230,7 +230,7 @@ export const en: TemplateTexts = {
         },
         decisions: {
           title: "How we make big decisions",
-          details: "By consensus, by majority or with someone who has the final say on each topic.",
+          details: "By consensus, by majority or with someone who has the final say on each topic, and how we break ties.",
         },
         monthly: {
           title: "Monthly partners' meeting",
@@ -264,7 +264,7 @@ export const en: TemplateTexts = {
         },
         scope: {
           title: "Scope of work",
-          details: "What's included and what isn't. Anything outside it is quoted separately.",
+          details: "What's included and what isn't. Scope changes are agreed in writing and quoted separately.",
         },
         revisions: {
           title: "Included rounds of changes",
@@ -276,11 +276,11 @@ export const en: TemplateTexts = {
         },
         deliveries: {
           title: "Delivery schedule",
-          details: "The date of each delivery and what happens if someone needs to move it.",
+          details: "The date of each delivery. If feedback arrives late, the delivery moves by the same number of days.",
         },
         payments: {
           title: "Payments as agreed",
-          details: "Amounts, dates and payment method in writing; any delay is flagged before the due date.",
+          details: "Amounts, dates, payment method and what happens if a payment is late, in writing; ideally in a contract.",
         },
         confidentiality: {
           title: "Confidentiality of shared information",
@@ -318,7 +318,7 @@ export const en: TemplateTexts = {
         },
         confidential: {
           title: "What we discuss in sessions is confidential",
-          details: "It isn't shared with others without permission.",
+          details: "It isn't shared with others without both people's permission.",
         },
         notice: {
           title: "If I can't attend, I give 24 hours' notice",
@@ -382,7 +382,7 @@ export const en: TemplateTexts = {
         },
         communication: {
           title: "How we communicate about parenting",
-          details: "One channel for practical matters (schedule, health, school) and a regular meeting for everything else.",
+          details: "One written channel for practical matters (schedule, health, school) and a regular meeting for everything else.",
         },
         expenses: {
           title: "Child-related expenses",
@@ -394,7 +394,7 @@ export const en: TemplateTexts = {
         },
         bigDecisions: {
           title: "Big health and school decisions are made together",
-          details: "Neither of us makes them alone, except in an emergency.",
+          details: "Neither of us makes them alone, except in an emergency. If there is a court order or legal agreement, it comes first.",
         },
         messengers: {
           title: "I don't use the children as messengers",
@@ -416,7 +416,7 @@ export const en: TemplateTexts = {
         },
         shifts: {
           title: "Care shifts",
-          details: "Who's with them each day or week, and how unexpected gaps are covered.",
+          details: "Based on how close and how free each of us is; whoever lives far away can handle paperwork or bills. And how we cover gaps.",
         },
         expenses: {
           title: "Care expenses",
@@ -454,7 +454,7 @@ export const en: TemplateTexts = {
         },
         assembly: {
           title: "Monthly assembly",
-          details: "A shared agenda beforehand and short minutes afterwards.",
+          details: "A shared agenda beforehand and short minutes afterwards. We revisit our agreements when new people join.",
         },
         rotation: {
           title: "Task rotation",
@@ -500,7 +500,7 @@ export const en: TemplateTexts = {
         },
         integrity: {
           title: "Nobody presents someone else's work as their own",
-          details: "We study together; individual assignments are each person's own.",
+          details: "We follow each course's collaboration rules; individual assignments are each person's own.",
         },
         unprepared: {
           title: "If I haven't prepared my part, I say so before the session",
@@ -514,7 +514,7 @@ export const en: TemplateTexts = {
       items: {
         talk: {
           title: "We settle differences by talking",
-          details: "In person first, before escalating.",
+          details: "In person first; if that doesn't work, we try mediation before escalating.",
         },
         commonAreas: {
           title: "Shared spaces belong to everyone",
@@ -522,7 +522,7 @@ export const en: TemplateTexts = {
         },
         noise: {
           title: "Noise hours",
-          details: "Building work, music and parties within the agreed hours.",
+          details: "Building work, music and parties within the agreed hours and local rules.",
         },
         bookings: {
           title: "Using shared spaces",

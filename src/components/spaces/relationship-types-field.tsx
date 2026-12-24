@@ -199,7 +199,7 @@ export function RelationshipTypesField({ kind, defaults, copy, onChange }: Props
                     type="button"
                     variant="ghost"
                     size="icon-xs"
-                    className="size-5 rounded-full"
+                    className="relative size-5 rounded-full after:absolute after:-inset-1 after:content-['']"
                     aria-label={removeLabel}
                     title={removeLabel}
                     onClick={() => update(types, custom.filter((c) => c !== label))}

@@ -36,7 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 <NotificationsMenu lang={lang} dict={dict} />
               </Suspense>
             </span>
-            <Suspense fallback={<div className="h-7 w-20 animate-pulse rounded-lg bg-muted" />}>
+            <Suspense fallback={<div className="h-8 w-16 animate-pulse rounded-lg bg-muted sm:w-28" />}>
               <UserMenu lang={lang} dict={dict} />
             </Suspense>
           </div>

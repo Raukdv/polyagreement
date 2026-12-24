@@ -290,6 +290,31 @@
 }
 
 /*
+ * Hero map labels. The SVG scales down to fit narrow screens, so its text
+ * grows there to stay readable (sizes are in SVG units, not screen pixels).
+ */
+.hm-name {
+  font-size: 13px;
+}
+.hm-name-muted {
+  font-size: 11.5px;
+}
+.hm-label {
+  font-size: 11px;
+}
+@media (max-width: 30rem) {
+  .hm-name {
+    font-size: 15px;
+  }
+  .hm-name-muted {
+    font-size: 13.5px;
+  }
+  .hm-label {
+    font-size: 13.5px;
+  }
+}
+
+/*
  * Tutorials (driver.js popovers), in the app's palette. The overlay and the
  * highlight come from driver.js; only the popover is restyled.
  */

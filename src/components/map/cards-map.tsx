@@ -57,13 +57,16 @@ function cardHeight(person: MapNode, rows: number) {
   return HEADER_H + (person.note ? NOTE_H : 0) + Math.max(rows, 1) * ROW_H + 10;
 }
 
-/** Left-to-right layered layout (dagre): members first, external people after the members they know. */
-export function layoutPositions(nodes: MapNode[], edges: MapEdge[], rowsOf: Map<string, Row[]>) {
+/**
+ * Layered layout (dagre): members first, external people after the members they know.
+ * Left to right, or top to bottom on a phone, where a wide map would shrink the cards to unreadable.
+ */
+export function layoutPositions(nodes: MapNode[], edges: MapEdge[], rowsOf: Map<string, Row[]>, vertical = false) {
   const g = new dagre.graphlib.Graph();
   g.setGraph({
-    rankdir: "LR",
+    rankdir: vertical ? "TB" : "LR",
     nodesep: 36,
-    ranksep: 140,
+    ranksep: vertical ? 72 : 140,
     marginx: 20,
     marginy: 20,
   });
@@ -179,6 +182,13 @@ const PersonCard = memo(function PersonCard({ data }: NodeProps<CardNode>) {
 
 const nodeTypes = { person: PersonCard };
 
+/** Phone-width screen. Only called in the browser: this view is loaded with ssr: false. */
+const isNarrow = () => window.matchMedia("(max-width: 639px)").matches;
+
+// On a phone the cards are stacked and their lines loop out to one side:
+// no zooming in past 1, so the loops stay inside the canvas.
+const fitOptions = () => ({ padding: 0.15, ...(isNarrow() ? { maxZoom: 1 } : {}) });
+
 type Props = {
   nodes: MapNode[];
   edges: MapEdge[];
@@ -214,7 +224,7 @@ function Flow({ nodes, edges, selected, onSelect, copy }: Props) {
   }, [nodes, edges, copy]);
 
   const buildNodes = useCallback((): CardNode[] => {
-    const positions = layoutPositions(nodes, edges, rowsOf);
+    const positions = layoutPositions(nodes, edges, rowsOf, isNarrow());
     return nodes.map((person) => ({
       id: person.id,
       type: "person",
@@ -287,7 +297,7 @@ function Flow({ nodes, edges, selected, onSelect, copy }: Props) {
 
   const relayout = () => {
     setCards(buildNodes());
-    requestAnimationFrame(() => void fitView({ padding: 0.15, duration: 300 }));
+    requestAnimationFrame(() => void fitView({ ...fitOptions(), duration: 300 }));
   };
 
   return (
@@ -301,7 +311,7 @@ function Flow({ nodes, edges, selected, onSelect, copy }: Props) {
       nodesConnectable={false}
       deleteKeyCode={null}
       fitView
-      fitViewOptions={{ padding: 0.15 }}
+      fitViewOptions={fitOptions()}
       minZoom={0.3}
       maxZoom={1.8}
       colorMode="light"

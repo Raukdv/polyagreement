@@ -236,7 +236,7 @@ export const es = {
     personal: "Datos personales",
     personalHint: "Así te verán las personas de tus espacios.",
     emailSection: "Correo electrónico",
-    emailSectionHint: "Lo usas para iniciar sesión y es como otras personas te añaden a un espacio.",
+    emailSectionHint: "Lo usas para iniciar sesión y es como otras personas te invitan a un espacio.",
     currentEmail: "Correo actual",
     newEmail: "Nuevo correo",
     confirmEmail: "Repite el nuevo correo",

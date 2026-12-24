@@ -12,7 +12,8 @@ type Props = { lang: Locale; label: string };
 
 const pill = (active: boolean) =>
   cn(
-    "rounded-full px-2 py-0.5 font-mono uppercase transition-colors",
+    // 24 px tall at least: comfortable to tap on a phone.
+    "inline-flex h-6 min-w-8 items-center justify-center rounded-full px-2 font-mono uppercase transition-colors",
     active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
   );
 

@@ -132,7 +132,7 @@ function ParticipantChip({
           <input type="hidden" name="lang" value={lang} />
           <input type="hidden" name="agreementId" value={agreementId} />
           <input type="hidden" name="userId" value={userId} />
-          <SubmitButton variant="ghost" size="icon-xs" className="size-5 rounded-full" aria-label={label} title={label}>
+          <SubmitButton variant="ghost" size="icon-xs" className="relative size-5 rounded-full after:absolute after:-inset-1 after:content-['']" aria-label={label} title={label}>
             <X aria-hidden />
           </SubmitButton>
         </form>

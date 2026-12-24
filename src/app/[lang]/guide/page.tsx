@@ -147,7 +147,7 @@ function Section({ section, guide }: { section: GuideSection; guide: GuideConten
       </div>
       <a
         href="#top"
-        className="inline-flex w-fit items-center gap-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+        className="inline-flex w-fit items-center gap-1 py-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
       >
         <ArrowUp className="size-3" aria-hidden />
         {guide.backToTop}
@@ -181,7 +181,7 @@ function Card({ card, guide }: { card: GuideCard; guide: GuideContent }) {
       )}
       {card.more && card.more.length > 0 && (
         <details className="group">
-          <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md py-0.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
             {guide.readMore}
             <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
           </summary>

@@ -31,11 +31,13 @@ export type HeroMapLabels = {
   friends: string;
 };
 
-type Edge = { from: string; to: string; group: BondGroup; label: keyof HeroMapLabels; external?: boolean };
+/** at: where the label sits along the line (0 = from, 1 = to); 0.5 by default. */
+type Edge = { from: string; to: string; group: BondGroup; label: keyof HeroMapLabels; external?: boolean; at?: number };
 
 const EDGES: Edge[] = [
   { from: "alex", to: "sam", group: "affective", label: "partner" },
-  { from: "alex", to: "rio", group: "affective", label: "romantic" },
+  // Off-centre so the long label clears "Alex" when the text grows on phones.
+  { from: "alex", to: "rio", group: "affective", label: "romantic", at: 0.6 },
   { from: "sam", to: "rio", group: "affective", label: "metamor" },
   { from: "alex", to: "kai", group: "family", label: "siblings" },
   { from: "kai", to: "sam", group: "professional", label: "businessPartners" },
@@ -126,7 +128,7 @@ export function HeroMap({
                 <text
                   y={R + 16}
                   textAnchor="middle"
-                  fontSize={person.hue ? 13 : 11.5}
+                  className={person.hue ? "hm-name" : "hm-name hm-name-muted"}
                   fontWeight={person.hue ? 500 : 400}
                   fill={person.hue ? "currentColor" : "var(--muted-foreground)"}
                   stroke="var(--card)"
@@ -147,15 +149,14 @@ export function HeroMap({
             return (
               <text
                 key={`${edge.from}-${edge.to}`}
-                x={(a.x + b.x) / 2}
-                y={(a.y + b.y) / 2 + 4}
+                x={a.x + (b.x - a.x) * (edge.at ?? 0.5)}
+                y={a.y + (b.y - a.y) * (edge.at ?? 0.5) + 4}
                 textAnchor="middle"
-                fontSize={11}
                 fill={GROUP_COLOR[edge.group]}
                 stroke="var(--card)"
                 strokeWidth={4}
                 paintOrder="stroke"
-                className="hm-fade"
+                className="hm-fade hm-label"
                 style={delay(EDGE_START + i * EDGE_STEP + 450)}
               >
                 {labels[edge.label]}

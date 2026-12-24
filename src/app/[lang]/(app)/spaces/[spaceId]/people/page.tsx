@@ -72,15 +72,20 @@ async function PeopleView({
         <span className="truncate">{space.name}</span>
       </Link>
 
-      <header className="flex flex-wrap items-start gap-4">
+      {/* On a phone the map button goes under the hint, so the hint keeps the full width. */}
+      <header className="grid grid-cols-[auto_1fr] items-start gap-x-4 gap-y-3 sm:grid-cols-[auto_1fr_auto]">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-rb-orange-100 text-rb-orange-700">
           <Users className="size-6" aria-hidden />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">{dict.members.title}</h1>
           <p className="text-sm text-muted-foreground">{dict.members.pageHint}</p>
         </div>
-        <Link href={`${spaceHref}/map`} className={buttonVariants({ variant: "outline", size: "sm" })} data-tour="peopleMap">
+        <Link
+          href={`${spaceHref}/map`}
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "col-start-2 justify-self-start sm:col-start-3")}
+          data-tour="peopleMap"
+        >
           <Network aria-hidden />
           {dict.members.openMap}
         </Link>

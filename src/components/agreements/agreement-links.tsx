@@ -145,7 +145,8 @@ function LinkChip({
   useActionToast(state);
   const anchor = `#agreement-${other.id}`;
   const label = `${copy.links.remove}: ${other.title}`;
-  const className = "max-w-[16rem] truncate underline-offset-4 hover:underline";
+  // -my-1 py-1: a 24 px tall tap target without making the chip taller.
+  const className = "-my-1 max-w-[16rem] truncate py-1 underline-offset-4 hover:underline";
   const meta = CATEGORY_META[other.category];
 
   return (
@@ -170,7 +171,7 @@ function LinkChip({
         <form action={action} className="contents">
           <input type="hidden" name="lang" value={lang} />
           <input type="hidden" name="linkId" value={link.id} />
-          <SubmitButton variant="ghost" size="icon-xs" className="size-5 rounded-full" aria-label={label} title={label}>
+          <SubmitButton variant="ghost" size="icon-xs" className="relative size-5 rounded-full after:absolute after:-inset-1 after:content-['']" aria-label={label} title={label}>
             <X aria-hidden />
           </SubmitButton>
         </form>

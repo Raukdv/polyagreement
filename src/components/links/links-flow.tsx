@@ -36,16 +36,26 @@ type CardData = {
   count: number;
   active: boolean;
   dim: boolean;
+  vertical: boolean;
 };
 type CardNode = Node<CardData, "agreement">;
 
 const CARD_W = 240;
 const CARD_H = 92;
 
-/** Left-to-right layers (dagre): principles first, what they give rise to after. */
-export function layoutPositions(nodes: LinkNode[], edges: LinkEdge[]) {
+/**
+ * Layers (dagre): principles first, what they give rise to after. Left to right,
+ * or top to bottom on a phone, where a wide diagram would shrink the cards to unreadable.
+ */
+export function layoutPositions(nodes: LinkNode[], edges: LinkEdge[], vertical = false) {
   const g = new dagre.graphlib.Graph();
-  g.setGraph({ rankdir: "LR", nodesep: 28, ranksep: 120, marginx: 20, marginy: 20 });
+  g.setGraph({
+    rankdir: vertical ? "TB" : "LR",
+    nodesep: 28,
+    ranksep: vertical ? 64 : 120,
+    marginx: 20,
+    marginy: 20,
+  });
   g.setDefaultEdgeLabel(() => ({}));
   for (const n of nodes) g.setNode(n.id, { width: CARD_W, height: CARD_H });
   for (const e of edges) {
@@ -66,7 +76,7 @@ export function layoutPositions(nodes: LinkNode[], edges: LinkEdge[]) {
 const hidden = { opacity: 0, width: 6, height: 6, minWidth: 0, minHeight: 0, border: 0 } as const;
 
 const AgreementCard = memo(function AgreementCard({ data }: NodeProps<CardNode>) {
-  const { node, categoryLabel, count, active, dim } = data;
+  const { node, categoryLabel, count, active, dim, vertical } = data;
   const meta = CATEGORY_META[node.category];
   const Icon = meta.icon;
 
@@ -87,8 +97,13 @@ const AgreementCard = memo(function AgreementCard({ data }: NodeProps<CardNode>)
       <p className="line-clamp-2 text-sm leading-snug font-medium break-words" title={node.title}>
         {node.title}
       </p>
-      <Handle type="target" position={Position.Left} isConnectable={false} style={hidden} />
-      <Handle type="source" position={Position.Right} isConnectable={false} style={hidden} />
+      <Handle type="target" position={vertical ? Position.Top : Position.Left} isConnectable={false} style={hidden} />
+      <Handle
+        type="source"
+        position={vertical ? Position.Bottom : Position.Right}
+        isConnectable={false}
+        style={hidden}
+      />
     </div>
   );
 });
@@ -113,7 +128,9 @@ function Flow({ nodes, edges, selected, onSelect, copy }: Props) {
   }, [edges]);
 
   const buildNodes = useCallback((): CardNode[] => {
-    const positions = layoutPositions(nodes, edges);
+    // Phone-width screen. This view is loaded with ssr: false, so window is there.
+    const vertical = window.matchMedia("(max-width: 639px)").matches;
+    const positions = layoutPositions(nodes, edges, vertical);
     return nodes.map((node) => ({
       id: node.id,
       type: "agreement",
@@ -124,6 +141,7 @@ function Flow({ nodes, edges, selected, onSelect, copy }: Props) {
         count: counts.get(node.id) ?? 0,
         active: false,
         dim: false,
+        vertical,
       },
     }));
   }, [nodes, edges, counts, copy]);

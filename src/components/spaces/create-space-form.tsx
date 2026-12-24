@@ -256,7 +256,7 @@ export function NewSpaceWizard({
         <Link
           href={`/${lang}/guide#${KIND_GUIDE[kind]}`}
           target="_blank"
-          className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          className="mt-2 inline-flex items-center gap-1 py-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
         >
           <BookOpen className="size-3.5" aria-hidden />
           {t.guideHint}

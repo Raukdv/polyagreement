@@ -57,7 +57,7 @@ export default async function LandingPage() {
             </div>
             <Link
               href={`/${lang}/guide`}
-              className="motion-rise w-fit text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+              className="motion-rise w-fit py-0.5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
               style={rise(320)}
             >
               {copy.guideLink}
@@ -143,7 +143,7 @@ export default async function LandingPage() {
                       <p className="text-sm text-muted-foreground">{label.hint}</p>
                     </div>
                     <p className={cn("mt-auto rounded-lg px-3 py-2 text-sm", meta.surface)}>
-                      <span className={cn("block font-mono text-[0.7rem] tracking-wide uppercase", meta.ink)}>
+                      <span className={cn("block font-mono text-xs tracking-wide uppercase", meta.ink)}>
                         {copy.exampleLabel}
                       </span>
                       {copy.examples[category]}
@@ -155,7 +155,7 @@ export default async function LandingPage() {
           </div>
           <Link
             href={`/${lang}/guide#agreements`}
-            className="w-fit text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            className="w-fit py-0.5 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
           >
             {copy.categoriesMore}
           </Link>

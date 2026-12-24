@@ -97,7 +97,7 @@ function TagChip({ lang, tagId, label, copy }: { lang: Locale; tagId: string; la
         <SubmitButton
           variant="ghost"
           size="icon-xs"
-          className="size-5 rounded-full hover:bg-rb-blue-100"
+          className="relative size-5 rounded-full hover:bg-rb-blue-100 after:absolute after:-inset-1 after:content-['']"
           aria-label={removeLabel}
           title={removeLabel}
         >

@@ -55,17 +55,19 @@ export function SpaceHeader({ lang, space, isOwner, copy }: Props) {
   }
 
   return (
-    <header className="flex items-start gap-3">
+    // On a phone the title, tags and description take the full width under the
+    // avatar and the actions; from sm up they sit between them.
+    <header className="grid grid-cols-[auto_1fr_auto] items-start gap-x-3 gap-y-3">
       <span
         aria-hidden
         className={cn(
-          "flex size-12 shrink-0 items-center justify-center rounded-2xl text-xl font-semibold uppercase",
+          "col-start-1 row-start-1 flex size-12 shrink-0 items-center justify-center rounded-2xl text-xl font-semibold uppercase",
           RAINBOW[hueFor(space.id)].chip,
         )}
       >
         {space.name.slice(0, 1)}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+      <div className="col-span-3 row-start-2 flex min-w-0 flex-col gap-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold tracking-tight break-words">{space.name}</h1>
           <Badge variant="secondary" className="font-mono text-[0.7rem] uppercase">
@@ -81,7 +83,7 @@ export function SpaceHeader({ lang, space, isOwner, copy }: Props) {
           <p className="max-w-2xl text-sm whitespace-pre-line text-muted-foreground">{space.description}</p>
         )}
       </div>
-      <div className="flex shrink-0 gap-1">
+      <div className="col-start-3 row-start-1 flex shrink-0 gap-1 self-center sm:self-start">
         {/* A plain link: the route answers with a file, not a page. */}
         <a
           href={`/${lang}/spaces/${space.id}/pdf`}

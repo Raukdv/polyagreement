@@ -238,7 +238,7 @@ export const en: Dictionary = {
     personal: "Personal details",
     personalHint: "This is how people in your spaces will see you.",
     emailSection: "Email",
-    emailSectionHint: "You sign in with it, and it's how people add you to a space.",
+    emailSectionHint: "You sign in with it, and it's how people invite you to a space.",
     currentEmail: "Current email",
     newEmail: "New email",
     confirmEmail: "Repeat the new email",

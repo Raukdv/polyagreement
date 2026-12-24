@@ -2,7 +2,7 @@
 
 import { Crown, LayoutGrid, Network, UserRound, X } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { GROUP_COLOR, type MapEdge, type MapNode } from "@/components/map/map-types";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -81,6 +81,33 @@ export function layout(nodes: MapNode[], edges: MapEdge[]): Map<string, Point> {
   return positions;
 }
 
+/**
+ * viewBox around the people actually drawn, with room for names and labels,
+ * so a small map is not lost in the middle of the full canvas.
+ */
+function fitBox(points: Point[]): string {
+  if (points.length === 0) return `0 0 ${W} ${H}`;
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const grow = (from: number, to: number, min: number) => {
+    const extra = Math.max(0, min - (to - from)) / 2;
+    return [from - extra, to + extra];
+  };
+  const [x0, x1] = grow(Math.min(...xs) - 90, Math.max(...xs) + 90, 360);
+  const [y0, y1] = grow(Math.min(...ys) - 40, Math.max(...ys) + 64, 260);
+  return `${x0} ${y0} ${x1 - x0} ${y1 - y0}`;
+}
+
+const NARROW = "(max-width: 639px)";
+const subscribeNarrow = (onChange: () => void) => {
+  const query = window.matchMedia(NARROW);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+/** Phone-width screen; false on the server and during hydration. */
+const useNarrow = () =>
+  useSyncExternalStore(subscribeNarrow, () => window.matchMedia(NARROW).matches, () => false);
+
 function short(name: string, max = 14) {
   return name.length > max ? `${name.slice(0, max - 1)}…` : name;
 }
@@ -97,6 +124,10 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
     [edges, hidden, showExternals],
   );
   const positions = useMemo(() => layout(visibleNodes, visibleEdges), [visibleNodes, visibleEdges]);
+  // On a phone: only the drawn area, and bigger text, or names end up a few pixels tall.
+  const narrow = useNarrow();
+  const viewBox = narrow ? fitBox([...positions.values()]) : `0 0 ${W} ${H}`;
+  const k = narrow ? 1.3 : 1;
   const nodeById = new Map(nodes.map((n) => [n.id, n]));
   const usedGroups = BOND_GROUPS.map((g) => g.group).filter((g) => edges.some((e) => e.group === g));
   const hasExternals = nodes.some((n) => n.kind === "external");
@@ -196,7 +227,7 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
         ) : (
           <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
             <svg
-              viewBox={`0 0 ${W} ${H}`}
+              viewBox={viewBox}
               role="img"
               aria-label={copy.map.title}
               className="h-auto w-full touch-manipulation select-none"
@@ -233,22 +264,22 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
                   const text = short(edge.label ?? copy.bonds.labels[edge.types[0]] ?? "", 22);
                   const more = edge.label ? edge.types.length : edge.types.length - 1;
                   const full = more > 0 ? `${text} +${more}` : text;
-                  const width = full.length * 6.2 + 14;
+                  const width = (full.length * 6.2 + 14) * k;
                   const x = (a.x + b.x) / 2;
                   const y = (a.y + b.y) / 2;
                   return (
                     <g key={edge.id} pointerEvents="none">
                       <rect
                         x={x - width / 2}
-                        y={y - 10}
+                        y={y - 10 * k}
                         width={width}
-                        height={20}
-                        rx={10}
+                        height={20 * k}
+                        rx={10 * k}
                         fill="var(--card)"
                         stroke={GROUP_COLOR[edge.group]}
                         strokeOpacity={0.5}
                       />
-                      <text x={x} y={y + 4} textAnchor="middle" fontSize={11} fill="currentColor">
+                      <text x={x} y={y + 4 * k} textAnchor="middle" fontSize={11 * k} fill="currentColor">
                         {full}
                       </text>
                     </g>
@@ -309,7 +340,7 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
                             x={p.x}
                             y={p.y + 5}
                             textAnchor="middle"
-                            fontSize={15}
+                            fontSize={15 * Math.min(k, 1.15)}
                             fontWeight={600}
                             fill={`var(--color-rb-${node.hue}-800)`}
                           >
@@ -334,9 +365,9 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
                       )}
                       <text
                         x={p.x}
-                        y={p.y + r + 16}
+                        y={p.y + r + 16 * k}
                         textAnchor="middle"
-                        fontSize={node.kind === "member" ? 13 : 11.5}
+                        fontSize={(node.kind === "member" ? 13 : 11.5) * k}
                         fontWeight={node.kind === "member" ? 500 : 400}
                         fill={node.kind === "member" ? "currentColor" : "var(--muted-foreground)"}
                         stroke="var(--card)"

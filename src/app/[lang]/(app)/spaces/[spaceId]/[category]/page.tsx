@@ -146,7 +146,7 @@ async function CategoryView({
           {category === "negotiable" && (
             <Link
               href={`${spaceHref}/negotiated`}
-              className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-rb-green-800 underline-offset-4 hover:underline"
+              className="mt-0.5 inline-flex items-center gap-1 py-0.5 text-sm font-medium text-rb-green-800 underline-offset-4 hover:underline"
             >
               <History className="size-4" aria-hidden />
               {dict.negotiated.open}

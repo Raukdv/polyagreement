@@ -64,7 +64,7 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
         <Field id="password" label={auth.password} type="password" autoComplete="current-password" required />
         <Link
           href={`/${lang}/forgot-password`}
-          className="w-fit self-end text-xs text-muted-foreground hover:text-foreground hover:underline"
+          className="w-fit self-end py-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
         >
           {forgotLabel}
         </Link>
@@ -129,7 +129,7 @@ export function ForgotPasswordForm({ lang, copy }: { lang: Locale; copy: Passwor
   useActionToast(state.status === "error" ? state : initialActionState);
 
   const back = (
-    <Link href={`/${lang}/login`} className="text-center text-sm font-medium text-primary hover:underline">
+    <Link href={`/${lang}/login`} className="py-0.5 text-center text-sm font-medium text-primary hover:underline">
       {copy.password.backToLogin}
     </Link>
   );

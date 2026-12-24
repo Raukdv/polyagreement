@@ -98,6 +98,9 @@ export const es = {
     linkExpiredHint:
       "Los enlaces de los correos sirven una sola vez y vencen pronto. Si era para cambiar tu correo, puede que el cambio ya esté hecho: entra con el correo nuevo. Si era para recuperar la contraseña, pide un enlace nuevo.",
     emailChangeHalf: "Enlace confirmado. Abre también el enlace que llegó a tu otro correo para terminar el cambio.",
+    googleButton: "Continuar con Google",
+    orEmail: "o con tu correo",
+    googleError: "No se pudo entrar con Google. Inténtalo de nuevo.",
   },
   confirm: {
     invalidTitle: "Enlace no válido",

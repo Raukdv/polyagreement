@@ -6,6 +6,7 @@ import { hasLocale } from "@/i18n/config";
 import { hasRecentEmailLinkLogin, requireUser } from "@/lib/dal";
 import { inviteNext } from "@/lib/invitations";
 import { defaultNext, isEmailLinkType, isTokenHash, safeNext } from "@/lib/auth/email-links";
+import { GOOGLE_SIGNIN_ENABLED } from "@/lib/auth/google-enabled";
 import { logAuthError } from "@/lib/auth/log-error";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
@@ -114,6 +115,32 @@ function parseNewPassword(formData: FormData, dict: ReturnType<typeof dictFor>["
   if (parsed.success) return { password: parsed.data.password, error: null };
   const mismatch = parsed.error.issues.some((i) => i.path[0] === "confirm");
   return { password: null, error: mismatch ? dict.password.mismatch : dict.errors.weakPassword };
+}
+
+/**
+ * "Continue with Google": Supabase builds the Google URL (PKCE, the code
+ * verifier goes in a cookie) and Google sends the person back to
+ * /auth/callback, which opens the session. Same account as email and password
+ * when the address matches (Supabase links them). `via=google` tells the
+ * callback that an error there came from Google, not from an email link.
+ */
+export async function signInWithGoogle(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  if (!GOOGLE_SIGNIN_ENABLED) return fail(dict.auth.googleError);
+  const next = inviteNext(formData.get("next")) ?? `/${lang}/spaces`;
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: "google",
+    options: {
+      redirectTo: `${await getOrigin()}/auth/callback?next=${encodeURIComponent(next)}&via=google`,
+      queryParams: { prompt: "select_account" },
+    },
+  });
+  if (error || !data.url) {
+    if (error) logAuthError("google sign in", error);
+    return fail(dict.auth.googleError);
+  }
+  redirect(data.url);
 }
 
 /**

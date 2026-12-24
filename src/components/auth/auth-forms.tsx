@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,8 +51,10 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
 
   const searchParams = useSearchParams();
   const errorParam = searchParams.get("error");
-  // "callback": /auth/callback failed; "link" / "expired": the confirm page button.
-  const callbackError = errorParam === "callback" || errorParam === "link" || errorParam === "expired";
+  // "callback": /auth/callback failed; "link" / "expired": the confirm page button;
+  // "oauth": back from Google without a session.
+  const callbackError =
+    errorParam === "callback" || errorParam === "link" || errorParam === "expired" || errorParam === "oauth";
   const next = inviteNext(searchParams.get("next"));
   const linkHandled = useRef(false);
   useEffect(() => {
@@ -62,7 +65,9 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
     const errorCode = errorParam === "expired" ? "otp_expired" : (hash.get("error_code") ?? hash.get("error"));
     if (!callbackError && !errorCode) return;
     linkHandled.current = true;
-    if (errorCode === "otp_expired") {
+    if (errorParam === "oauth") {
+      toast.error(auth.googleError);
+    } else if (errorCode === "otp_expired") {
       toast.error(auth.linkExpired, { description: auth.linkExpiredHint, duration: 12000 });
     } else if (!errorCode && hash.get("message")) {
       toast.success(auth.emailChangeHalf, { duration: 12000 });
@@ -77,27 +82,30 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
   }, [callbackError, errorParam, auth]);
 
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <input type="hidden" name="lang" value={lang} />
-      {next && <InviteNext next={next} hint={auth.inviteHint} />}
-      <Field id="email" label={auth.email} type="email" autoComplete="email" required />
-      <div className="flex flex-col gap-1.5">
-        <Field id="password" label={auth.password} type="password" autoComplete="current-password" required />
-        <Link
-          href={`/${lang}/forgot-password`}
-          className="w-fit self-end py-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
-        >
-          {forgotLabel}
-        </Link>
-      </div>
-      <SubmitButton className="mt-2 h-10">{auth.loginButton}</SubmitButton>
-      <p className="text-center text-sm text-muted-foreground">
-        {auth.noAccount}{" "}
-        <Link href={withNext(`/${lang}/signup`, next)} className="font-medium text-primary hover:underline">
-          {auth.goSignup}
-        </Link>
-      </p>
-    </form>
+    <div className="flex flex-col gap-4">
+      <GoogleSignIn lang={lang} next={next} label={auth.googleButton} divider={auth.orEmail} />
+      <form action={action} className="flex flex-col gap-4">
+        <input type="hidden" name="lang" value={lang} />
+        {next && <InviteNext next={next} hint={auth.inviteHint} />}
+        <Field id="email" label={auth.email} type="email" autoComplete="email" required />
+        <div className="flex flex-col gap-1.5">
+          <Field id="password" label={auth.password} type="password" autoComplete="current-password" required />
+          <Link
+            href={`/${lang}/forgot-password`}
+            className="w-fit self-end py-1 text-xs text-muted-foreground hover:text-foreground hover:underline"
+          >
+            {forgotLabel}
+          </Link>
+        </div>
+        <SubmitButton className="mt-2 h-10">{auth.loginButton}</SubmitButton>
+        <p className="text-center text-sm text-muted-foreground">
+          {auth.noAccount}{" "}
+          <Link href={withNext(`/${lang}/signup`, next)} className="font-medium text-primary hover:underline">
+            {auth.goSignup}
+          </Link>
+        </p>
+      </form>
+    </div>
   );
 }
 
@@ -115,31 +123,34 @@ export function SignupForm({ lang, auth }: Props) {
   }
 
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <input type="hidden" name="lang" value={lang} />
-      {next && <InviteNext next={next} hint={auth.inviteHint} />}
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field id="first_name" label={auth.firstName} autoComplete="given-name" required maxLength={80} />
-        <Field id="last_name" label={auth.lastName} autoComplete="family-name" maxLength={80} />
-      </div>
-      <Field id="email" label={auth.email} type="email" autoComplete="email" required />
-      <Field
-        id="password"
-        label={auth.password}
-        type="password"
-        autoComplete="new-password"
-        required
-        minLength={8}
-        maxLength={72}
-      />
-      <SubmitButton className="mt-2 h-10">{auth.signupButton}</SubmitButton>
-      <p className="text-center text-sm text-muted-foreground">
-        {auth.haveAccount}{" "}
-        <Link href={withNext(`/${lang}/login`, next)} className="font-medium text-primary hover:underline">
-          {auth.goLogin}
-        </Link>
-      </p>
-    </form>
+    <div className="flex flex-col gap-4">
+      <GoogleSignIn lang={lang} next={next} label={auth.googleButton} divider={auth.orEmail} />
+      <form action={action} className="flex flex-col gap-4">
+        <input type="hidden" name="lang" value={lang} />
+        {next && <InviteNext next={next} hint={auth.inviteHint} />}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="first_name" label={auth.firstName} autoComplete="given-name" required maxLength={80} />
+          <Field id="last_name" label={auth.lastName} autoComplete="family-name" maxLength={80} />
+        </div>
+        <Field id="email" label={auth.email} type="email" autoComplete="email" required />
+        <Field
+          id="password"
+          label={auth.password}
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={8}
+          maxLength={72}
+        />
+        <SubmitButton className="mt-2 h-10">{auth.signupButton}</SubmitButton>
+        <p className="text-center text-sm text-muted-foreground">
+          {auth.haveAccount}{" "}
+          <Link href={withNext(`/${lang}/login`, next)} className="font-medium text-primary hover:underline">
+            {auth.goLogin}
+          </Link>
+        </p>
+      </form>
+    </div>
   );
 }
 

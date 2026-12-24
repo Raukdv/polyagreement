@@ -100,6 +100,9 @@ export const en: Dictionary = {
     linkExpiredHint:
       "Email links work once and expire soon. If it was to change your email, the change may already be done: log in with the new email. If it was to reset your password, request a new link.",
     emailChangeHalf: "Link confirmed. Also open the link sent to your other email address to finish the change.",
+    googleButton: "Continue with Google",
+    orEmail: "or with your email",
+    googleError: "Couldn't sign in with Google. Try again.",
   },
   confirm: {
     invalidTitle: "Invalid link",

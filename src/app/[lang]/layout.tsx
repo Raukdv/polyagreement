@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Toaster } from "@/components/ui/sonner";
+import { WebAnalytics } from "@/components/web-analytics";
 import { hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import "../globals.css";
@@ -17,7 +18,10 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = getDictionary(lang);
-  return { title: dict.meta.title, description: dict.meta.description };
+  // Same-site pages get only the origin as referrer: an invitation or
+  // `next` in the previous URL never travels on (pages with a token in
+  // their own URL use "no-referrer").
+  return { title: dict.meta.title, description: dict.meta.description, referrer: "strict-origin" };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
@@ -29,6 +33,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       <body className="flex min-h-full flex-col bg-muted/40 font-sans text-foreground">
         {children}
         <Toaster position="top-center" richColors />
+        <WebAnalytics />
       </body>
     </html>
   );

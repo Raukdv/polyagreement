@@ -162,3 +162,17 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 - Simular usuarios: `reset role; select set_config('request.jwt.claim.sub', '<uuid>', false); set role authenticated;`.
 - Ojo: `external_people` y otras tablas tienen insert por columnas (no se puede fijar `id`). Al quitar a alguien de un acuerdo o del espacio se borran sus avisos de ese acuerdo/espacio: no confundirlo con un aviso que no llegó.
 - `pg_ctl start` deja el proceso enganchado a la tubería de la herramienta: lanzarlo y comprobar con `psql`; pararlo con `pg_ctl -m fast stop` y borrar la carpeta.
+
+## Guía: investigación (2026-12-23)
+
+- Criterio: preferir estudios revisados por pares, organismos de salud y guías profesionales; los términos de comunidad (podcasts, manifiestos, blogs) se citan como tales. Lista completa y URLs en `src/content/guide/sources.ts`.
+- Cifras usadas y su alcance exacto:
+  - Haupert et al. 2017 (PubMed 27096488): 21,9 % y 21,2 % de **personas adultas solteras** de EE. UU. en dos muestras, experiencia **alguna vez en la vida** (no relación actual).
+  - Anderson et al. 2025, J Sex Res (doi 10.1080/00224499.2025.2462988): 35 estudios, 24.489 personas, sobre todo países occidentales; sin diferencias significativas en satisfacción relacional ni sexual.
+  - Balzarini et al. 2021, Arch Sex Behav 50(4): compersión y celos no son opuestos; 3.530 personas poliamorosas; anticipar compersión se asocia con más satisfacción.
+  - Conley et al. 2012, J Sex Med (PubMed 22463058): personas infieles practican menos sexo seguro que personas en no monogamia acordada (correlacional, autoinforme).
+  - Hoff et al. 2010 (PMC2906147): 566 parejas de hombres; ~8 % con acuerdos discrepantes. Ojo: **no** es el artículo de Hoff & Beougher (2010, Arch Sex Behav, doi 10.1007/s10508-008-9393-2, cualitativo con 39 parejas).
+  - CDC: pruebas de ITS al menos anuales; cada 3–6 meses con varias parejas o anónimas. La URL `cdc.gov/sti/about/which-std-tests-should-i-get.html` da 404; usar `cdc.gov/sti/testing/index.html`.
+  - Gottman: reunión semanal de ~1 hora. RADAR (Multiamory): mensual por defecto.
+- La APA como institución no tiene postura oficial sobre la no monogamia consensuada; la definición viene de un comité de su División 44 (la guía lo dice así).
+- Verificación de URLs: PubMed, PMC, tandfonline, sagepub, Planned Parenthood y GoodTherapy bloquean a los bots (403/captcha); sus títulos se confirmaron por búsqueda. Gottman, Multiamory RADAR, Simply Psychology, Nordgren (2006) y Harvard PON cargan y coinciden.

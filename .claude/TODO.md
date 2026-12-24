@@ -33,7 +33,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 - [~] (hecho: página `/spaces/[id]/people` + resumen en el espacio; pendiente de prueba) **Mejorar la sección Personas** (columna estrecha e incómoda).
 
 **E. Contenido de ayuda**
-- [ ] **Sección de consejos (tips):** información básica sobre límites y negociables, y sobre cómo funcionan las relaciones no monógamas éticas (ENM) y los acuerdos profesionales.
+- [~] (hecho: página pública `/guide`; pendiente de revisión del contenido por el usuario) **Sección de consejos (tips):** información básica sobre límites y negociables, y sobre cómo funcionan las relaciones no monógamas éticas (ENM) y los acuerdos profesionales.
 
 ## Siguiente paso (requiere al usuario)
 

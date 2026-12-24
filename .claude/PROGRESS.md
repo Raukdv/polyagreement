@@ -2,6 +2,13 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Error «No se pudo validar el enlace» al abrir un correo de Supabase
+
+- Captura del usuario: `/es/login?error=callback#error=access_denied&error_code=otp_expired`. No era un enlace de invitación (no hubo invitaciones en 3 días): era el enlace del correo de **cambio de correo** de una cuenta.
+- Revisión solo lectura en producción (sin correos ni IDs): el flujo PKCE `email_change` se creó a las 16:19 UTC y el enlace se verificó a las 16:20:47 (código emitido pero nunca canjeado). El cambio de correo sí se aplicó y `profiles` quedó igual que Auth. El clic que vio el usuario llegó después, con el token ya usado → `otp_expired`.
+- Causas típicas: abrir el enlace dos veces, abrirlo en otro navegador o dispositivo (PKCE necesita la cookie del navegador donde se pidió), o que el filtro del correo lo abra antes.
+- Arreglado: el login lee el `#` que deja Supabase. `otp_expired` → «El enlace ya se usó o venció» con qué hacer (entrar con el correo nuevo o pedir otro enlace); `#message` (primer paso del cambio de correo seguro) → aviso de éxito para abrir el otro enlace; luego limpia la URL. Probado en local (sin capturas en el login).
+
 ## 2026-12-24 — Plantillas contrastadas con fuentes
 
 - Pedido del usuario: comprobar que las plantillas y los ejemplos sean prácticos y estén bien matizados. Se contrastaron con guías de Gottman, Atlassian, Harvard (startups), Freelancers Union, plantillas universitarias de mentoría, convivencia y grupos de estudio, guías de coparentalidad (extensión de Missouri, Gobierno de Canadá, HelpGuide), AARP / Family Caregiver Alliance, Seeds for Change y mediación vecinal. Fuentes en NOTES.md.

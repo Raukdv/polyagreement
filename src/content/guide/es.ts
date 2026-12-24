@@ -17,7 +17,7 @@ export const es: GuideContent = {
   disclaimer:
     "Esta guía es informativa. No sustituye la atención psicológica ni médica, ni el asesoramiento legal. Si algo no encaja con tu situación, consulta a un profesional.",
   ctaTitle: "Ponlo en práctica",
-  ctaText: "Crea un espacio, invita a las personas implicadas y escribid vuestros acuerdos juntas.",
+  ctaText: "Crea un espacio, invita a las personas implicadas y escriban juntas sus acuerdos.",
   ctaButton: "Ir a mis espacios",
   backToTop: "Volver arriba",
   sections: [
@@ -30,10 +30,10 @@ export const es: GuideContent = {
         {
           category: "base",
           title: "Principios",
-          summary: "Valores que guían a todo el espacio: cómo queréis trataros, no reglas concretas.",
+          summary: "Valores que guían a todo el espacio: cómo quieren tratarse, no reglas concretas.",
           example: "Ser honestos aunque incomode.",
           more: [
-            "Valen para todas las personas del espacio y no se votan: si dejan de representaros, se editan.",
+            "Valen para todas las personas del espacio y no se votan: si dejan de representar al grupo, se editan.",
             "Sirven de base para el resto: muchos límites y no negociables nacen de un principio.",
             "Puedes etiquetarlos con valores (honestidad, libertad, cuidado…) y ver cómo los vive cada persona.",
           ],
@@ -97,11 +97,11 @@ export const es: GuideContent = {
           title: "Cómo escribir un buen acuerdo",
           summary: "Concreto, entendido igual por todas las personas y fácil de revisar.",
           more: [
-            "Concreto: qué, quién y cuándo. «Pasar tiempo de calidad» es vago; «una cena sin móviles cada semana» se puede cumplir.",
+            "Concreto: qué, quién y cuándo. «Pasar tiempo de calidad» es vago; «una cena sin teléfonos cada semana» se puede cumplir.",
             "Explícito: hablado, no supuesto. En un estudio con 566 parejas de hombres, en alrededor de 1 de cada 12 cada miembro describía un acuerdo distinto.",
             "Con su motivo: anotar por qué existe ayuda a revisarlo más adelante.",
-            "En positivo cuando se pueda: qué vais a hacer, no solo qué está prohibido.",
-            "Revisable: poned una fecha o un recordatorio para volver a hablarlo.",
+            "En positivo cuando se pueda: qué van a hacer, no solo qué está prohibido.",
+            "Revisable: pongan una fecha o un recordatorio para volver a hablarlo.",
           ],
           sources: ["hoff2010"],
         },
@@ -127,7 +127,7 @@ export const es: GuideContent = {
           title: "¿Funcionan igual de bien?",
           summary: "La investigación no encuentra que la monogamia sea, en promedio, más satisfactoria.",
           more: [
-            "Un metaanálisis de 2025 (35 estudios, unas 24.500 personas, sobre todo de países occidentales) no encontró diferencias significativas en la satisfacción con la relación ni en la satisfacción sexual entre personas monógamas y no monógamas consensuadas.",
+            "Un metaanálisis de 2025 (35 estudios, unas 24 500 personas, sobre todo de países occidentales) no encontró diferencias significativas en la satisfacción con la relación ni en la satisfacción sexual entre personas monógamas y no monógamas consensuadas.",
             "Son promedios: lo que funciona depende de cada persona y de cómo se cuiden los acuerdos.",
           ],
           sources: ["anderson2025"],
@@ -170,7 +170,7 @@ export const es: GuideContent = {
           more: [
             "Puede ayudar preguntarse qué necesidad hay detrás (tiempo, seguridad, reconocimiento) y hablar de ella, en lugar de prohibir.",
             "Compersión: alegrarte de la felicidad de tu pareja con otra persona. La investigación indica que no es lo contrario de los celos: ambos pueden aparecer a la vez.",
-            "En un estudio con más de 3.500 personas poliamorosas, esperar sentir compersión se asoció con una mayor satisfacción en la relación.",
+            "En un estudio con más de 3500 personas poliamorosas, esperar sentir compersión se asoció con una mayor satisfacción en la relación.",
           ],
           sources: ["balzarini2021"],
         },
@@ -201,7 +201,7 @@ export const es: GuideContent = {
       id: "professional",
       title: "Acuerdos profesionales",
       intro:
-        "Equipos, socios, clientes o colaboraciones: los acuerdos de trabajo evitan malentendidos sobre quién hace qué, cómo os comunicáis y qué pasa cuando algo falla.",
+        "Equipos, socios, clientes o colaboraciones: los acuerdos de trabajo evitan malentendidos sobre quién hace qué, cómo se comunican y qué pasa cuando algo falla.",
       cards: [
         {
           title: "Qué conviene acordar",
@@ -251,7 +251,7 @@ export const es: GuideContent = {
           title: "No es un contrato",
           summary: "Estos acuerdos ordenan la convivencia, pero no sustituyen a un contrato.",
           more: [
-            "Para obligaciones legales o económicas (pagos, propiedad intelectual, confidencialidad con valor legal), usad un contrato y, si hace falta, asesoramiento profesional.",
+            "Para obligaciones legales o económicas (pagos, propiedad intelectual, confidencialidad con valor legal), usen un contrato y, si hace falta, asesoramiento profesional.",
           ],
         },
       ],
@@ -263,7 +263,7 @@ export const es: GuideContent = {
       cards: [
         {
           title: "Revisiones periódicas",
-          summary: "Reservad un momento fijo para hablar de cómo va todo, antes de que haya problemas.",
+          summary: "Reserven un momento fijo para hablar de cómo va todo, antes de que haya problemas.",
           more: [
             "El Instituto Gottman propone una reunión semanal de alrededor de una hora, con turnos para hablar y para escuchar.",
             "En entornos no monógamos es popular el RADAR de Multiamory: una revisión mensual que repasa lo acordado la vez anterior, fija los temas, los habla, acuerda acciones y termina reconectando.",
@@ -277,7 +277,7 @@ export const es: GuideContent = {
           example: "Me dolió que cambiaras el plan sin avisar. Necesito que me avises antes.",
           more: [
             "La Comunicación No Violenta (Marshall Rosenberg) propone cuatro pasos: observación (qué pasó, sin juicios), sentimiento, necesidad y una petición concreta.",
-            "Si alguien se desborda, haced una pausa y retomad la conversación cuando haya calma.",
+            "Si alguien se desborda, hagan una pausa y retomen la conversación cuando haya calma.",
           ],
           sources: ["nvc", "gottmanSotu"],
         },
@@ -286,7 +286,7 @@ export const es: GuideContent = {
           summary: "Cualquier acuerdo sobre intimidad necesita un sí real.",
           more: [
             "Planned Parenthood lo resume como FRIES (en inglés): libre (sin presión), reversible (se puede cambiar de opinión en cualquier momento), informado, entusiasta y específico (aceptar una cosa no es aceptar otras).",
-            "Un acuerdo nunca obliga a nada: si cambias de opinión, dilo y renegociadlo.",
+            "Un acuerdo nunca obliga a nada: si cambias de opinión, dilo y vuelvan a negociarlo.",
           ],
           sources: ["ppConsent"],
         },
@@ -296,15 +296,15 @@ export const es: GuideContent = {
           more: [
             "Los CDC de EE. UU. recomiendan a las personas sexualmente activas hacerse pruebas de ITS al menos una vez al año, y con más frecuencia (por ejemplo, cada 3 a 6 meses) si hay varias parejas. La frecuencia adecuada depende de cada caso: consúltalo con un profesional de la salud.",
             "Un estudio encontró que las personas en relaciones abiertas acordadas usaban más protección y se hacían más pruebas que quienes eran infieles en relaciones monógamas: hablarlo abiertamente ayuda a cuidarse.",
-            "Acordad qué compartir: resultados, métodos de protección y cuándo avisar a las demás parejas.",
+            "Acuerden qué compartir: resultados, métodos de protección y cuándo avisar a las demás parejas.",
           ],
           sources: ["cdcTesting", "conley2012"],
         },
         {
           title: "Privacidad de terceras personas",
-          summary: "Las personas externas no han aceptado aparecer en vuestro espacio.",
+          summary: "Las personas externas no aceptaron aparecer en su espacio.",
           more: [
-            "Guarda lo mínimo: un nombre o un alias basta. No anotes datos de salud, direcciones ni detalles íntimos de quien no ha dado su permiso.",
+            "Guarda lo mínimo: un nombre o un alias basta. No anotes datos de salud, direcciones ni detalles íntimos de quien no dio su permiso.",
             "Antes de compartir algo sobre una metamor u otra pareja, pregúntate si esa persona estaría de acuerdo.",
           ],
         },
@@ -313,8 +313,8 @@ export const es: GuideContent = {
           summary: "Si los conflictos se repiten o alguien siente miedo, busca apoyo.",
           more: [
             "Un acuerdo nunca debe imponerse con presión, amenazas o miedo. Si sientes que no puedes decir que no, eso no es consentimiento.",
-            "Si hay violencia o peligro, contacta con los servicios de emergencia o con una línea de atención a la violencia de tu país.",
-            "Para conflictos persistentes, busca profesionales de la psicología o de la terapia de pareja con formación en diversidad relacional, que no juzguen la forma de vuestra relación.",
+            "Si hay violencia o peligro, comunícate con los servicios de emergencia o con una línea de atención a la violencia de tu país.",
+            "Para conflictos persistentes, busca profesionales de la psicología o de la terapia de pareja con formación en diversidad relacional, que no juzguen la forma de su relación.",
           ],
         },
       ],

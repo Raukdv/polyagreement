@@ -34,6 +34,9 @@ const TIMEOUT_MS = 45_000;
 const MAX_OUTPUT_TOKENS = 4_000;
 /** Characters of agreement text per review (~3k tokens), to fit free-tier limits. */
 const INPUT_BUDGET = 9_000;
+// The app speaks neutral Latin American Spanish: tú for one person, ustedes for several.
+const SPANISH = "neutral Latin American Spanish (tú and ustedes, never vosotros)";
+
 /** Details longer than this are sent cut in a space review (no one-click fix). */
 export const DETAILS_MAX = AI_DETAILS_LIMIT;
 const MAX_ISSUES = 20;
@@ -116,7 +119,7 @@ export function buildReviewInput(agreements: Agreement[], lang: Locale): ReviewI
 }
 
 function systemPrompt(lang: Locale) {
-  const language = lang === "es" ? "Spanish" : "English";
+  const language = lang === "es" ? SPANISH : "English";
   return `You review the agreements that the people in a shared space wrote down (for example a couple or a group).
 Each item has an id, a category, a title and optional details.
 Categories: "base" = shared principles or values that guide everyone in the space (not concrete rules); "negotiable" = can be renegotiated; "non_negotiable" = firm, not up for negotiation; "boundary" = a person's limits.
@@ -485,7 +488,7 @@ export function buildValuesInput(
 }
 
 function valuesPrompt(lang: Locale) {
-  const language = lang === "es" ? "Spanish" : "English";
+  const language = lang === "es" ? SPANISH : "English";
   return `You help the people of a shared space (for example a couple or a group) compare how they relate to the principles they wrote down.
 Each item is a principle with an id, a title, optional value tags, and the stance of each person: "share" (agrees), "nuance" (agrees with nuances) or "disagree". People are only letters (A, B…); comments are their own words.
 

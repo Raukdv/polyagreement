@@ -38,6 +38,12 @@ export default async function LandingPage() {
               {dict.landing.ctaSecondary}
             </Link>
           </div>
+          <Link
+            href={`/${lang}/guide`}
+            className="w-fit text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            {dict.landing.guideLink}
+          </Link>
         </section>
 
         <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

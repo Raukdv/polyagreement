@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Briefcase, Check, Heart, Shapes } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Briefcase, Check, Heart, Shapes } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { RelationshipTypesField } from "@/components/spaces/relationship-types-field";
@@ -95,6 +95,8 @@ function SpaceFields({ copy, defaults }: { copy: Dictionary["spaces"]; defaults?
 }
 
 const KIND_ICON = { relationship: Heart, professional: Briefcase, other: Shapes } as const;
+/** Guide section that fits each kind of space. */
+const KIND_GUIDE = { relationship: "enm", professional: "professional", other: "agreements" } as const;
 
 /**
  * New space in three steps (name and type → tags → description). Every step
@@ -251,6 +253,14 @@ export function NewSpaceWizard({
             })}
           </div>
         </fieldset>
+        <Link
+          href={`/${lang}/guide#${KIND_GUIDE[kind]}`}
+          target="_blank"
+          className="mt-3 inline-flex items-center gap-1 text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+        >
+          <BookOpen className="size-3.5" aria-hidden />
+          {t.guideHint}
+        </Link>
       </div>
 
       {/* Step 2: tags (optional) */}

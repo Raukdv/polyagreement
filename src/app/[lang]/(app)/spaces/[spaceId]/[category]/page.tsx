@@ -137,6 +137,7 @@ async function CategoryView({
               example={copy.example}
               infoLabel={dict.agreements.infoLabel}
               exampleLabel={dict.agreements.exampleLabel}
+              guide={{ href: `/${lang}/guide#agreements`, label: dict.agreements.guideMore }}
             />
           </div>
           <p className="text-sm text-muted-foreground">{copy.hint}</p>

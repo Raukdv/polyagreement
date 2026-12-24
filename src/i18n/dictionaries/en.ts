@@ -16,6 +16,7 @@ export const en: Dictionary = {
     loading: "Loading…",
     language: "Language",
     optional: "optional",
+    guide: "Guide",
   },
   notFound: {
     metaTitle: "Page not found",
@@ -33,6 +34,7 @@ export const en: Dictionary = {
       "Turn what you agreed on paper into something alive: principles, negotiables, non-negotiables and boundaries, organized by space.",
     ctaPrimary: "Create account",
     ctaSecondary: "Sign in",
+    guideLink: "Read the guide: boundaries, ethical non-monogamy and working agreements",
   },
   auth: {
     loginTitle: "Sign in",
@@ -102,6 +104,7 @@ export const en: Dictionary = {
         professional: "Business partners, team, clients…",
         other: "Any other kind of agreement.",
       },
+      guideHint: "Not sure how to start? Read the guide",
       nameRequired: "Give the space a name.",
       next: "Next",
       skip: "Continue without tags",
@@ -296,6 +299,7 @@ export const en: Dictionary = {
     showLess: "Show less",
     categoriesNav: "Agreement categories",
     infoLabel: "What this means",
+    guideMore: "More in the guide",
     exampleLabel: "Example",
     newTitle: "New agreement",
     newIn: "In",

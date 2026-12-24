@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { NotificationsBell } from "@/components/notifications-bell";
+import { GuideLink } from "@/components/public-header";
 import { SubmitButton } from "@/components/submit-button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -21,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
           <Brand href={`/${lang}/spaces`} name={dict.common.appName} />
           <div className="flex items-center gap-2">
+            <GuideLink lang={lang} label={dict.common.guide} />
             <LanguageSwitcher lang={lang} label={dict.common.language} />
             <Suspense fallback={<div className="size-8 animate-pulse rounded-lg bg-muted" />}>
               <NotificationsMenu lang={lang} dict={dict} />

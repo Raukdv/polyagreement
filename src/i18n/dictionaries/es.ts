@@ -14,6 +14,7 @@ export const es = {
     loading: "Cargando…",
     language: "Idioma",
     optional: "opcional",
+    guide: "Guía",
   },
   notFound: {
     metaTitle: "Página no encontrada",
@@ -31,6 +32,7 @@ export const es = {
       "Lleva lo que acordaste por escrito a algo vivo: principios, negociables, no negociables y límites, ordenados por espacio.",
     ctaPrimary: "Crear cuenta",
     ctaSecondary: "Iniciar sesión",
+    guideLink: "Leer la guía: límites, no monogamias éticas y acuerdos de trabajo",
   },
   auth: {
     loginTitle: "Iniciar sesión",
@@ -100,6 +102,7 @@ export const es = {
         professional: "Socios, equipo, clientes…",
         other: "Cualquier otro tipo de acuerdo.",
       },
+      guideHint: "¿Dudas sobre cómo empezar? Lee la guía",
       nameRequired: "Ponle un nombre al espacio.",
       next: "Siguiente",
       skip: "Seguir sin etiquetas",
@@ -294,6 +297,7 @@ export const es = {
     showLess: "Ver menos",
     categoriesNav: "Categorías de acuerdos",
     infoLabel: "Qué significa",
+    guideMore: "Más en la guía",
     exampleLabel: "Ejemplo",
     newTitle: "Nuevo acuerdo",
     newIn: "En",

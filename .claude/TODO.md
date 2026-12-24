@@ -3,6 +3,7 @@
 ## Siguiente sesión (acordado 2026-12-23)
 
 - [x] (hecho 2026-12-24: públicas y de la app; ver PROGRESS) **Empezar por la revisión visual en móvil** (ver «Revisión visual en móvil» en «Opciones para la siguiente tanda»): todas las páginas a 360/390/430 px (Edge headless con emulación móvil sí baja a 360), desbordes horizontales, cabecera, tarjetas, formularios, globos y tutoriales; seguir `guides/design-ui-rules.md`. Las páginas de la app piden sesión: acordar con el usuario cómo probarlas (que pruebe en su móvil y mande capturas, o una cuenta de prueba que él cree; nunca pedir ni guardar su contraseña). Decidido 2026-12-24: cuenta de prueba que crea el usuario; inicia sesión él mismo en un Edge con ventana que abro yo (perfil en el scratchpad), y yo lo manejo por CDP.
+- [ ] **Matiz de alcance (pedido del usuario 2026-12-24, después de las plantillas):** la estructura visual, el vocabulario y los ejemplos se inclinan mucho a relaciones (no monogamias éticas, monogamia). Dejar claro, de forma sutil, que PolyAgreement también sirve para acuerdos profesionales y otros marcos (equipos, socios, clientes, colectivos, vecindad…): portada, ejemplos, textos de categorías, guía, tutoriales, mapa de portada.
 - [ ] Revisar las plantillas de los correos de Supabase Auth (confirmar cuenta, recuperar contraseña, cambio de correo) en el panel: que estén en español neutro como la app (decisión 2026-12-24).
 - [ ] Pendiente de la revisión móvil: pantallas de dos personas (propuestas y votos, vínculos entre miembros, invitación aceptada) y un espacio grande (muchas personas en el mapa red/tarjetas). Solo si hace falta: segunda cuenta de prueba e invitar a la cuenta principal del usuario. Al acabar, el usuario puede borrar la cuenta y el espacio de prueba.
 
@@ -44,10 +45,10 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 ## Opciones para la siguiente tanda (anotadas 2026-12-23)
 
 - [ ] Historial y versiones de un acuerdo; estado (propuesto / aceptado / en revisión).
-- [ ] Plantillas por tipo de espacio (pareja, profesional).
+- [x] Plantillas por tipo de espacio (2026-12-24: 14 plantillas en 4 grupos, paso 4 de «Nuevo espacio» y página en el espacio).
 - [ ] IA que sugiera enlaces entre acuerdos (p. ej. un límite que parece nacer de un principio). Investigación en NOTES.md → «Enlaces entre acuerdos».
 - [ ] Generar tipos de Supabase (`supabase gen types`) para quitar los casts de `dal.ts`.
-- [ ] Revisión visual en móvil (guides/design-ui-rules.md).
+- [x] (hecho 2026-12-24, ver PROGRESS) Revisión visual en móvil (guides/design-ui-rules.md).
 - [x] (hecho; migración `20270109000000_user_tours.sql` aplicada y verificada 2026-12-23) **Tutorial paso a paso (walkthrough) en cada sección** (pedido 2026-12-23): para gente nueva, un recorrido guiado que resalta cada parte de la pantalla y explica qué hace (Espacios, Nuevo espacio, el espacio con sus 4 categorías, negociación y Negociados, Personas con invitaciones, vínculos y externas, Mapa, enlaces entre acuerdos, visibilidad y notas, recordatorios, IA, PDF, avisos, Invitaciones, Perfil). Sale solo la primera vez; casilla «No mostrar más»; siempre hay un botón visible para volver a verlo. Por decidir: guardar «visto» por cuenta (BD, sirve en todos los dispositivos) o solo en el navegador; librería o componente propio (Popover de Base UI); es/en; respetar «reducir movimiento» y móvil.
 - [ ] **Lo último de todo (decisión del usuario 2026-12-24): de momento solo web y web móvil.** **Planear app móvil (APK Android):** elegir camino (PWA instalable → APK con TWA/Bubblewrap, Capacitor o app nativa), avisos push y si se publica en Google Play. Opciones en NOTES.md → «App móvil».
 - [ ] Para después (pospuesto por el usuario 2026-12-23): activar *Confirm email* en Supabase Auth con SMTP propio (Resend), para que nadie registre un correo ajeno. Gasta la cuota de Resend (100/día).
@@ -88,7 +89,8 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 
 ## Pruebas para la próxima tanda (el usuario las dejó para después, 2026-12-22)
 
-- [ ] Tutoriales con una cuenta: sale solo la primera vez en cada sección, (?) lo repite, «No mostrar más tutoriales» los apaga todos, Perfil → «Volver a mostrar todos»; cabecera en el móvil; revisar los textos.
+- [ ] Plantillas con una cuenta: crear un espacio con plantilla (paso 4) y revisar que los acuerdos aparezcan en sus categorías; en un espacio existente, «Plantillas» → elegir → quitar algunos → «Agregar N acuerdos»; los ya agregados salen desmarcados con «Ya está en el espacio»; con otro miembro, revisar los avisos de principios nuevos.
+- [x] (2026-12-24: el usuario lo revisó, quedó bien) Tutoriales con una cuenta: sale solo la primera vez en cada sección, (?) lo repite, «No mostrar más tutoriales» los apaga todos, Perfil → «Volver a mostrar todos»; cabecera en el móvil; revisar los textos.
 - [ ] Visibilidad (bloque D) con 3 cuentas: B crea un negociable «Solo personas involucradas» con C → el creador del espacio no lo ve (ni en el mapa, enlaces, PDF ni historial); C no ve el «+» de añadir personas; B añade a D → C recibe «añadió a…»; B edita → C y D reciben «editó»; D se sale → B y C reciben «se salió»; B quita a C → C recibe «te quitó» con el título.
 - [ ] Invitaciones con 2 cuentas: invitar por correo a una cuenta existente → aparece en la campana y en Espacios → aceptar entra al espacio y avisa a quien invitó; rechazar avisa; crear enlace → abrirlo sin sesión lleva al login/registro y vuelve al enlace; un segundo uso dice «ya se usó»; cancelar desde Personas.
 - [ ] Nueva portada: revisar en el móvil real y en Firefox (animación del mapa, aparición al bajar, parallax suave) y con «reducir movimiento» activado en el sistema.

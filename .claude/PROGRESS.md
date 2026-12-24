@@ -2,6 +2,21 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Plantillas de acuerdos por tipo de espacio
+
+- 14 plantillas en 4 grupos (contenido en `src/content/templates/`: `catalog.ts` sin textos, `es.ts`/`en.ts` con títulos y detalles):
+  - Relaciones: pareja (monógama o no), relación abierta, poliamor / polícula, amistad.
+  - Profesional: equipo de trabajo, socios y cofundadores, cliente y proveedor, mentoría.
+  - Convivencia y familia: compañeros de casa, coparentalidad, familia que cuida a alguien.
+  - Comunidad: colectivo o voluntariado, grupo de estudio, vecindad.
+- Cada una con 7–9 acuerdos repartidos en las 4 categorías, en «nosotros» (los límites en primera persona), cortos y con un detalle de una línea. Sin reglas sobre terceros (nada de vetos).
+- Sugerencias: según las etiquetas del espacio (3 puntos por etiqueta) y su tipo (1 punto); máx. 3.
+- Nuevo espacio: 4.º paso opcional «¿Empezar con una plantilla?» → lista para marcar (todo marcado), el botón pasa a «Crear con N acuerdos». En el móvil la barra de pasos muestra solo las barras (el texto queda para lectores de pantalla).
+- En el espacio: tarjeta «Plantillas» en las herramientas → `/spaces/[id]/templates`. Los acuerdos que ya están en el espacio (mismo título) salen desmarcados con «Ya está en el espacio». Cualquier miembro puede agregar.
+- Los acuerdos se agregan a nombre de quien los agrega, visibles para todo el espacio y sin personas involucradas; después se editan o se borran como cualquier otro. Sin migración (inserta con la política de siempre). Al agregar principios en un espacio con más miembros, el aviso de «principio nuevo» llega por cada uno.
+- Tutorial nuevo `templates` (intro, lista, lista para marcar); textos del tutorial de nuevo espacio y de herramientas actualizados.
+- Revisado en local con una ruta temporal (sin sesión): paso 4 y página del espacio a 360 y 1280, es/en, sin desbordes. Falta probar con sesión: crear un espacio con plantilla y agregar una plantilla a un espacio existente.
+
 ## 2026-12-24 — Español neutro latinoamericano
 
 - Diccionario `es.ts` y guía `src/content/guide/es.ts` pasados de español de España a neutro: «vosotros/os/vuestro» → «ustedes/su» (y verbos: escriban, pongan, reserven, hagan, retomen, acuerden, comparten, coinciden…); añadir → agregar (botones, avisos y textos); caduca → vence; pulsa → presiona/selecciona; rellena → completa; «le llama» → «le dice»; compañeros de piso → de casa; «Amistad con derecho» → «con derechos»; «has creado/ha dado/han aceptado» → pretérito simple; móviles → teléfonos; «contacta con» → «comunícate con»; «ajustes» → «configuración»; números de la guía en formato RAE (24 500, 3500).

@@ -49,7 +49,9 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
   useActionToast(state);
 
   const searchParams = useSearchParams();
-  const callbackError = searchParams.get("error") === "callback";
+  const errorParam = searchParams.get("error");
+  // "callback": /auth/callback failed; "link" / "expired": the confirm page button.
+  const callbackError = errorParam === "callback" || errorParam === "link" || errorParam === "expired";
   const next = inviteNext(searchParams.get("next"));
   const linkHandled = useRef(false);
   useEffect(() => {
@@ -57,7 +59,7 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
     // Supabase puts the outcome of an email link in the URL hash (#error_code=… or
     // #message=…); the callback route can't see it, so it lands here.
     const hash = new URLSearchParams(window.location.hash.slice(1));
-    const errorCode = hash.get("error_code") ?? hash.get("error");
+    const errorCode = errorParam === "expired" ? "otp_expired" : (hash.get("error_code") ?? hash.get("error"));
     if (!callbackError && !errorCode) return;
     linkHandled.current = true;
     if (errorCode === "otp_expired") {
@@ -72,7 +74,7 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
     url.searchParams.delete("error");
     url.hash = "";
     window.history.replaceState(null, "", url.pathname + url.search);
-  }, [callbackError, auth]);
+  }, [callbackError, errorParam, auth]);
 
   return (
     <form action={action} className="flex flex-col gap-4">

@@ -1,0 +1,12 @@
+<!-- Supabase → Authentication → Email Templates → "Confirm signup".
+     Only sent when "Confirm email" is on (it is off for now).
+     Subject: Confirma tu cuenta · Confirm your account -->
+<h2>Confirma tu cuenta</h2>
+<p>Te damos la bienvenida a PolyAgreement. Abre este enlace para activar tu cuenta:</p>
+<p><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=signup&redirect_to={{ .RedirectTo }}">Confirmar cuenta</a></p>
+<p>El enlace sirve una sola vez y vence pronto. Si no creaste una cuenta, ignora este correo.</p>
+<hr>
+<h2>Confirm your account</h2>
+<p>Welcome to PolyAgreement. Open this link to activate your account:</p>
+<p><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=signup&redirect_to={{ .RedirectTo }}">Confirm account</a></p>
+<p>The link works once and expires soon. If you didn't create an account, ignore this email.</p>

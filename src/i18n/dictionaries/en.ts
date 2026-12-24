@@ -101,6 +101,34 @@ export const en: Dictionary = {
       "Email links work once and expire soon. If it was to change your email, the change may already be done: log in with the new email. If it was to reset your password, request a new link.",
     emailChangeHalf: "Link confirmed. Also open the link sent to your other email address to finish the change.",
   },
+  confirm: {
+    invalidTitle: "Invalid link",
+    invalidText: "This link is missing some information. Open it again from the email or request a new one.",
+    toLogin: "Go to log in",
+    why: "We ask for this step so the link works in any browser and no program can use it before you do.",
+    types: {
+      email_change: {
+        title: "Confirm your new email",
+        text: "Press the button to finish the change. From now on you will log in with this email.",
+        button: "Confirm email",
+      },
+      recovery: {
+        title: "Reset your password",
+        text: "Press the button to continue and choose a new password.",
+        button: "Continue",
+      },
+      signup: {
+        title: "Confirm your account",
+        text: "Press the button to activate your account.",
+        button: "Confirm account",
+      },
+      email: {
+        title: "Confirm your email",
+        text: "Press the button to confirm your email and log in.",
+        button: "Confirm",
+      },
+    },
+  },
   password: {
     section: "Password",
     sectionHint: "Changing it signs you out on your other devices.",
@@ -261,7 +289,7 @@ export const en: Dictionary = {
     currentPasswordHint: "For your security, confirm it's you.",
     changeEmail: "Change email",
     emailUpdated: "Email updated. Use it from now on to sign in.",
-    emailPending: "We sent you a link to confirm the change. Check your new inbox (and your current one, if it arrives there too).",
+    emailPending: "We sent a link to your new email. Open it to finish the change; until then, keep logging in with your current one.",
     emailPendingNotice: "Change pending confirmation to",
     emailSame: "That's already your current email.",
     emailMismatch: "The two emails don't match.",

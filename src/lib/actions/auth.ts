@@ -5,6 +5,7 @@ import { z } from "zod";
 import { hasLocale } from "@/i18n/config";
 import { hasRecentEmailLinkLogin, requireUser } from "@/lib/dal";
 import { inviteNext } from "@/lib/invitations";
+import { defaultNext, isEmailLinkType, isTokenHash, safeNext } from "@/lib/auth/email-links";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
@@ -150,4 +151,21 @@ export async function resetPassword(_prev: ActionState, formData: FormData): Pro
   // Anyone else holding an old session is signed out.
   await supabase.auth.signOut({ scope: "others" });
   redirect(`/${lang}/spaces`);
+}
+
+/**
+ * Confirm page button: verifies the email link (token_hash) and goes on. The
+ * page itself never verifies, so opening the link alone changes nothing.
+ */
+export async function confirmEmailLink(formData: FormData): Promise<void> {
+  const { lang } = dictFor(formData);
+  const tokenHash = str(formData, "token_hash");
+  const type = str(formData, "type");
+  if (!isTokenHash(tokenHash) || !isEmailLinkType(type)) redirect(`/${lang}/login?error=link`);
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+  if (error) redirect(`/${lang}/login?error=${error.code === "otp_expired" ? "expired" : "link"}`);
+
+  redirect(safeNext(str(formData, "next")) ?? defaultNext(type, lang));
 }

@@ -1,0 +1,11 @@
+<!-- Supabase → Authentication → Email Templates → "Change email address".
+     Subject: Confirma tu correo nuevo · Confirm your new email -->
+<h2>Confirma tu correo nuevo</h2>
+<p>Pediste cambiar el correo de tu cuenta de PolyAgreement a <strong>{{ .NewEmail }}</strong>. Abre este enlace para terminar el cambio:</p>
+<p><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email_change&redirect_to={{ .RedirectTo }}">Confirmar correo</a></p>
+<p>El enlace sirve una sola vez y vence pronto. Si no pediste este cambio, ignora este correo.</p>
+<hr>
+<h2>Confirm your new email</h2>
+<p>You asked to change your PolyAgreement email to <strong>{{ .NewEmail }}</strong>. Open this link to finish the change:</p>
+<p><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=email_change&redirect_to={{ .RedirectTo }}">Confirm email</a></p>
+<p>The link works once and expires soon. If you didn't ask for this change, ignore this email.</p>

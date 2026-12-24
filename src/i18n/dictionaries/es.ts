@@ -99,6 +99,34 @@ export const es = {
       "Los enlaces de los correos sirven una sola vez y vencen pronto. Si era para cambiar tu correo, puede que el cambio ya esté hecho: entra con el correo nuevo. Si era para recuperar la contraseña, pide un enlace nuevo.",
     emailChangeHalf: "Enlace confirmado. Abre también el enlace que llegó a tu otro correo para terminar el cambio.",
   },
+  confirm: {
+    invalidTitle: "Enlace no válido",
+    invalidText: "Al enlace le falta información. Ábrelo de nuevo desde el correo o pide uno nuevo.",
+    toLogin: "Ir a iniciar sesión",
+    why: "Te pedimos este paso para que el enlace funcione en cualquier navegador y para que ningún programa lo use antes que tú.",
+    types: {
+      email_change: {
+        title: "Confirma tu correo nuevo",
+        text: "Presiona el botón para terminar el cambio. A partir de ahora entrarás con este correo.",
+        button: "Confirmar correo",
+      },
+      recovery: {
+        title: "Recuperar contraseña",
+        text: "Presiona el botón para continuar y elegir una contraseña nueva.",
+        button: "Continuar",
+      },
+      signup: {
+        title: "Confirma tu cuenta",
+        text: "Presiona el botón para activar tu cuenta.",
+        button: "Confirmar cuenta",
+      },
+      email: {
+        title: "Confirma tu correo",
+        text: "Presiona el botón para confirmar tu correo y entrar.",
+        button: "Confirmar",
+      },
+    },
+  },
   password: {
     section: "Contraseña",
     sectionHint: "Al cambiarla se cerrará tu sesión en tus otros dispositivos.",
@@ -259,7 +287,7 @@ export const es = {
     currentPasswordHint: "Por seguridad, confirma que eres tú.",
     changeEmail: "Cambiar correo",
     emailUpdated: "Correo actualizado. Úsalo a partir de ahora para iniciar sesión.",
-    emailPending: "Te enviamos un enlace para confirmar el cambio. Revisa el nuevo correo (y también el actual, si te llega allí).",
+    emailPending: "Te enviamos un enlace a tu correo nuevo. Ábrelo para terminar el cambio; mientras tanto, sigue entrando con el actual.",
     emailPendingNotice: "Cambio pendiente de confirmar a",
     emailSame: "Ese ya es tu correo actual.",
     emailMismatch: "Los dos correos no coinciden.",

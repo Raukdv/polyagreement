@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Languages } from "lucide-react";
 import { locales, type Locale } from "@/i18n/config";
@@ -29,11 +29,13 @@ function Shell({ label, children }: { label: string; children: React.ReactNode }
 function Links({ lang }: { lang: Locale }) {
   // The pathname is only known at request time on dynamic routes.
   const pathname = usePathname();
+  // Keep the query (filters, invitation `next`, an email link's token…).
+  const query = useSearchParams().toString();
 
   const hrefFor = (target: Locale) => {
     const segments = pathname.split("/");
     segments[1] = target;
-    return segments.join("/") || `/${target}`;
+    return (segments.join("/") || `/${target}`) + (query ? `?${query}` : "");
   };
 
   return locales.map((target) => (

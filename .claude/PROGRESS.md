@@ -2,6 +2,15 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Tutorial paso a paso por sección (walkthrough)
+
+- Decisiones del usuario: estado guardado en la cuenta; cada sección sale sola la primera vez y al terminarla o cerrarla ya no vuelve allí; casilla «No mostrar más tutoriales» que los apaga todos; en Perfil se reactivan; botón (?) en la cabecera para repetir el de la sección; librería driver.js (MIT, sin dependencias).
+- Migración `20270109000000_user_tours.sql` (aplicada por el usuario y verificada, solo lectura; la API pública la rechaza sin sesión): tabla `user_tours` aparte de `profiles` (los miembros de un espacio leen los perfiles de los demás y esto no es de nadie más); cada quien lee solo su fila; sin escritura directa: `mark_tour_seen(tour, turn_off)` y `set_tours_enabled(enabled)` (validan el id, tope de 40). Probada en local (10 casos: sin duplicar, id inválido, apagar, reactivar borra lo visto, otro miembro no ve la fila, sin insert/update/delete, tope 40, anon denegado, sin sesión, cascada al borrar la cuenta).
+- App: `TourProvider` en el layout de la app (estado del servidor en Suspense → `TourHydrator`); cada página declara su tutorial con `SectionTour` dentro de su Suspense (arranca 0,7 s después de cargar); pasos con `data-tour="clave"` en los elementos; los pasos sin elemento visible se saltan (listas vacías, permisos); los textos y el orden salen del diccionario (`tours.sections.<sección>`; claves `intro*`/`done*` sin elemento). 12 secciones, 60 pasos, es/en. Si leer el estado falla (p. ej. antes de la migración) cuentan como apagados, para no salir en cada visita.
+- Perfil: tarjeta «Tutoriales» (volver a mostrar todos / no mostrar).
+- Cabecera: en el móvil se desbordaba (467 px en 390, ya antes del botón nuevo); ahora el logo va sin el nombre en pantallas pequeñas (`Brand compact`); comprobado a 360/390/430.
+- Probado con una página temporal (borrada): arranque solo, 5 de 6 pasos (salta el que no está), casilla que se mantiene entre pasos, Escape, repetir con (?) sin segundo arranque, móvil y «reducir movimiento». tsc, lint y build OK.
+
 ## 2026-12-23 — Invitaciones a espacios
 
 - Decisiones del usuario: invitar por email a cuentas existentes + enlace de un solo uso que caduca en 7 días; invita cualquier miembro; el creador ve todas las pendientes y puede cancelarlas; commit junto con el arreglo de la portada.

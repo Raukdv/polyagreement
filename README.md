@@ -29,6 +29,7 @@ Roadmap: [ROADMAP.md](ROADMAP.md).
    - `20270102000000_space_relationship_types.sql` (relationship types of a space as tags: catalog + custom)
    - `20270103000000_member_bonds.sql` (bonds between two members of a space: neutral types, own names, bell notice)
    - `20270104000000_external_people.sql` (people without an account: name/alias and note, each member's bond with them, which agreements affect them)
+   - `20270105000000_agreement_links.sql` (links between agreements of a space: comes from / conditions / related; bell notice to the authors)
 3. **Authentication → URL Configuration**
    - Site URL: your Vercel URL (or `http://localhost:3000` while developing).
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-vercel-domain>/auth/callback`.

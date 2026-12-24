@@ -6,6 +6,7 @@ import { EditAgreementForm } from "@/components/agreements/agreement-form";
 import { AgreementNegotiation } from "@/components/agreements/agreement-negotiation";
 import { AgreementNotes } from "@/components/agreements/agreement-notes";
 import { AgreementExternals } from "@/components/agreements/agreement-externals";
+import { AgreementLinks } from "@/components/agreements/agreement-links";
 import { AgreementParticipants } from "@/components/agreements/agreement-participants";
 import { ConfirmAction } from "@/components/confirm-action";
 import { PrincipleValues } from "@/components/values/principle-values";
@@ -18,6 +19,7 @@ import {
   isNegotiable,
   takesParticipants,
   type Agreement,
+  type AgreementLink,
   type SpaceMember,
   type ExternalPerson,
   type SpaceValueTag,
@@ -34,6 +36,9 @@ type Props = {
   /** Custom value tags of the space (principles only). */
   customTags: SpaceValueTag[];
   externals: ExternalPerson[];
+  /** Every agreement of the space and their links. */
+  allAgreements: Agreement[];
+  links: AgreementLink[];
   currentUserId: string;
   isOwner: boolean;
   copy: {
@@ -41,6 +46,7 @@ type Props = {
     notes: Dictionary["notes"];
     participants: Dictionary["participants"];
     externals: Dictionary["externals"];
+    links: Dictionary["links"];
     negotiation: Dictionary["negotiation"];
     values: Dictionary["values"];
     common: Dictionary["common"];
@@ -56,6 +62,8 @@ export function AgreementItem({
   members,
   customTags,
   externals,
+  allAgreements,
+  links,
   currentUserId,
   isOwner,
   copy,
@@ -160,6 +168,15 @@ export function AgreementItem({
         agreement={agreement}
         externals={externals}
         canEdit={isAuthor || isOwner || agreement.participants.some((p) => p.user_id === currentUserId)}
+        copy={copy}
+      />
+      <AgreementLinks
+        lang={lang}
+        agreement={agreement}
+        agreements={allAgreements}
+        links={links}
+        currentUserId={currentUserId}
+        isOwner={isOwner}
         copy={copy}
       />
       {involved ? (

@@ -173,6 +173,25 @@ export type ExternalPerson = {
   bonds: ExternalBond[];
 };
 
+/**
+ * How two agreements are linked, read from → to (database too):
+ * origin = from comes from to; conditions = from conditions to; related = no direction.
+ */
+export const AGREEMENT_LINK_KINDS = ["origin", "conditions", "related"] as const;
+export type AgreementLinkKind = (typeof AGREEMENT_LINK_KINDS)[number];
+
+export type AgreementLink = {
+  id: string;
+  from_id: string;
+  to_id: string;
+  kind: AgreementLinkKind;
+  created_by: string | null;
+};
+
+/** A link as read from one of its two agreements (see lib/links.ts). */
+export const LINK_RELATIONS = ["comes_from", "gives_rise_to", "conditions", "conditioned_by", "related"] as const;
+export type LinkRelation = (typeof LINK_RELATIONS)[number];
+
 /** At most 5 tags per space, of which at most 3 custom, 40 characters each (database too). */
 export const RELATIONSHIP_TYPES_MAX = 5;
 export const CUSTOM_RELATIONSHIP_TYPES_MAX = 3;
@@ -343,6 +362,7 @@ export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount">
   valueTags: SpaceValueTag[];
   bonds: MemberBond[];
   externals: ExternalPerson[];
+  links: AgreementLink[];
 };
 
 /** Result returned by every Server Action used with useActionState. */
@@ -372,6 +392,7 @@ export const NOTIFICATION_TYPES = [
   "negotiation_rejected",
   "reminder",
   "bond_updated",
+  "agreement_linked",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

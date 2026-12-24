@@ -11,6 +11,7 @@ import {
   Scale,
   UserPlus,
   Users,
+  Waypoints,
   type LucideIcon,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -34,6 +35,7 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   negotiation_rejected: { icon: CircleX, tone: "bg-rb-red-100 text-rb-red-800" },
   reminder: { icon: AlarmClock, tone: "bg-rb-teal-100 text-rb-teal-800" },
   bond_updated: { icon: Link2, tone: "bg-rb-violet-100 text-rb-violet-800" },
+  agreement_linked: { icon: Waypoints, tone: "bg-rb-teal-100 text-rb-teal-800" },
 };
 
 type Copy = Dictionary["notifications"];
@@ -45,7 +47,12 @@ function hrefFor(lang: Locale, n: AppNotification): string {
 }
 
 function messageFor(copy: Copy, n: AppNotification): string {
-  const template = n.type === "note_added" && n.count > 1 ? copy.note_added_many : copy[n.type];
+  const template =
+    n.type === "note_added" && n.count > 1
+      ? copy.note_added_many
+      : n.type === "agreement_linked" && n.count > 1
+        ? copy.agreement_linked_many
+        : copy[n.type];
   return template
     .replace("{actor}", n.actorName ?? copy.someone)
     .replace("{space}", n.spaceName)

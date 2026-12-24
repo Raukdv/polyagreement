@@ -3,8 +3,10 @@ import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { diffWords } from "@/lib/diff";
+import { linksOf, otherEnd, relationFrom } from "@/lib/links";
 import {
   AGREEMENT_CATEGORIES,
+  LINK_RELATIONS,
   displayName,
   takesParticipants,
   type Agreement,
@@ -143,6 +145,19 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
       .join(", ");
   const date = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" });
   const shortDate = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" });
+  const titleOf = new Map(space.agreements.map((a) => [a.id, a.title]));
+  const quote = (text: string) => (lang === "es" ? `«${text}»` : `“${text}”`);
+  // "Comes from “A” · Conditions “B”, “C”" for one agreement.
+  const linksText = (agreementId: string) =>
+    LINK_RELATIONS.map((relation) => {
+      const titles = linksOf(space.links, agreementId)
+        .filter((l) => relationFrom(l, agreementId) === relation)
+        .map((l) => titleOf.get(otherEnd(l, agreementId)))
+        .filter((title): title is string => Boolean(title));
+      return titles.length ? `${dict.links.relations[relation]} ${titles.map(quote).join(", ")}` : null;
+    })
+      .filter(Boolean)
+      .join(" · ");
   const nameOf = (id: string | null) =>
     id ? displayName(space.members.find((m) => m.user_id === id)?.profile) : "—";
   const viewer = nameOf(viewerId);
@@ -251,6 +266,7 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
                     externalNames={agreement.externalIds
                       .map((id) => space.externals.find((e) => e.id === id)?.name)
                       .filter((name): name is string => Boolean(name))}
+                    links={linksText(agreement.id)}
                     shortDate={shortDate}
                   />
                 ))
@@ -309,6 +325,7 @@ function AgreementCard({
   dict,
   nameOf,
   externalNames,
+  links,
   shortDate,
 }: {
   agreement: Agreement;
@@ -316,6 +333,8 @@ function AgreementCard({
   dict: Dictionary;
   nameOf: (id: string | null) => string;
   externalNames: string[];
+  /** Its links to other agreements, already written out; empty for none. */
+  links: string;
   shortDate: Intl.DateTimeFormat;
 }) {
   // Never print private notes, not even the viewer's own.
@@ -333,6 +352,11 @@ function AgreementCard({
         {people ? ` · ${dict.pdf.involved}: ${people}` : ""}
         {externalNames.length > 0 ? ` · ${dict.externals.affects}: ${externalNames.join(", ")}` : ""}
       </Text>
+      {links ? (
+        <Text style={s.meta}>
+          {dict.links.pdf}: {links}
+        </Text>
+      ) : null}
       {notes.length > 0 ? (
         <View style={s.notes}>
           {notes.map((note) => (

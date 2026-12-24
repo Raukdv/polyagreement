@@ -11,8 +11,9 @@ import { cn } from "@/lib/utils";
 
 type Copy = { map: Dictionary["map"]; bonds: Dictionary["bonds"] };
 
-// Loaded only when someone opens the cards view (React Flow is the heavy part).
+// Loaded after the page (React Flow is the heavy part); the cards view is the default.
 const CardsMap = dynamic(() => import("@/components/map/cards-map"), {
+  ssr: false,
   loading: () => <div className="h-[65vh] min-h-[420px] animate-pulse rounded-2xl bg-muted" />,
 });
 
@@ -88,7 +89,7 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
   const [selected, setSelected] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<BondGroup>>(new Set());
   const [showExternals, setShowExternals] = useState(true);
-  const [view, setView] = useState<"network" | "cards">("network");
+  const [view, setView] = useState<"network" | "cards">("cards");
 
   const visibleNodes = useMemo(() => nodes.filter((n) => showExternals || n.kind === "member"), [nodes, showExternals]);
   const visibleEdges = useMemo(
@@ -123,8 +124,8 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
         <div className="inline-flex rounded-xl border bg-card p-0.5" role="group" aria-label={copy.map.view}>
           {(
             [
-              ["network", Network, copy.map.viewNetwork],
               ["cards", LayoutGrid, copy.map.viewCards],
+              ["network", Network, copy.map.viewNetwork],
             ] as const
           ).map(([key, Icon, label]) => (
             <button

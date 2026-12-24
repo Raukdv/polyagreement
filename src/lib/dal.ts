@@ -17,6 +17,8 @@ import type {
   SpaceReminder,
   SpaceReview,
   AgreementFix,
+  AgreementLink,
+  AgreementLinkKind,
   AgreementParticipant,
   AgreementValueTag,
   BondType,
@@ -159,7 +161,8 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
        space_value_tags ( id, label, created_by, created_at ),
        member_bonds ( user_a, user_b, types, label, name_by_a, name_by_b, updated_at ),
        external_people ( id, name, note, created_by, created_at,
-                         external_bonds ( user_id, types, name, created_at ) )`,
+                         external_bonds ( user_id, types, name, created_at ) ),
+       agreement_links ( id, from_id, to_id, kind, created_by, created_at )`,
     )
     .eq("id", spaceId)
     .order("created_at", { referencedTable: "space_members", ascending: true })
@@ -171,6 +174,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     .order("created_at", { referencedTable: "external_people", ascending: true })
     .order("created_at", { referencedTable: "external_people.external_bonds", ascending: true })
     .order("created_at", { referencedTable: "agreements.agreement_external_people", ascending: true })
+    .order("created_at", { referencedTable: "agreement_links", ascending: true })
     // Only the latest request per agreement (open, or the last one closed).
     .order("created_at", { referencedTable: "agreements.negotiation_requests", ascending: false })
     .limit(1, { referencedTable: "agreements.negotiation_requests" })
@@ -262,6 +266,15 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
         name_by_a: b.name_by_a,
         name_by_b: b.name_by_b,
         updated_at: b.updated_at,
+      }),
+    ),
+    links: (space.agreement_links ?? []).map(
+      (l): AgreementLink => ({
+        id: l.id,
+        from_id: l.from_id,
+        to_id: l.to_id,
+        kind: l.kind as AgreementLinkKind,
+        created_by: l.created_by,
       }),
     ),
   };

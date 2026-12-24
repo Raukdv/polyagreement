@@ -76,6 +76,7 @@ async function CategoryView({
     notes: dict.notes,
     participants: dict.participants,
     externals: dict.externals,
+    links: dict.links,
     negotiation: dict.negotiation,
     values: dict.values,
     common: dict.common,
@@ -218,6 +219,8 @@ async function CategoryView({
                     members={space.members}
                     customTags={space.valueTags}
                     externals={space.externals}
+                    allAgreements={space.agreements}
+                    links={space.links}
                     currentUserId={userId}
                     isOwner={isOwner}
                     copy={itemCopy}

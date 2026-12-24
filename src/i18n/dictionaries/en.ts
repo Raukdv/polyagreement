@@ -96,6 +96,10 @@ export const en: Dictionary = {
     logout: "Sign out",
     checkEmail: "We sent you an email to confirm your account. Open it, then sign in.",
     callbackError: "We couldn't validate the link. Please try again.",
+    linkExpired: "This link was already used or has expired",
+    linkExpiredHint:
+      "Email links work once and expire soon. If it was to change your email, the change may already be done: log in with the new email. If it was to reset your password, request a new link.",
+    emailChangeHalf: "Link confirmed. Also open the link sent to your other email address to finish the change.",
   },
   password: {
     section: "Password",

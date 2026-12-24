@@ -3,7 +3,7 @@
 import { MailOpen } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
@@ -51,9 +51,28 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
   const searchParams = useSearchParams();
   const callbackError = searchParams.get("error") === "callback";
   const next = inviteNext(searchParams.get("next"));
+  const linkHandled = useRef(false);
   useEffect(() => {
-    if (callbackError) toast.error(auth.callbackError);
-  }, [callbackError, auth.callbackError]);
+    if (linkHandled.current) return;
+    // Supabase puts the outcome of an email link in the URL hash (#error_code=… or
+    // #message=…); the callback route can't see it, so it lands here.
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    const errorCode = hash.get("error_code") ?? hash.get("error");
+    if (!callbackError && !errorCode) return;
+    linkHandled.current = true;
+    if (errorCode === "otp_expired") {
+      toast.error(auth.linkExpired, { description: auth.linkExpiredHint, duration: 12000 });
+    } else if (!errorCode && hash.get("message")) {
+      toast.success(auth.emailChangeHalf, { duration: 12000 });
+    } else {
+      toast.error(auth.callbackError);
+    }
+    // Drop the error from the address bar so a reload doesn't show it again.
+    const url = new URL(window.location.href);
+    url.searchParams.delete("error");
+    url.hash = "";
+    window.history.replaceState(null, "", url.pathname + url.search);
+  }, [callbackError, auth]);
 
   return (
     <form action={action} className="flex flex-col gap-4">

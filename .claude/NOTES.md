@@ -154,3 +154,11 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 - Los no negociables pueden cambiar con el tiempo (Simply Psychology «Non-negotiables in relationships»); el acuerdo de una pareja puede volverse parte de los límites propios.
 - Reddit: no se encontró contenido útil (solo una pregunta). Las páginas de yvex.de no son fiables (auto-generadas).
 - Conclusión aplicada: principios → límites y no negociables («nace de»); no negociables → límites; límites y no negociables condicionan negociables. Idea opcional: sugerencias de enlaces por IA.
+
+## Probar migraciones en local (2026-12-23)
+
+- `C:/Program Files/PostgreSQL/16/bin` trae `initdb`/`pg_ctl`/`postgres`: se puede levantar un clúster temporal en el scratchpad (`initdb -U postgres --auth=trust`, `pg_ctl -o "-p 54329" start`) y aplicar **todas** las migraciones sin tocar producción.
+- Stubs mínimos de Supabase: roles `anon`/`authenticated`/`service_role`; `auth.users` + `auth.uid()` leyendo `current_setting('request.jwt.claim.sub', true)`; `cron.schedule`, `net.http_post`, `vault.decrypted_secrets`; quitar las líneas `create extension`.
+- Simular usuarios: `reset role; select set_config('request.jwt.claim.sub', '<uuid>', false); set role authenticated;`.
+- Ojo: `external_people` y otras tablas tienen insert por columnas (no se puede fijar `id`). Al quitar a alguien de un acuerdo o del espacio se borran sus avisos de ese acuerdo/espacio: no confundirlo con un aviso que no llegó.
+- `pg_ctl start` deja el proceso enganchado a la tubería de la herramienta: lanzarlo y comprobar con `psql`; pararlo con `pg_ctl -m fast stop` y borrar la carpeta.

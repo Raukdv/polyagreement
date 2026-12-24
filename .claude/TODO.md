@@ -24,8 +24,8 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
   - Idea para después: que la IA sugiera enlaces (p. ej. un límite que parece nacer de un principio). Investigación en NOTES.md → «Enlaces entre acuerdos».
 
 **D. Visibilidad y avisos**
-- [ ] **Dejar claro quién ve qué:** en cada acuerdo y en sus notas, mostrar quién puede verlos (todo el espacio, solo las personas involucradas…) y revisar si las reglas actuales son las correctas.
-- [ ] **Revisar todos los avisos de interacción:** que se avise bien cuando alguien acepta o rechaza una propuesta, se sale de un acuerdo, o edita, comenta o cambia algo que creó otra persona (que el autor se entere).
+- [~] (hecho; migración `20270106000000_agreement_visibility.sql` aplicada y verificada 2026-12-23; pendiente de prueba) **Dejar claro quién ve qué:** en cada acuerdo y en sus notas, mostrar quién puede verlos (todo el espacio, solo las personas involucradas…) y revisar si las reglas actuales son las correctas. → Opción «Solo personas involucradas» por acuerdo; el creador del espacio no la ve si no está; en restringidos solo el autor añade personas.
+- [~] (hecho, misma migración, verificada; pendiente de prueba) **Revisar todos los avisos de interacción:** que se avise bien cuando alguien acepta o rechaza una propuesta, se sale de un acuerdo, o edita, comenta o cambia algo que creó otra persona (que el autor se entere).
 
 **F. UX de espacios (pedido del usuario, 2026-12-23)**
 - [~] (hecho: rejilla + página por pasos `/spaces/new`; pendiente de prueba) **Mejorar la lista de espacios y el formulario «Nuevo espacio»:** hoy es incómodo registrar un espacio. La lista ocupa una columna estrecha con mucho vacío y el formulario lateral es muy largo (todas las etiquetas de tipo de relación desplegadas). Ideas: crear el espacio en un diálogo o una página propia por pasos (nombre y tipo → etiquetas → descripción), etiquetas plegadas tras un botón o con búsqueda, y tarjetas de espacio en rejilla. De momento puede quedarse así.
@@ -71,6 +71,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 
 ## Pruebas para la próxima tanda (el usuario las dejó para después, 2026-12-22)
 
+- [ ] Visibilidad (bloque D) con 3 cuentas: B crea un negociable «Solo personas involucradas» con C → el creador del espacio no lo ve (ni en el mapa, enlaces, PDF ni historial); C no ve el «+» de añadir personas; B añade a D → C recibe «añadió a…»; B edita → C y D reciben «editó»; D se sale → B y C reciben «se salió»; B quita a C → C recibe «te quitó» con el título.
 - [ ] Revisión con IA: diff limpio (comas solo resaltadas), "Corregir este acuerdo" → "Aplicar" en un negociable con detalle largo.
 - [x] Negociación con 2 cuentas: la cuenta B cambia título/detalles y envía → la cuenta A ve aviso en campana, «1 por revisar» en Negociables y el recuadro «Propuesta en revisión» con Aceptar/Rechazar.
 - [x] Contador de detalles: visto en producción (1293 / 4000 en amarillo, 0 / 500 en nuevo acuerdo).

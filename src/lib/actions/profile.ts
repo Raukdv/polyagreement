@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { locales } from "@/i18n/config";
+import { logAuthError } from "@/lib/auth/log-error";
 import { requireUser } from "@/lib/dal";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
@@ -102,6 +103,7 @@ export async function updateEmail(_prev: ActionState, formData: FormData): Promi
     if (error.code === "email_exists" || error.code === "user_already_exists") return fail(dict.errors.emailTaken);
     if (error.code === "email_address_invalid") return fail(dict.errors.invalid);
     if (error.status === 429) return fail(dict.profile.rateLimited);
+    logAuthError("email change", error);
     return fail(dict.errors.generic);
   }
 

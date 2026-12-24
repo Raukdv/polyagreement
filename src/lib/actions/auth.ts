@@ -6,6 +6,7 @@ import { hasLocale } from "@/i18n/config";
 import { hasRecentEmailLinkLogin, requireUser } from "@/lib/dal";
 import { inviteNext } from "@/lib/invitations";
 import { defaultNext, isEmailLinkType, isTokenHash, safeNext } from "@/lib/auth/email-links";
+import { logAuthError } from "@/lib/auth/log-error";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
@@ -70,6 +71,7 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
       return fail(dict.errors.emailTaken);
     }
     if (error.code === "weak_password") return fail(dict.errors.weakPassword);
+    logAuthError("sign up", error);
     return fail(dict.errors.generic);
   }
 
@@ -127,6 +129,9 @@ export async function requestPasswordReset(_prev: ActionState, formData: FormDat
   const { error } = await supabase.auth.resetPasswordForEmail(email.data, {
     redirectTo: `${await getOrigin()}/auth/callback?next=/${lang}/reset-password`,
   });
+  // The page always says the link was sent (it never reveals which emails
+  // have an account); a failure only shows up in the server logs.
+  if (error) logAuthError("password reset", error);
   if (error?.status === 429) return fail(dict.password.rateLimited);
 
   return ok(dict.password.linkSent);

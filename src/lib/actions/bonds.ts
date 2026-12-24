@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { requireUser } from "@/lib/dal";
-import { BOND_TEXT_MAX, BOND_TYPES, BOND_TYPES_MAX, type ActionState, type BondType } from "@/lib/types";
+import { BOND_TEXT_MAX, BOND_TYPES, BOND_TYPES_MAX, bondTypesConflict, type ActionState, type BondType } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
 
 type DbError = { code?: string; message?: string };
@@ -40,6 +40,9 @@ export async function setBond(_prev: ActionState, formData: FormData): Promise<A
   });
   if (!parsed.success) {
     return fail(types.length === 0 ? dict.bonds.needType : dict.errors.invalid);
+  }
+  if (bondTypesConflict(parsed.data.types)) {
+    return fail(dict.bonds.kinConflict);
   }
 
   const { supabase } = await requireUser(lang);

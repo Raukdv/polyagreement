@@ -671,6 +671,11 @@ export const es = {
     remove: "Quitar vínculo",
     onlyTheTwo: "Solo las dos personas de un vínculo pueden cambiarlo.",
     needType: "Elige al menos un tipo de vínculo.",
+    kinRule:
+      "Los vínculos de parentesco (padres e hijos, hermanos, abuelos y nietos, familia extendida, tutela) no se combinan con vínculos románticos o sexuales.",
+    kinConflict: "Un vínculo de parentesco no se puede combinar con uno romántico o sexual.",
+    powerNote:
+      "Cuando una persona tiene poder sobre la otra (trabajo, mentoría, cuidados), conviene hablarlo y dejarlo claro.",
     saved: "Vínculo guardado",
     removed: "Vínculo quitado",
     groups: {

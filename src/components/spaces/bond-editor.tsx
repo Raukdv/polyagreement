@@ -11,7 +11,15 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { removeBond, setBond } from "@/lib/actions/bonds";
 import { removeExternalBond, setExternalBond } from "@/lib/actions/externals";
-import { BOND_GROUPS, BOND_TEXT_MAX, BOND_TYPES_MAX, initialActionState, type BondType } from "@/lib/types";
+import {
+  BOND_GROUPS,
+  BOND_TEXT_MAX,
+  BOND_TYPES_MAX,
+  bondTypeBlocked,
+  bondTypesPowerGap,
+  initialActionState,
+  type BondType,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -38,7 +46,12 @@ export function BondEditor({ lang, target, otherName, current, copy }: Props) {
 
   const full = types.length >= BOND_TYPES_MAX;
   const toggle = (key: BondType) =>
-    setTypes((list) => (list.includes(key) ? list.filter((k) => k !== key) : full ? list : [...list, key]));
+    setTypes((list) =>
+      list.includes(key) ? list.filter((k) => k !== key) : full || bondTypeBlocked(key, list) ? list : [...list, key],
+    );
+  // Kin and intimate types never go together: say why some chips are off.
+  const kinRule = BOND_GROUPS.some((g) => g.keys.some((key) => bondTypeBlocked(key, types)));
+  const powerGap = bondTypesPowerGap(types);
 
   const onOpenChange = (next: boolean) => {
     // Start from the saved bond each time it opens.
@@ -71,6 +84,7 @@ export function BondEditor({ lang, target, otherName, current, copy }: Props) {
             <p className="text-xs text-muted-foreground">
               {copy.typesHint.replace("{max}", String(BOND_TYPES_MAX))} · {types.length}/{BOND_TYPES_MAX}
             </p>
+            {kinRule && <p className="text-xs text-muted-foreground">{copy.kinRule}</p>}
             {BOND_GROUPS.map((g) => (
               <div key={g.group} className="flex flex-col gap-1">
                 <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
@@ -79,13 +93,15 @@ export function BondEditor({ lang, target, otherName, current, copy }: Props) {
                 <div className="flex flex-wrap gap-1">
                   {g.keys.map((key) => {
                     const selected = types.includes(key);
-                    const disabled = !selected && full;
+                    const blocked = bondTypeBlocked(key, types);
+                    const disabled = !selected && (full || blocked);
                     return (
                       <button
                         key={key}
                         type="button"
                         aria-pressed={selected}
                         disabled={disabled}
+                        title={blocked ? copy.kinConflict : undefined}
                         onClick={() => toggle(key)}
                         className={cn(
                           "rounded-full border px-2 py-0.5 text-xs transition outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
@@ -103,6 +119,11 @@ export function BondEditor({ lang, target, otherName, current, copy }: Props) {
                 </div>
               </div>
             ))}
+            {powerGap && (
+              <p role="note" className="rounded-lg bg-muted/60 px-2.5 py-1.5 text-xs text-muted-foreground">
+                {copy.powerNote}
+              </p>
+            )}
           </fieldset>
 
           {isMember && (

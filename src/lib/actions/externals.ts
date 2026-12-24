@@ -8,6 +8,7 @@ import {
   BOND_TEXT_MAX,
   BOND_TYPES,
   BOND_TYPES_MAX,
+  bondTypesConflict,
   EXTERNAL_NAME_MAX,
   EXTERNAL_NOTE_MAX,
   type ActionState,
@@ -107,6 +108,7 @@ export async function setExternalBond(_prev: ActionState, formData: FormData): P
     myName: str(formData, "myName"),
   });
   if (!parsed.success) return fail(types.length === 0 ? dict.bonds.needType : dict.errors.invalid);
+  if (bondTypesConflict(parsed.data.types)) return fail(dict.bonds.kinConflict);
 
   const { supabase, userId } = await requireUser(lang);
   const values = { types: parsed.data.types, name: parsed.data.myName || null };

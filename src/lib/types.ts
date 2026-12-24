@@ -136,8 +136,63 @@ export type BondGroup = (typeof BOND_GROUPS)[number]["group"];
 export type BondType = (typeof BOND_GROUPS)[number]["keys"][number];
 export const BOND_TYPES = BOND_GROUPS.flatMap((g) => g.keys) as BondType[];
 
-/** At most 3 types per bond; labels and names up to 40 characters (database too). */
-export const BOND_TYPES_MAX = 3;
+/**
+ * At most 4 types per bond (the same person can be a partner and a business
+ * partner, a sibling and a cofounder…); labels and names up to 40 characters
+ * (database too).
+ */
+export const BOND_TYPES_MAX = 4;
+
+/** Romantic or sexual bonds, past ones too. Not metamor: that's a partner's partner. */
+export const INTIMATE_BONDS = [
+  "partner",
+  "nesting_partner",
+  "anchor_partner",
+  "comet_partner",
+  "married",
+  "engaged",
+  "sexoaffective",
+  "romantic",
+  "sexual",
+  "casual",
+  "exploring",
+  "ex_partner",
+  "intimate_friends",
+  "friends_with_benefits",
+] as const satisfies readonly BondType[];
+
+/**
+ * Blood kin and guardianship: never in the same bond as an intimate type
+ * (database too). In-laws, chosen family and co-parents are not kin here.
+ */
+export const KIN_BONDS = [
+  "parent_child",
+  "siblings",
+  "grandparent_grandchild",
+  "extended_family",
+  "guardianship",
+] as const satisfies readonly BondType[];
+
+/** One person often has power over the other: a short note next to an intimate type, not a block. */
+export const POWER_BONDS = ["employment", "mentorship", "caregiving"] as const satisfies readonly BondType[];
+
+const has = (list: readonly BondType[], types: readonly BondType[]) => types.some((t) => list.includes(t));
+
+/** True when the types mix an intimate bond with a kin one. */
+export function bondTypesConflict(types: readonly BondType[]): boolean {
+  return has(INTIMATE_BONDS, types) && has(KIN_BONDS, types);
+}
+
+/** Whether adding `key` to the chosen types would mix intimate and kin bonds. */
+export function bondTypeBlocked(key: BondType, types: readonly BondType[]): boolean {
+  if (types.includes(key)) return false;
+  return bondTypesConflict([...types, key]);
+}
+
+/** Intimate bond plus a bond where one person usually has power over the other. */
+export function bondTypesPowerGap(types: readonly BondType[]): boolean {
+  return has(INTIMATE_BONDS, types) && has(POWER_BONDS, types);
+}
 export const BOND_TEXT_MAX = 40;
 
 /** Bond between two members of a space (user_a < user_b). Visible to the whole space. */

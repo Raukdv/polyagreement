@@ -673,6 +673,11 @@ export const en: Dictionary = {
     remove: "Remove bond",
     onlyTheTwo: "Only the two people in a bond can change it.",
     needType: "Choose at least one bond type.",
+    kinRule:
+      "Kinship bonds (parent and child, siblings, grandparent and grandchild, extended family, guardianship) can't be combined with romantic or sexual bonds.",
+    kinConflict: "A kinship bond can't be combined with a romantic or sexual one.",
+    powerNote:
+      "When one person has power over the other (work, mentoring, care), it helps to talk about it and make it clear.",
     saved: "Bond saved",
     removed: "Bond removed",
     groups: {

@@ -1,6 +1,7 @@
 /**
  * Sources cited by the guide, in the order they are numbered. Citations stay
- * in their original language. Checked on 2026-12-23 (see .claude/NOTES.md).
+ * in their original language. Checked on 2026-12-23; seven studies added on
+ * 2026-12-24 (see .claude/NOTES.md).
  */
 export const GUIDE_SOURCES = [
   {
@@ -18,6 +19,18 @@ export const GUIDE_SOURCES = [
     label:
       "Hoff, C. C., et al. (2010). Relationship characteristics and motivations behind agreements among gay male couples: Differences by agreement type and couple serostatus.",
     url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2906147/",
+  },
+  {
+    key: "warren2012",
+    label:
+      "Warren, J. T., Harvey, S. M., & Agnew, C. R. (2012). One love: Explicit monogamy agreements among heterosexual young adult couples at increased risk of sexually transmitted infections. The Journal of Sex Research, 49(2–3), 282–289.",
+    url: "https://pubmed.ncbi.nlm.nih.gov/21191869/",
+  },
+  {
+    key: "lee2019",
+    label:
+      "Lee, B. H., & O'Sullivan, L. F. (2019). Walk the line: How successful are efforts to maintain monogamy in intimate relationships? Archives of Sexual Behavior, 48(6), 1735–1748.",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6669241/",
   },
   {
     key: "div44",
@@ -99,6 +112,18 @@ export const GUIDE_SOURCES = [
     url: "https://doi.org/10.2307/2666999",
   },
   {
+    key: "topa2022",
+    label:
+      "Topa, G., Aranda-Carmena, M., & De-Maria, B. (2022). Psychological contract breach and outcomes: A systematic review of reviews. International Journal of Environmental Research and Public Health, 19(23), 15527.",
+    url: "https://doi.org/10.3390/ijerph192315527",
+  },
+  {
+    key: "garciaSelva2025",
+    label:
+      "García-Selva, A., Martín-del-Rio, B., & Ramos-López, J. (2025). Revisiting psychological contract measurement: Validation of the PSYCONES questionnaire. Social Sciences, 14(3), 181.",
+    url: "https://doi.org/10.3390/socsci14030181",
+  },
+  {
     key: "gottmanSotu",
     label: "The Gottman Institute — State of the Union meetings will strengthen your relationship.",
     url: "https://www.gottman.com/blog/state-of-the-union-meeting/",
@@ -112,6 +137,24 @@ export const GUIDE_SOURCES = [
     key: "nvc",
     label: "PuddleDancer Press — The 4 components of NVC (Marshall Rosenberg).",
     url: "https://www.nonviolentcommunication.com/pdf_files/4_components_of_NVC.pdf",
+  },
+  {
+    key: "gusakova2021",
+    label:
+      "Gusakova, S., Chin, K., Ascigil, E., Conley, T. D., Chakravarty, D., Neilands, T. B., Hoff, C. C., & Darbes, L. A. (2021). Communication patterns among male couples with open and monogamous agreements. Archives of Sexual Behavior, 50(4), 1419–1431.",
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8631168/",
+  },
+  {
+    key: "rodrigues2024",
+    label:
+      "Rodrigues, D. L. (2024). A narrative review of the dichotomy between the social views of non-monogamy and the experiences of consensual non-monogamous people. Archives of Sexual Behavior, 53(3), 931–940.",
+    url: "https://doi.org/10.1007/s10508-023-02786-1",
+  },
+  {
+    key: "wosick2010",
+    label:
+      "Wosick-Correa, K. (2010). Agreements, rules and agentic fidelity in polyamorous relationships. Psychology & Sexuality, 1(1), 44–61.",
+    url: "https://doi.org/10.1080/19419891003634471",
   },
   {
     key: "ppConsent",

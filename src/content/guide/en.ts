@@ -105,6 +105,18 @@ export const en: GuideContent = {
           ],
           sources: ["hoff2010"],
         },
+        {
+          title: "Monogamy is an agreement too",
+          summary: "Exclusivity is often assumed, but each couple understands it in its own way.",
+          example: "Being exclusive includes not using dating apps, and if someone catches our eye, we can talk about it.",
+          more: [
+            "In a study of 434 young heterosexual couples in the US at higher risk of STIs, only about half (52%) agreed that they had an explicit monogamy agreement; within each couple, answers barely matched.",
+            "Talk about what exclusivity covers for you (sexual, emotional, online) and which part matters most.",
+            "Feeling attracted to someone else doesn't mean the agreement is broken. Some researchers recommend being able to talk about it without stigma, so you can look after the agreement together.",
+            "Of the couples who agreed they had one, 71% had kept it: it also helps to agree on what you'll do if it isn't kept (see “When an agreement is broken”).",
+          ],
+          sources: ["warren2012", "lee2019"],
+        },
       ],
     },
     {
@@ -156,6 +168,19 @@ export const en: GuideContent = {
             "Writing working agreements together, and revisiting them from time to time, helps build it.",
           ],
           sources: ["edmondson", "atlassian"],
+        },
+        {
+          title: "Unspoken expectations",
+          summary:
+            "Beyond what's written, everyone brings expectations they never said out loud: what work psychology calls the “psychological contract”.",
+          example: "I assumed you'd review my work within two days; you were thinking a week.",
+          more: [
+            "It's each side's beliefs about what the other owes them and what they owe in return. It runs both ways: at work, what the company promises and what each person promises.",
+            "Feeling that the other side didn't deliver is a perception: sometimes nobody had promised it out loud. The anger or sense of betrayal that can follow is studied separately.",
+            "A review of 8 reviews and meta-analyses found that this sense of a broken promise is linked above all to lower trust, satisfaction and commitment, and less so to performance. The authors consider their conclusions tentative.",
+            "When you start, say what you expect even if it seems obvious, write it down as an agreement, and talk about it again when roles or the project change.",
+          ],
+          sources: ["topa2022", "garciaSelva2025"],
         },
         {
           title: "It's not a contract",
@@ -280,6 +305,20 @@ export const en: GuideContent = {
             "If someone gets overwhelmed, take a break and come back to it when things are calm.",
           ],
           sources: ["nvc", "gottmanSotu"],
+        },
+        {
+          title: "When an agreement is broken",
+          summary: "It happens more often than you might think, and it doesn't have to be the end: it's a signal to talk and review.",
+          example: "I didn't keep what we agreed about telling you before a date. I'm telling you now and I'd like us to review it.",
+          more: [
+            "In a study of 395 male couples in the San Francisco Bay Area, monogamous and open, in 44% at least one partner had broken their sexual agreement.",
+            "A 2024 review notes that in consensual non-monogamy, lying or withholding information is seen as closer to infidelity than what was done, and that, as in monogamy, a broken agreement hurts.",
+            "In another study of polyamorous people in the US, breaking a rule wasn't experienced as “cheating”: fidelity meant knowing yourself and expressing your own needs and boundaries, what the author calls “agentic fidelity”.",
+            "Some things that help: say it early and in the first person, separate what happened from how each person feels, check whether the agreement still works, and agree on how to rebuild trust.",
+            "If there was a health risk (for example, sex without the agreed protection), tell the others soon so each person can decide whether to get tested.",
+            "In PolyAgreement you can propose a change to the agreement, which applies once every party accepts it.",
+          ],
+          sources: ["gusakova2021", "rodrigues2024", "wosick2010"],
         },
         {
           title: "Consent",

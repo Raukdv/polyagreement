@@ -105,6 +105,18 @@ export const es: GuideContent = {
           ],
           sources: ["hoff2010"],
         },
+        {
+          title: "La monogamia también se acuerda",
+          summary: "La exclusividad suele darse por supuesta, pero cada pareja la entiende a su manera.",
+          example: "Ser exclusivos incluye no usar apps de citas, y si alguien nos atrae, lo podemos hablar.",
+          more: [
+            "En un estudio con 434 parejas heterosexuales jóvenes de EE. UU. con mayor riesgo de ITS, solo la mitad (52 %) coincidía en que tenían un acuerdo explícito de monogamia; dentro de cada pareja, las respuestas apenas coincidían.",
+            "Hablen de qué incluye la exclusividad para ustedes (lo sexual, lo afectivo, lo que pasa en línea) y qué parte es la más importante.",
+            "Sentir atracción por otra persona no significa que el acuerdo se haya roto. Hay investigadores que recomiendan poder hablarlo sin estigma, para cuidar el acuerdo entre las dos personas.",
+            "De las parejas que coincidían en tenerlo, el 71 % lo había mantenido: conviene acordar también qué hacer si no se cumple (ver «Cuando un acuerdo se rompe»).",
+          ],
+          sources: ["warren2012", "lee2019"],
+        },
       ],
     },
     {
@@ -156,6 +168,19 @@ export const es: GuideContent = {
             "Escribir los acuerdos de trabajo entre todas las personas, y revisarlos de vez en cuando, ayuda a construirla.",
           ],
           sources: ["edmondson", "atlassian"],
+        },
+        {
+          title: "Expectativas no dichas",
+          summary:
+            "Además de lo escrito, cada persona trae expectativas que no dijo: lo que en psicología del trabajo se llama «contrato psicológico».",
+          example: "Yo daba por hecho que revisarías mis entregas en dos días; tú pensabas en una semana.",
+          more: [
+            "Son las creencias de cada parte sobre lo que la otra le debe y lo que debe a cambio. Van en las dos direcciones: en un trabajo, lo que promete la empresa y lo que promete cada persona.",
+            "Sentir que la otra parte no cumplió es una percepción: a veces nadie lo había prometido en voz alta. El enojo o la sensación de traición que pueden venir después se estudian aparte.",
+            "Una revisión de 8 revisiones y metaanálisis encontró que esa sensación de incumplimiento se asocia sobre todo con menos confianza, menos satisfacción y menos compromiso, y en menor medida con el rendimiento. Los autores consideran sus conclusiones provisionales.",
+            "Al empezar, digan lo que esperan aunque parezca obvio, escríbanlo como acuerdo y vuelvan a hablarlo cuando cambien los roles o el proyecto.",
+          ],
+          sources: ["topa2022", "garciaSelva2025"],
         },
         {
           title: "No es un contrato",
@@ -280,6 +305,20 @@ export const es: GuideContent = {
             "Si alguien se desborda, hagan una pausa y retomen la conversación cuando haya calma.",
           ],
           sources: ["nvc", "gottmanSotu"],
+        },
+        {
+          title: "Cuando un acuerdo se rompe",
+          summary: "Pasa más de lo que parece y no tiene por qué ser el final: es una señal para hablar y revisar.",
+          example: "No cumplí lo que acordamos sobre avisar antes de una cita. Te lo cuento ahora y me gustaría que lo revisemos.",
+          more: [
+            "En un estudio con 395 parejas de hombres del área de San Francisco, monógamas y abiertas, en el 44 % al menos uno había roto su acuerdo sexual.",
+            "Una revisión de 2024 recoge que, en las no monogamias consensuadas, mentir u ocultar información se vive como más cercano a la infidelidad que lo que se hizo, y que, igual que en la monogamia, que se rompa un acuerdo duele.",
+            "En otro estudio con personas poliamorosas de EE. UU., romper una regla no se vivía como «engaño»: la fidelidad se entendía como conocerse y expresar las propias necesidades y límites, lo que la autora llama «fidelidad agéntica».",
+            "Algunas cosas que ayudan: contarlo pronto y en primera persona, separar qué pasó de cómo se siente cada quien, revisar si el acuerdo sigue sirviendo y acordar cómo recuperar la confianza.",
+            "Si hubo un riesgo para la salud (por ejemplo, sexo sin la protección acordada), avisen pronto para que cada persona pueda decidir si se hace pruebas.",
+            "En PolyAgreement pueden proponer un cambio al acuerdo, que se aplica cuando todas las partes lo aceptan.",
+          ],
+          sources: ["gusakova2021", "rodrigues2024", "wosick2010"],
         },
         {
           title: "Consentimiento",

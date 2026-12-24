@@ -2,6 +2,7 @@ import { ArrowLeft, FolderPlus } from "lucide-react";
 import Link from "next/link";
 import { NewSpaceWizard } from "@/components/spaces/create-space-form";
 import { buttonVariants } from "@/components/ui/button";
+import { templateGroupLabels, templateViews } from "@/content/templates";
 import { getI18n } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import { SectionTour } from "@/components/tours/tour-provider";
@@ -30,7 +31,14 @@ export default async function NewSpacePage() {
       </header>
 
       <div data-tour="wizardForm" className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
-        <NewSpaceWizard lang={lang} copy={dict.spaces} common={dict.common} />
+        <NewSpaceWizard
+          lang={lang}
+          copy={dict.spaces}
+          common={dict.common}
+          templates={templateViews(lang)}
+          templateGroups={templateGroupLabels(lang)}
+          templateCopy={{ templates: dict.templates, categories: dict.agreements.categories }}
+        />
       </div>
       <SectionTour id="spaceNew" steps={dict.tours.sections.spaceNew} />
     </div>

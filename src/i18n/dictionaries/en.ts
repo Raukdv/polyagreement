@@ -125,15 +125,16 @@ export const en: Dictionary = {
     createTitle: "New space",
     newSpaceHint: "For a relationship, a project or any agreement.",
     wizard: {
-      subtitle: "Three short steps. Everything can be changed later.",
+      subtitle: "Four short steps. Everything can be changed later.",
       progress: "Steps to create the space",
-      steps: ["Name and type", "Tags", "Description"],
+      steps: ["Name and type", "Tags", "Description", "Template"],
       stepOf: "Step {n} of {total}",
-      titles: ["What is the space called?", "What kind of relationship is it?", "Last details"],
+      titles: ["What is the space called?", "What kind of relationship is it?", "Last details", "Start from a template?"],
       hints: [
         "A name everyone in the space will recognise.",
         "Optional. It gives context; choose several or none.",
         "A short description if you like, and check the summary.",
+        "Optional. Example agreements based on the kind of space and its tags.",
       ],
       kindHints: {
         relationship: "Partners, polyamory, friendship, family…",
@@ -830,6 +831,30 @@ export const en: Dictionary = {
     busy: "The AI service is busy. Try again in a few minutes; the review was not counted.",
     failed: "The review could not be completed and was not counted. Try again.",
   },
+  templates: {
+    title: "Templates",
+    hint: "Example agreements to adapt. Pick a template, untick what doesn't fit and add the rest to the space.",
+    cardHint: "Example agreements to get started",
+    suggested: "Suggested for this space",
+    showAll: "See all templates",
+    hideAll: "See fewer templates",
+    itemsCount: "{n} agreements",
+    change: "Change template",
+    none: "No template",
+    noneHint: "The space starts empty. You can add a template later from the space.",
+    checklistHint: "Untick the ones you don't want. They can be edited or deleted later like any agreement.",
+    checkAll: "Tick all",
+    uncheckAll: "Untick all",
+    already: "Already in the space",
+    ownership: "They're added under your name and the whole space sees them. People involved are chosen later, in each agreement.",
+    add: "Add {n} agreements",
+    addOne: "Add 1 agreement",
+    createWith: "Create with {n} agreements",
+    createWithOne: "Create with 1 agreement",
+    added: "{n} agreements added",
+    addedOne: "1 agreement added",
+    noneChecked: "Tick at least one agreement.",
+  },
   reminders: {
     title: "Reminder",
     hint: "A periodic nudge to review this space's agreements. Only you get it.",
@@ -943,11 +968,11 @@ export const en: Dictionary = {
       spaceNew: {
         intro: {
           title: "New space",
-          text: "Three short steps. You can skip the tags and change everything later.",
+          text: "Four short steps. You can skip the tags and the template, and change everything later.",
         },
         wizardProgress: {
           title: "Steps",
-          text: "Name and type, tags, then a description and a summary. The bar shows which step you're on.",
+          text: "Name and type, tags, a description and an optional template. The bar shows which step you're on.",
         },
         wizardForm: {
           title: "Fill in and continue",
@@ -969,7 +994,7 @@ export const en: Dictionary = {
         },
         spaceTools: {
           title: "Tools",
-          text: "Negotiated (the history of accepted changes), Values, Relationship map, Links between agreements and AI review.",
+          text: "Negotiated (the history of accepted changes), Values, Relationship map, Links between agreements, AI review and Templates.",
         },
         spacePeople: {
           title: "People",
@@ -1140,6 +1165,20 @@ export const en: Dictionary = {
         reviewResults: {
           title: "Results",
           text: "Suggestions grouped by type. On some you can press “Fix this agreement” and then “Apply”.",
+        },
+      },
+      templates: {
+        intro: {
+          title: "Templates",
+          text: "Example agreements so you don't start from scratch: relationships, work, living together, family and community.",
+        },
+        templatesList: {
+          title: "Pick a template",
+          text: "At the top, the ones that fit the space's kind and tags. \"See all templates\" shows the rest.",
+        },
+        templatesChecklist: {
+          title: "Review and add",
+          text: "Untick the agreements that don't fit and add the rest. They can be edited or deleted later.",
         },
       },
       invitations: {

@@ -14,6 +14,7 @@ import {
   type RelationshipType,
 } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
+import { insertTemplateAgreements, readTemplateChoice } from "./template-rows";
 
 const createSpaceSchema = z
   .object({
@@ -56,7 +57,9 @@ const spaceIdSchema = z.uuid();
 export async function createSpace(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { lang, dict } = dictFor(formData);
   const parsed = createSpaceSchema.safeParse(spaceFields(formData));
-  if (!parsed.success) return fail(dict.errors.invalid);
+  // Optional last step of the wizard: example agreements to start with.
+  const template = readTemplateChoice(formData);
+  if (!parsed.success || template === "invalid") return fail(dict.errors.invalid);
 
   const { supabase, userId } = await requireUser(lang);
   const { data, error } = await supabase
@@ -73,6 +76,10 @@ export async function createSpace(_prev: ActionState, formData: FormData): Promi
     .single();
 
   if (error || !data) return fail(dict.errors.generic);
+
+  // The creator is a member from the insert on (trigger), so the agreements pass
+  // RLS. If they fail, the space still exists: the template can be added from it.
+  if (template) await insertTemplateAgreements(supabase, userId, data.id, lang, template);
 
   redirect(`/${lang}/spaces/${data.id}`);
 }

@@ -400,6 +400,7 @@ export const TOUR_IDS = [
   "links",
   "values",
   "review",
+  "templates",
   "invitations",
   "profile",
 ] as const;

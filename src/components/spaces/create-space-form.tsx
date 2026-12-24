@@ -4,11 +4,14 @@ import { ArrowLeft, ArrowRight, BookOpen, Briefcase, Check, Heart, Shapes } from
 import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { RelationshipTypesField } from "@/components/spaces/relationship-types-field";
+import { TemplatePicker } from "@/components/templates/template-picker";
 import { SubmitButton } from "@/components/submit-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { TemplateView } from "@/content/templates";
+import { suggestTemplates, type TemplateGroup } from "@/content/templates/catalog";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -99,20 +102,28 @@ const KIND_ICON = { relationship: Heart, professional: Briefcase, other: Shapes 
 const KIND_GUIDE = { relationship: "enm", professional: "professional", other: "agreements" } as const;
 
 /**
- * New space in three steps (name and type → tags → description). Every step
- * lives in the same form, so the last one sends everything; steps that are
- * out of view are only hidden.
+ * New space in four steps (name and type → tags → description → optional
+ * template). Every step lives in the same form, so the last one sends
+ * everything; steps that are out of view are only hidden.
  */
 export function NewSpaceWizard({
   lang,
   copy,
   common,
+  templates,
+  templateGroups,
+  templateCopy,
 }: {
   lang: Locale;
   copy: Dictionary["spaces"];
   common: Dictionary["common"];
+  templates: TemplateView[];
+  templateGroups: Record<TemplateGroup, string>;
+  templateCopy: { templates: Dictionary["templates"]; categories: Dictionary["agreements"]["categories"] };
 }) {
   const t = copy.wizard;
+  const tt = templateCopy.templates;
+  const [templateCount, setTemplateCount] = useState(0);
   const [state, action] = useActionState(createSpace, initialActionState);
   useActionToast(state);
 
@@ -162,7 +173,7 @@ export function NewSpaceWizard({
     >
       <input type="hidden" name="lang" value={lang} />
 
-      <ol data-tour="wizardProgress" className="grid grid-cols-3 gap-2" aria-label={t.progress}>
+      <ol data-tour="wizardProgress" className="grid grid-cols-4 gap-2" aria-label={t.progress}>
         {t.steps.map((label, index) => {
           const done = index < step;
           const current = index === step;
@@ -171,7 +182,7 @@ export function NewSpaceWizard({
               <span className={cn("h-1.5 rounded-full transition-colors", index <= step ? "bg-primary" : "bg-muted")} />
               <span
                 className={cn(
-                  "flex items-center gap-1 text-xs",
+                  "flex items-center gap-1 text-xs max-sm:sr-only",
                   current ? "font-medium text-foreground" : "text-muted-foreground",
                 )}
               >
@@ -303,6 +314,18 @@ export function NewSpaceWizard({
         </dl>
       </div>
 
+      {/* Step 4: template (optional) */}
+      <div hidden={step !== 3}>
+        <TemplatePicker
+          templates={templates}
+          groups={templateGroups}
+          suggested={suggestTemplates(kind, tags.types)}
+          noneHint={tt.noneHint}
+          onCountChange={setTemplateCount}
+          copy={templateCopy}
+        />
+      </div>
+
       <div className="flex items-center justify-between gap-2 border-t pt-4">
         {step === 0 ? (
           <Link href={`/${lang}/spaces`} className={buttonVariants({ variant: "ghost" })}>
@@ -320,7 +343,13 @@ export function NewSpaceWizard({
             <ArrowRight aria-hidden />
           </Button>
         ) : (
-          <SubmitButton>{copy.createButton}</SubmitButton>
+          <SubmitButton>
+            {templateCount === 0
+              ? copy.createButton
+              : templateCount === 1
+                ? tt.createWithOne
+                : tt.createWith.replace("{n}", String(templateCount))}
+          </SubmitButton>
         )}
       </div>
     </form>

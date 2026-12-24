@@ -8,6 +8,7 @@ import { ReviewLink } from "@/components/review/review-link";
 import { ValuesLink } from "@/components/values/values-link";
 import { MapLink } from "@/components/map/map-link";
 import { LinksLink } from "@/components/links/links-link";
+import { TemplatesLink } from "@/components/templates/templates-link";
 import { PeopleSummary } from "@/components/people/people-summary";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
@@ -98,6 +99,7 @@ async function SpaceDetail({
             <MapLink lang={lang} spaceId={space.id} copy={dict.map} />
             <LinksLink lang={lang} spaceId={space.id} count={space.links.length} copy={dict.links} />
             <ReviewLink lang={lang} spaceId={space.id} copy={dict.review} />
+            <TemplatesLink lang={lang} spaceId={space.id} copy={dict.templates} />
           </div>
         </div>
         <div className="flex flex-col gap-4 lg:order-none">

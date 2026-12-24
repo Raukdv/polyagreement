@@ -123,15 +123,16 @@ export const es = {
     createTitle: "Nuevo espacio",
     newSpaceHint: "Para una relación, un proyecto o cualquier acuerdo.",
     wizard: {
-      subtitle: "Tres pasos cortos. Todo se puede cambiar después.",
+      subtitle: "Cuatro pasos cortos. Todo se puede cambiar después.",
       progress: "Pasos para crear el espacio",
-      steps: ["Nombre y tipo", "Etiquetas", "Descripción"],
+      steps: ["Nombre y tipo", "Etiquetas", "Descripción", "Plantilla"],
       stepOf: "Paso {n} de {total}",
-      titles: ["¿Cómo se llama el espacio?", "¿Qué tipo de relación es?", "Últimos detalles"],
+      titles: ["¿Cómo se llama el espacio?", "¿Qué tipo de relación es?", "Últimos detalles", "¿Empezar con una plantilla?"],
       hints: [
         "Un nombre que reconozcan todas las personas del espacio.",
         "Opcional. Ayuda a dar contexto; puedes elegir varias o ninguna.",
         "Una descripción corta, si quieres, y revisa el resumen.",
+        "Opcional. Acuerdos de ejemplo según el tipo de espacio y sus etiquetas.",
       ],
       kindHints: {
         relationship: "Pareja, poliamor, amistad, familia…",
@@ -828,6 +829,30 @@ export const es = {
     busy: "El servicio de IA está ocupado. Intenta en unos minutos; no se descontó la revisión.",
     failed: "No se pudo completar la revisión; no se descontó. Inténtalo de nuevo.",
   },
+  templates: {
+    title: "Plantillas",
+    hint: "Acuerdos de ejemplo para adaptar. Elige una plantilla, quita lo que no sirva y agrégalos al espacio.",
+    cardHint: "Acuerdos de ejemplo para empezar",
+    suggested: "Sugeridas para este espacio",
+    showAll: "Ver todas las plantillas",
+    hideAll: "Ver menos plantillas",
+    itemsCount: "{n} acuerdos",
+    change: "Cambiar de plantilla",
+    none: "Sin plantilla",
+    noneHint: "El espacio empieza vacío. Puedes agregar una plantilla más tarde desde el espacio.",
+    checklistHint: "Quita los que no quieras. Después se editan o se borran como cualquier acuerdo.",
+    checkAll: "Marcar todos",
+    uncheckAll: "Desmarcar todos",
+    already: "Ya está en el espacio",
+    ownership: "Se agregan a tu nombre y los ve todo el espacio. Las personas involucradas se eligen después, en cada acuerdo.",
+    add: "Agregar {n} acuerdos",
+    addOne: "Agregar 1 acuerdo",
+    createWith: "Crear con {n} acuerdos",
+    createWithOne: "Crear con 1 acuerdo",
+    added: "Se agregaron {n} acuerdos",
+    addedOne: "Se agregó 1 acuerdo",
+    noneChecked: "Marca al menos un acuerdo.",
+  },
   reminders: {
     title: "Recordatorio",
     hint: "Un aviso cada cierto tiempo para revisar los acuerdos de este espacio. Solo te llega a ti.",
@@ -941,11 +966,11 @@ export const es = {
       spaceNew: {
         intro: {
           title: "Nuevo espacio",
-          text: "Tres pasos cortos. Puedes saltarte las etiquetas y cambiarlo todo más tarde.",
+          text: "Cuatro pasos cortos. Puedes saltarte las etiquetas y la plantilla, y cambiarlo todo más tarde.",
         },
         wizardProgress: {
           title: "Pasos",
-          text: "Nombre y tipo, etiquetas, y descripción con resumen. La barra muestra en qué paso vas.",
+          text: "Nombre y tipo, etiquetas, descripción y una plantilla opcional. La barra muestra en qué paso vas.",
         },
         wizardForm: {
           title: "Completa y sigue",
@@ -967,7 +992,7 @@ export const es = {
         },
         spaceTools: {
           title: "Herramientas",
-          text: "Negociados (el historial de cambios aceptados), Valores, Mapa de relaciones, Enlaces entre acuerdos y Revisión con IA.",
+          text: "Negociados (el historial de cambios aceptados), Valores, Mapa de relaciones, Enlaces entre acuerdos, Revisión con IA y Plantillas.",
         },
         spacePeople: {
           title: "Personas",
@@ -1138,6 +1163,20 @@ export const es = {
         reviewResults: {
           title: "Resultados",
           text: "Sugerencias agrupadas por tipo. En algunas puedes presionar «Corregir este acuerdo» y luego «Aplicar».",
+        },
+      },
+      templates: {
+        intro: {
+          title: "Plantillas",
+          text: "Acuerdos de ejemplo para no empezar de cero: relaciones, trabajo, convivencia, familia y comunidad.",
+        },
+        templatesList: {
+          title: "Elegir una plantilla",
+          text: "Arriba, las que encajan con el tipo y las etiquetas del espacio. «Ver todas las plantillas» muestra el resto.",
+        },
+        templatesChecklist: {
+          title: "Revisar y agregar",
+          text: "Quita los acuerdos que no sirvan y agrega el resto. Se pueden editar o borrar después.",
         },
       },
       invitations: {

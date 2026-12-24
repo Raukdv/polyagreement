@@ -42,7 +42,10 @@ type Props = {
 /** UI hint only (RLS decides): principles, author, space owner or someone involved. */
 function canLink(a: Agreement, userId: string, isOwner: boolean): boolean {
   return (
-    a.category === "base" || isOwner || a.author_id === userId || a.participants.some((p) => p.user_id === userId)
+    a.category === "base" ||
+    (isOwner && a.visibility === "space") ||
+    a.author_id === userId ||
+    a.participants.some((p) => p.user_id === userId)
   );
 }
 

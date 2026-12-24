@@ -1,7 +1,7 @@
 "use client";
 
 import { Globe, Plus, UserPlus, Users, X } from "lucide-react";
-import { useActionState, useId, useState } from "react";
+import { useActionState, useId, useState, type ReactNode } from "react";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { useActionToast } from "@/hooks/use-action-toast";
@@ -21,13 +21,24 @@ type Props = {
   currentUserId: string;
   /** Author or space owner: can remove anyone. */
   canManage: boolean;
-  /** Author, space owner or a participant: can add people. */
+  /** Whole space: author, space owner or a participant. Restricted: only the author. */
   canAdd: boolean;
+  /** Who sees the agreement (shown first in the row). */
+  badge?: ReactNode;
   copy: Copy;
 };
 
 /** Who an agreement involves. Base agreements apply to the whole space. */
-export function AgreementParticipants({ lang, agreement, members, currentUserId, canManage, canAdd, copy }: Props) {
+export function AgreementParticipants({
+  lang,
+  agreement,
+  members,
+  currentUserId,
+  canManage,
+  canAdd,
+  badge,
+  copy,
+}: Props) {
   const [adding, setAdding] = useState(false);
 
   if (agreement.category === "base") {
@@ -45,6 +56,7 @@ export function AgreementParticipants({ lang, agreement, members, currentUserId,
   return (
     <div className="mt-2 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-1.5">
+        {badge}
         <Users className="size-3.5 text-muted-foreground" aria-label={copy.participants.title} />
         <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs">
           <span aria-hidden className={cn("size-1.5 rounded-full", RAINBOW[hueFor(agreement.author_id)].dot)} />
@@ -81,6 +93,7 @@ export function AgreementParticipants({ lang, agreement, members, currentUserId,
           lang={lang}
           agreementId={agreement.id}
           available={available}
+          restricted={agreement.visibility === "involved"}
           copy={copy}
           onDone={() => setAdding(false)}
         />
@@ -134,12 +147,14 @@ function AddParticipantForm({
   lang,
   agreementId,
   available,
+  restricted,
   copy,
   onDone,
 }: {
   lang: Locale;
   agreementId: string;
   available: SpaceMember[];
+  restricted: boolean;
   copy: Copy;
   onDone: () => void;
 }) {
@@ -188,6 +203,7 @@ function AddParticipantForm({
         <UserPlus aria-hidden />
         {copy.participants.add}
       </SubmitButton>
+      {restricted && <p className="w-full text-xs text-muted-foreground">{copy.participants.restrictedAdd}</p>}
     </form>
   );
 }

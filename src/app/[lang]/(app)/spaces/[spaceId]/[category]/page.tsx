@@ -215,7 +215,7 @@ async function CategoryView({
                     agreement={agreement}
                     accent={meta.accent}
                     canEdit={isAuthor}
-                    canDelete={isAuthor || isOwner}
+                    canDelete={isAuthor || (isOwner && agreement.visibility === "space")}
                     members={space.members}
                     customTags={space.valueTags}
                     externals={space.externals}

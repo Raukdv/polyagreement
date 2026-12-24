@@ -3,13 +3,26 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/dal";
-import { AGREEMENT_CATEGORIES, AGREEMENT_DETAILS_MAX, takesParticipants, type ActionState } from "@/lib/types";
+import {
+  AGREEMENT_CATEGORIES,
+  AGREEMENT_DETAILS_MAX,
+  AGREEMENT_VISIBILITIES,
+  takesParticipants,
+  type ActionState,
+} from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
 
 const contentSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().max(AGREEMENT_DETAILS_MAX),
+  // Missing on principles: the database keeps them for the whole space.
+  visibility: z.enum(AGREEMENT_VISIBILITIES).optional(),
 });
+
+function visibilityOf(formData: FormData) {
+  const value = formData.get("visibility");
+  return typeof value === "string" ? value : undefined;
+}
 
 const createSchema = contentSchema.extend({
   spaceId: z.uuid(),
@@ -28,6 +41,7 @@ export async function createAgreement(_prev: ActionState, formData: FormData): P
     category: str(formData, "category"),
     title: str(formData, "title"),
     description: str(formData, "description"),
+    visibility: visibilityOf(formData),
     participants: formData.getAll("participants").filter((v) => typeof v === "string"),
   });
   if (!parsed.success) return fail(dict.errors.invalid);
@@ -41,6 +55,7 @@ export async function createAgreement(_prev: ActionState, formData: FormData): P
       category: parsed.data.category,
       title: parsed.data.title,
       description: parsed.data.description || null,
+      visibility: takesParticipants(parsed.data.category) ? (parsed.data.visibility ?? "space") : "space",
     })
     .select("id")
     .single();
@@ -73,13 +88,19 @@ export async function updateAgreement(_prev: ActionState, formData: FormData): P
     agreementId: str(formData, "agreementId"),
     title: str(formData, "title"),
     description: str(formData, "description"),
+    visibility: visibilityOf(formData),
   });
   if (!parsed.success) return fail(dict.errors.invalid);
 
   const { supabase } = await requireUser(lang);
   const { data, error } = await supabase
     .from("agreements")
-    .update({ title: parsed.data.title, description: parsed.data.description || null })
+    .update({
+      title: parsed.data.title,
+      description: parsed.data.description || null,
+      // Principles are forced back to "space" by the database.
+      ...(parsed.data.visibility ? { visibility: parsed.data.visibility } : {}),
+    })
     .eq("id", parsed.data.agreementId)
     .select("id");
 
@@ -123,7 +144,10 @@ function readParticipant(formData: FormData) {
   });
 }
 
-/** Author, space owner or a participant involves another space member (no accept step: added and notified). */
+/**
+ * Involves another space member (no accept step: added and notified). Whole-space agreements: author,
+ * space owner or a participant. Restricted ones: only the author (it decides who sees it).
+ */
 export async function addParticipant(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { lang, dict } = dictFor(formData);
   const parsed = readParticipant(formData);
@@ -147,7 +171,7 @@ export async function addParticipant(_prev: ActionState, formData: FormData): Pr
   return ok(dict.participants.added);
 }
 
-/** Author or space owner removes someone; a participant can remove themselves. */
+/** Author (or the space owner, on whole-space agreements) removes someone; a participant can leave. */
 export async function removeParticipant(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { lang, dict } = dictFor(formData);
   const parsed = readParticipant(formData);

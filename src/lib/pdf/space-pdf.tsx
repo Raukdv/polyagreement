@@ -357,6 +357,11 @@ function AgreementCard({
           {dict.links.pdf}: {links}
         </Text>
       ) : null}
+      {agreement.visibility === "involved" ? (
+        <Text style={s.meta}>
+          {dict.agreements.visibilityPdf}: {dict.agreements.visibility.involved}
+        </Text>
+      ) : null}
       {notes.length > 0 ? (
         <View style={s.notes}>
           {notes.map((note) => (

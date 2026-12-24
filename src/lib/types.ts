@@ -237,6 +237,10 @@ export function takesParticipants(category: AgreementCategory): boolean {
   return category !== "base";
 }
 
+/** Who sees an agreement: the whole space, or only its author and participants. */
+export const AGREEMENT_VISIBILITIES = ["space", "involved"] as const;
+export type AgreementVisibility = (typeof AGREEMENT_VISIBILITIES)[number];
+
 export type AgreementNote = {
   id: string;
   agreement_id: string;
@@ -340,6 +344,8 @@ export type Agreement = {
   category: AgreementCategory;
   title: string;
   description: string | null;
+  /** Principles are always "space". "involved": hidden even from the space owner when not involved. */
+  visibility: AgreementVisibility;
   updated_at: string;
   author: ProfileSummary | null;
   /** People involved besides the author. Always empty for base agreements. */
@@ -393,6 +399,15 @@ export const NOTIFICATION_TYPES = [
   "reminder",
   "bond_updated",
   "agreement_linked",
+  "participant_added",
+  "participant_left",
+  "participant_removed",
+  "agreement_updated",
+  "agreement_deleted",
+  "note_deleted",
+  "externals_changed",
+  "values_changed",
+  "negotiation_withdrawn",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

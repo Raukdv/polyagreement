@@ -1,7 +1,7 @@
 "use client";
 
-import { Plus } from "lucide-react";
-import { useActionState, useId, useRef } from "react";
+import { Globe, Lock, Plus } from "lucide-react";
+import { useActionState, useId, useRef, useState } from "react";
 import { DetailsField } from "@/components/agreements/details-field";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
@@ -12,15 +12,55 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { createAgreement, updateAgreement } from "@/lib/actions/agreements";
 import {
+  AGREEMENT_VISIBILITIES,
   displayName,
   initialActionState,
   takesParticipants,
   type Agreement,
   type AgreementCategory,
+  type AgreementVisibility,
   type SpaceMember,
 } from "@/lib/types";
 
 type Copy = { agreements: Dictionary["agreements"]; common: Dictionary["common"] };
+
+const VISIBILITY_ICONS = { space: Globe, involved: Lock } as const;
+
+/** Whole space or only the people involved (not on principles). */
+function VisibilityField({ copy, defaultValue = "space" }: { copy: Copy; defaultValue?: AgreementVisibility }) {
+  const [value, setValue] = useState<AgreementVisibility>(defaultValue);
+  const hintId = useId();
+  return (
+    <fieldset className="flex flex-col gap-2" aria-describedby={hintId}>
+      <legend className="text-sm font-medium">{copy.agreements.visibilityField}</legend>
+      <div className="flex flex-wrap gap-2">
+        {AGREEMENT_VISIBILITIES.map((v) => {
+          const Icon = VISIBILITY_ICONS[v];
+          return (
+            <label
+              key={v}
+              className="flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition has-checked:border-primary has-checked:bg-primary/10"
+            >
+              <input
+                type="radio"
+                name="visibility"
+                value={v}
+                checked={value === v}
+                onChange={() => setValue(v)}
+                className="size-4 accent-primary"
+              />
+              <Icon className="size-3.5 text-muted-foreground" aria-hidden />
+              {copy.agreements.visibility[v]}
+            </label>
+          );
+        })}
+      </div>
+      <p id={hintId} className="text-xs text-muted-foreground">
+        {copy.agreements.visibilityHint[value]}
+      </p>
+    </fieldset>
+  );
+}
 
 function Fields({ copy, defaults }: { copy: Copy; defaults?: Pick<Agreement, "title" | "description"> }) {
   return (
@@ -65,7 +105,12 @@ export function NewAgreementForm({
   const titleId = useId();
   const detailsId = useId();
   const [state, action] = useActionState(createAgreement, initialActionState);
-  useActionToast(state, () => formRef.current?.reset());
+  // Bumped after each success so the visibility choice resets with the form.
+  const [round, setRound] = useState(0);
+  useActionToast(state, () => {
+    formRef.current?.reset();
+    setRound((r) => r + 1);
+  });
   const others = members.filter((m) => m.user_id !== currentUserId);
 
   return (
@@ -123,6 +168,8 @@ export function NewAgreementForm({
         <p className="text-xs text-muted-foreground">{copy.agreements.wholeSpaceHint}</p>
       )}
 
+      {takesParticipants(category) && <VisibilityField key={round} copy={copy} />}
+
       <SubmitButton className="w-full sm:w-fit sm:self-end">
         <Plus aria-hidden />
         {copy.agreements.addButton}
@@ -150,6 +197,7 @@ export function EditAgreementForm({
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="agreementId" value={agreement.id} />
       <Fields copy={copy} defaults={agreement} />
+      {takesParticipants(agreement.category) && <VisibilityField copy={copy} defaultValue={agreement.visibility} />}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onDone}>
           {copy.common.cancel}

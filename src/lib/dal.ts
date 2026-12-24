@@ -147,7 +147,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     .select(
       `id, owner_id, name, description, kind, relationship_types, custom_relationship_types,
        space_members!space_members_space_id_fkey ( user_id, role, created_at, profiles ( first_name, last_name, email ) ),
-       agreements ( id, space_id, author_id, category, title, description, created_at, updated_at,
+       agreements ( id, space_id, author_id, category, title, description, visibility, created_at, updated_at,
                     profiles!agreements_author_id_fkey ( first_name, last_name, email ),
                     agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email ) ),
                     agreement_notes ( id, agreement_id, author_id, body, is_private, created_at, updated_at,
@@ -196,6 +196,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     category: a.category as Agreement["category"],
     title: a.title,
     description: a.description,
+    visibility: a.visibility === "involved" ? "involved" : "space",
     updated_at: a.updated_at,
     author: one<ProfileSummary>(a.profiles),
     participants: (a.agreement_participants ?? []).map(
@@ -294,7 +295,7 @@ function toNegotiation(rows: NegotiationRow[] | null | undefined): NegotiationRe
 
 /**
  * Accepted negotiations of a space, newest first ("Negotiated" section).
- * RLS: every member of the space.
+ * RLS: members who can see the agreement.
  */
 export async function getNegotiationLog(lang: Locale, spaceId: string): Promise<NegotiationLogEntry[]> {
   if (!z.uuid().safeParse(spaceId).success) notFound();

@@ -1,6 +1,6 @@
 "use client";
 
-import { Lock, Pencil, Trash2 } from "lucide-react";
+import { Globe, Lock, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { EditAgreementForm } from "@/components/agreements/agreement-form";
 import { AgreementNegotiation } from "@/components/agreements/agreement-negotiation";
@@ -70,11 +70,12 @@ export function AgreementItem({
 }: Props) {
   const [editing, setEditing] = useState(false);
   const isAuthor = agreement.author_id === currentUserId;
+  const isParticipant = agreement.participants.some((p) => p.user_id === currentUserId);
+  const wholeSpace = agreement.visibility === "space";
+  // The space owner only manages agreements of the whole space (RLS enforces all of this).
+  const ownerManages = isOwner && wholeSpace;
   // UI hint only; RLS is what actually hides the notes.
-  const involved =
-    !takesParticipants(agreement.category) ||
-    isAuthor ||
-    agreement.participants.some((p) => p.user_id === currentUserId);
+  const involved = !takesParticipants(agreement.category) || isAuthor || isParticipant;
   // An open negotiation locks direct edits (the database enforces it too).
   const negotiationOpen = agreement.negotiation?.status === "open";
   const showNegotiation = isNegotiable(agreement.category) && involved;
@@ -159,15 +160,22 @@ export function AgreementItem({
         agreement={agreement}
         members={members}
         currentUserId={currentUserId}
-        canManage={isAuthor || isOwner}
-        canAdd={isAuthor || isOwner || agreement.participants.some((p) => p.user_id === currentUserId)}
+        canManage={isAuthor || ownerManages}
+        canAdd={isAuthor || (wholeSpace && (isOwner || isParticipant))}
+        badge={
+          <VisibilityBadge
+            visibility={agreement.visibility}
+            label={copy.agreements.visibility[agreement.visibility]}
+            hint={copy.agreements.visibilityBadge[agreement.visibility]}
+          />
+        }
         copy={copy}
       />
       <AgreementExternals
         lang={lang}
         agreement={agreement}
         externals={externals}
-        canEdit={isAuthor || isOwner || agreement.participants.some((p) => p.user_id === currentUserId)}
+        canEdit={isAuthor || isParticipant || ownerManages}
         copy={copy}
       />
       <AgreementLinks
@@ -183,6 +191,7 @@ export function AgreementItem({
         <AgreementNotes
           lang={lang}
           agreementId={agreement.id}
+          wholeSpace={!takesParticipants(agreement.category)}
           notes={agreement.notes}
           currentUserId={currentUserId}
           isOwner={isOwner}
@@ -195,5 +204,23 @@ export function AgreementItem({
         </p>
       )}
     </li>
+  );
+}
+
+/** Who sees the agreement, with the full rule on hover. */
+function VisibilityBadge({ visibility, label, hint }: { visibility: Agreement["visibility"]; label: string; hint: string }) {
+  const Icon = visibility === "space" ? Globe : Lock;
+  return (
+    <span
+      title={hint}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs",
+        visibility === "space" ? "bg-muted text-muted-foreground" : "bg-rb-violet-100 text-rb-violet-800",
+      )}
+    >
+      <Icon className="size-3" aria-hidden />
+      {label}
+      <span className="sr-only">. {hint}</span>
+    </span>
   );
 }

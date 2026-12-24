@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Lock, MessageSquareText, Pencil, Trash2 } from "lucide-react";
+import { ChevronDown, Eye, Lock, MessageSquareText, Pencil, Trash2 } from "lucide-react";
 import { useActionState, useId, useRef, useState } from "react";
 import { ConfirmAction } from "@/components/confirm-action";
 import { SubmitButton } from "@/components/submit-button";
@@ -18,6 +18,8 @@ type Copy = { notes: Dictionary["notes"]; common: Dictionary["common"] };
 type Props = {
   lang: Locale;
   agreementId: string;
+  /** Principles: the whole space reads their notes. */
+  wholeSpace: boolean;
   notes: AgreementNote[];
   currentUserId: string;
   isOwner: boolean;
@@ -25,7 +27,7 @@ type Props = {
 };
 
 /** Collapsible list of independent notes attached to one agreement. */
-export function AgreementNotes({ lang, agreementId, notes, currentUserId, isOwner, copy }: Props) {
+export function AgreementNotes({ lang, agreementId, wholeSpace, notes, currentUserId, isOwner, copy }: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
@@ -63,6 +65,10 @@ export function AgreementNotes({ lang, agreementId, notes, currentUserId, isOwne
               })}
             </ul>
           )}
+          <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+            <Eye className="mt-px size-3.5 shrink-0" aria-hidden />
+            {wholeSpace ? copy.notes.visibleSpace : copy.notes.visibleInvolved}
+          </p>
           <AddNoteForm lang={lang} agreementId={agreementId} copy={copy} />
         </div>
       )}

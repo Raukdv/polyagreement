@@ -15,13 +15,13 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 - [~] (hecho, migración aplicada; pendiente de prueba) **Tipos de relación del espacio como etiquetas** (catálogo de 37 por tipo de espacio + 3 propias; base para los tipos de vínculo entre personas).
 - [~] (hecho, migración aplicada y verificada; pendiente de prueba) **Tipo de vínculo entre miembros del espacio:** catálogo de 40 tipos neutros, hasta 3 por vínculo + nombre propio; en el panel Personas.
 - [~] (hecho, migración aplicada y verificada; pendiente de prueba) **Vínculos externos:** añadir personas que no tienen cuenta ni están en el espacio, con **nombre y tipo de relación**, para tenerlas en cuenta en los acuerdos y en el mapa.
-- [~] **Tipos de vínculo como etiquetas:** cubierto por el catálogo de vínculos (40, hasta 3 por vínculo; lo propio va en «nombre del vínculo» y «cómo le llamas»). Falta decidir si los vínculos externos usan el mismo catálogo.
+- [x] **Tipos de vínculo como etiquetas:** cubierto por el catálogo de vínculos (40, hasta 3 por vínculo; lo propio va en «nombre del vínculo» y «cómo le llamas»). Los vínculos con personas externas usan el mismo catálogo. Decidido 2026-12-23: **no hay vínculos entre dos externas**; una persona externa es solo una etiqueta (nombre + tipo de vínculo) que anota el miembro que sí usa la app, como minuta y control (NOTES.md → «Personas externas»).
 - [x] (hecho con dos vistas, «Red» y «Tarjetas»; visto en producción, al usuario le gusta, 2026-12-23) **Mapa de relaciones (prueba de UI/UX):** ver el espacio como un diagrama de red (no como árbol genealógico): personas y vínculos externos como nodos, y el tipo de vínculo en las conexiones.
   - Privacidad: los vínculos externos son terceros sin cuenta → guardar lo mínimo (nombre o alias), decidir quién los ve y permitir borrarlos.
 
 **C. Relación entre acuerdos**
 - [~] (hecho; migración aplicada y verificada 2026-12-23; pendiente de prueba) **Enlazar acuerdos:** cualquier acuerdo con cualquiera del espacio, con «nace de / da origen a», «condiciona a / condicionado por» o «relacionado con»; se ve desde ambos lados; crea o quita quien gestiona alguno de los dos (principios: todo el espacio). Diagrama en `/spaces/[id]/links` (React Flow + dagre).
-  - Idea para después: que la IA sugiera enlaces (p. ej. un límite que parece nacer de un principio). Investigación en NOTES.md → «Enlaces entre acuerdos».
+  - Idea para después: que la IA sugiera enlaces → anotada en «Opciones para la siguiente tanda».
 
 **D. Visibilidad y avisos**
 - [~] (hecho; migración `20270106000000_agreement_visibility.sql` aplicada y verificada 2026-12-23; pendiente de prueba) **Dejar claro quién ve qué:** en cada acuerdo y en sus notas, mostrar quién puede verlos (todo el espacio, solo las personas involucradas…) y revisar si las reglas actuales son las correctas. → Opción «Solo personas involucradas» por acuerdo; el creador del espacio no la ve si no está; en restringidos solo el autor añade personas.
@@ -35,6 +35,16 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 **E. Contenido de ayuda**
 - [~] (hecho: página pública `/guide`; pendiente de revisión del contenido por el usuario) **Sección de consejos (tips):** información básica sobre límites y negociables, y sobre cómo funcionan las relaciones no monógamas éticas (ENM) y los acuerdos profesionales.
 
+## Opciones para la siguiente tanda (anotadas 2026-12-23)
+
+- [ ] Historial y versiones de un acuerdo; estado (propuesto / aceptado / en revisión).
+- [ ] Plantillas por tipo de espacio (pareja, profesional).
+- [ ] IA que sugiera enlaces entre acuerdos (p. ej. un límite que parece nacer de un principio). Investigación en NOTES.md → «Enlaces entre acuerdos».
+- [ ] Generar tipos de Supabase (`supabase gen types`) para quitar los casts de `dal.ts`.
+- [ ] Revisión visual en móvil (guides/design-ui-rules.md).
+- [ ] **Planear app móvil (APK Android):** elegir camino (PWA instalable → APK con TWA/Bubblewrap, Capacitor o app nativa), avisos push y si se publica en Google Play. Opciones en NOTES.md → «App móvil».
+- [ ] Para después (pospuesto por el usuario 2026-12-23): activar *Confirm email* en Supabase Auth con SMTP propio (Resend), para que nadie registre un correo ajeno. Gasta la cuota de Resend (100/día).
+
 ## Siguiente paso (requiere al usuario)
 
 - [x] Crear proyecto Supabase Free y ejecutar `supabase/migrations/20261221000000_init.sql` en el SQL Editor.
@@ -44,7 +54,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 - [x] Primer commit en `main` (37c0302).
 - [x] Repo remoto (GitHub Raukdv/polyagreement, público).
 - [x] Deploy en Vercel Hobby: https://polyagreement.vercel.app
-- [ ] Probar en producción: registro/login, recuperación de contraseña (enlace debe llevar al dominio de Vercel, no a localhost).
+- [ ] Probar en producción: registro/login, recuperación de contraseña (el enlace debe llevar a `poly.lngeneralservices.com`, no a localhost).
 
 - [x] Ejecutar `supabase/migrations/20261222000000_agreement_participants_and_notes.sql` en el SQL Editor.
 - [x] Probar personas por acuerdo + notas con 2 cuentas.
@@ -53,7 +63,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 - [x] Ejecutar `supabase/migrations/20261224000000_negotiations.sql` en el SQL Editor (verificado 2026-12-22: 3 tablas bloqueadas para anon, RPC denegadas a anon, funciones internas sin execute, embeds de `getSpace`/log/notificaciones sin ambigüedad).
 - [x] Ejecutar `supabase/migrations/20261225000000_reminders.sql` en el SQL Editor (verificado 2026-12-22 como anon: tabla e insert bloqueados, `run_due_reminders` y `notify` sin execute, columna `detail` existe, embeds sin ambigüedad). El job de pg_cron no se puede ver por REST: confirmar con `select * from cron.job`.
 - [x] Verificar el dominio del usuario en Resend + API key (sending access). Guardar en Vault (SQL Editor, nunca en chat/código): `resend_api_key`, `email_from`, `site_url`.
-- [ ] Pasar todo al dominio propio `https://poly.lngeneralservices.com`: (1) ✅ Vault `site_url` → dominio nuevo; (2) ✅ Vercel env `NEXT_PUBLIC_SITE_URL` → dominio nuevo (hecho 2026-12-22); (3) ✅ Supabase Auth → URL Configuration (2026-12-22): Site URL `https://poly.lngeneralservices.com` + Redirect URLs `https://poly.lngeneralservices.com/**`, `https://polyagreement.vercel.app/**`, `http://localhost:3000/**`; (4) opcional: en Vercel redirigir `polyagreement.vercel.app` → dominio nuevo.
+- [ ] Pasar todo al dominio propio `https://poly.lngeneralservices.com`: (1) ✅ Vault `site_url` → dominio nuevo; (2) ✅ Vercel env `NEXT_PUBLIC_SITE_URL` → dominio nuevo (hecho 2026-12-22); (3) ✅ Supabase Auth → URL Configuration (2026-12-22): Site URL `https://poly.lngeneralservices.com` + Redirect URLs `https://poly.lngeneralservices.com/**`, `https://polyagreement.vercel.app/**`, `http://localhost:3000/**`; (4) **lo único que falta, opcional:** en Vercel → proyecto → Settings → Domains → `polyagreement.vercel.app` → Edit → «Redirect to» `poly.lngeneralservices.com` (308). Comprobado 2026-12-23: hoy `polyagreement.vercel.app` sirve la app igual (200), sin redirigir. Dejar su Redirect URL en Supabase Auth hasta comprobar que redirige bien.
 - [x] Ejecutar `supabase/migrations/20261226000000_reminder_emails.sql` (verificado 2026-12-22 como anon: log y funciones bloqueados; esquemas `net` y `vault` no expuestos por la API).
 - [x] Key antigua de Resend revocada y limpieza de credenciales locales: el usuario confirmó "listo lo demás" (2026-12-22).
 - [x] Probar envío real: OK 2026-12-22 (Resend 200, correo en Recibidos con el dominio propio, reprogramado +7 días). `resend_api_key` creado bien en Vault (el secreto mal creado se borró); `site_url` → dominio propio.
@@ -73,7 +83,6 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 
 - [ ] Visibilidad (bloque D) con 3 cuentas: B crea un negociable «Solo personas involucradas» con C → el creador del espacio no lo ve (ni en el mapa, enlaces, PDF ni historial); C no ve el «+» de añadir personas; B añade a D → C recibe «añadió a…»; B edita → C y D reciben «editó»; D se sale → B y C reciben «se salió»; B quita a C → C recibe «te quitó» con el título.
 - [ ] Invitaciones con 2 cuentas: invitar por correo a una cuenta existente → aparece en la campana y en Espacios → aceptar entra al espacio y avisa a quien invitó; rechazar avisa; crear enlace → abrirlo sin sesión lleva al login/registro y vuelve al enlace; un segundo uso dice «ya se usó»; cancelar desde Personas.
-- [ ] Opcional: activar *Confirm email* en Supabase Auth con SMTP propio (Resend) para que nadie pueda registrar un correo ajeno.
 - [ ] Nueva portada: revisar en el móvil real y en Firefox (animación del mapa, aparición al bajar, parallax suave) y con «reducir movimiento» activado en el sistema.
 - [ ] Revisión con IA: diff limpio (comas solo resaltadas), "Corregir este acuerdo" → "Aplicar" en un negociable con detalle largo.
 - [x] Negociación con 2 cuentas: la cuenta B cambia título/detalles y envía → la cuenta A ve aviso en campana, «1 por revisar» en Negociables y el recuadro «Propuesta en revisión» con Aceptar/Rechazar.
@@ -85,8 +94,6 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 - [x] Página de perfil (nombre, idioma preferido, cambio de correo).
 - [x] Cambiar contraseña / recuperar contraseña ("olvidé mi contraseña").
 - [x] Página `not-found` localizada.
-- [ ] Generar tipos de Supabase (`supabase gen types`) para tipar el cliente (hoy sin tipos → casts en `dal.ts`).
-- [ ] Revisión visual en móvil (guides/design-ui-rules.md).
 
 - [x] Diseño: paleta arcoíris en tonos pastel (ver NOTES.md → "Paleta").
 
@@ -111,6 +118,4 @@ Preguntas para el usuario antes de empezar:
 ## Después del MVP
 
 - [x] Invitaciones (en vez de añadir directo por email) con aceptación (2026-12-23).
-- [ ] Historial / versiones de un acuerdo; estado (propuesto / aceptado / en revisión).
-- [ ] Plantillas por tipo de espacio (pareja, profesional).
 - [x] Notificaciones según `guides/notification-rules.md`.

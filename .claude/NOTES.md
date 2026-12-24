@@ -2,8 +2,22 @@
 
 ## Preguntas abiertas
 
-- Decidido: "Confirm email" desactivado para la demo (el emisor integrado de Supabase solo manda pocos correos por hora). Reactivar si la app se abre a más gente.
+- Decidido: "Confirm email" desactivado para la demo (el emisor integrado de Supabase solo manda pocos correos por hora). Reactivar si la app se abre a más gente. Pospuesto por el usuario (2026-12-23): se hará después.
 - Al quitar a un miembro, sus acuerdos se quedan en el espacio (los demás los ven, nadie salvo el owner puede borrarlos). ¿Está bien así?
+
+## Personas externas (decisión 2026-12-23)
+
+- Una persona externa es solo una etiqueta: nombre o alias + tipo de vínculo con un miembro (mismo catálogo de 40). La anota el miembro que sí usa la app, como minuta y control de sus acuerdos.
+- No hay vínculos entre dos externas (decidido por el usuario). Si no usa la app o no quiere usarla, queda como externa; si un día se registra, se la invita al espacio.
+
+## App móvil (APK, por planear; anotado 2026-12-23)
+
+Caminos posibles, de menos a más trabajo (por investigar al planear):
+- **PWA instalable:** manifest + iconos + service worker; se instala desde Chrome en Android (y desde Safari en iPhone) sin tienda. Guía local: `node_modules/next/dist/docs/app/guides/progressive-web-apps.md` (y `offline-support.md`). Permite avisos push web.
+- **APK con TWA (Trusted Web Activity, herramienta Bubblewrap):** envuelve la PWA en un APK/AAB a pantalla completa; mismo código y despliegue (Vercel); exige `/.well-known/assetlinks.json` en el dominio. Para Google Play hace falta cuenta de desarrollador (pago único).
+- **Capacitor:** contenedor nativo con WebView que carga la URL (la app usa servidor: Server Components y Server Actions, así que no sirve una exportación estática); acceso a funciones nativas.
+- **App nativa (React Native / Expo):** reescribir la interfaz; solo si hace falta algo muy nativo.
+- Idea inicial: PWA primero, luego APK con TWA. Decidir con el usuario: tienda o APK directo, avisos push, modo sin conexión.
 
 ## Gotchas técnicos (Next.js 16.5)
 

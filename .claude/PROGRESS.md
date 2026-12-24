@@ -2,6 +2,26 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Revisión visual en móvil (2): páginas de la app
+
+- Cuenta de prueba creada por el usuario; espacio de ejemplo con datos inventados (9 acuerdos en las 4 categorías, uno largo; una persona externa con vínculo y marcada como «afecta a»; un enlace entre acuerdos; valores y postura en un principio). Sin usar la IA.
+- La ventana con sesión iba minimizada y Edge no revelaba el contenido en streaming: la sesión se copió por CDP al Edge headless del scratchpad (se borra al terminar).
+- Revisadas a 360/390/430 (es, y en a 360): lista de espacios, nuevo espacio, portada del espacio, las 4 categorías, negociados, personas, mapa (tarjetas y red), enlaces, valores, revisión con IA, invitaciones y perfil; tutoriales de espacio, categoría y mapa paso a paso. Ningún desborde horizontal.
+- Arreglado:
+  - Cabecera del espacio: en el móvil el título quedaba en 3 líneas y etiquetas/descripción en ~150 px por los botones PDF/editar/borrar → grid: avatar y botones arriba, título, etiquetas y descripción debajo a todo el ancho (desde `sm` igual que antes).
+  - Cabecera de Personas: «Ver mapa» bajo la descripción en el móvil.
+  - Mapa (tarjetas) y Relaciones entre acuerdos: en pantallas < 640 px el diseño va de arriba abajo (dagre `TB`, asas arriba/abajo en enlaces), antes las tarjetas quedaban a ~5 px reales; en el mapa, zoom inicial máx. 1 para que las líneas entre tarjetas apiladas no se salgan.
+  - Mapa (red): en el móvil el `viewBox` se ajusta a las personas dibujadas y los textos crecen 1,3× (antes ~5–7 px reales).
+  - Botones «Quitar» de chips (valores, enlaces, personas, externas, etiquetas): siguen viéndose de 20 px pero su zona táctil es de 26 px (pseudo-elemento `after:-inset-1`); enlaces de relaciones y «Ver negociados» a 24 px de alto sin mover nada.
+- Aceptado tal cual: radios de visibilidad de 16 px (la etiqueta entera es pulsable), «Ver acuerdos» (enlace que cubre la tarjeta), títulos-enlace de 20 px en Enlaces y Valores (separados), atribución de React Flow, etiquetas auxiliares de 11 px.
+
+## 2026-12-24 — Revisión visual en móvil (1): páginas públicas
+
+- Script de revisión (scratchpad `mobile-audit.mjs`, Edge headless por CDP, emulación móvil a 360/390/430 px, «reducir movimiento»): desbordes horizontales (elementos fuera del ancho, sin contar contenedores con scroll propio), objetivos táctiles < 24 px (WCAG 2.5.8; se excluyen enlaces dentro de un párrafo), texto < 12 px y captura completa.
+- Portada, guía, login, registro, recuperar/restablecer contraseña, login con invitación y 404 (es/en): ningún desborde.
+- Arreglado: selector ES/EN (30×20 → 32×24 px, también en la cabecera de la app); «¿Olvidaste tu contraseña?», «Volver a iniciar sesión», «Leer más»/«Volver arriba» de la guía y «Leer más en la guía» de la portada con 24 px de alto; etiqueta «EJEMPLO» de 11,2 a 12 px; mapa de la portada: el SVG se encoge en el móvil y los textos quedaban en ~8 px reales → tamaños por CSS (`.hm-name`, `.hm-label`) que crecen bajo 30rem, y la etiqueta larga «Vínculo romántico» desplazada hacia Río para no pisar «Alex».
+- Queda: las fuentes de la guía miden 20 px pero tienen 8 px de separación (cumple la excepción de espaciado).
+
 ## 2026-12-23 — Tutorial paso a paso por sección (walkthrough)
 
 - Decisiones del usuario: estado guardado en la cuenta; cada sección sale sola la primera vez y al terminarla o cerrarla ya no vuelve allí; casilla «No mostrar más tutoriales» que los apaga todos; en Perfil se reactivan; botón (?) en la cabecera para repetir el de la sección; librería driver.js (MIT, sin dependencias).

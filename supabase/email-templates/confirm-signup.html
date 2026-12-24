@@ -1,12 +1,44 @@
-<!-- Supabase → Authentication → Email Templates → "Confirm signup".
-     Only sent when "Confirm email" is on (it is off for now).
-     Subject: Confirma tu cuenta · Confirm your account -->
-<h2>Confirma tu cuenta</h2>
-<p>Te damos la bienvenida a PolyAgreement. Abre este enlace para activar tu cuenta:</p>
-<p><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=signup&redirect_to={{ .RedirectTo }}">Confirmar cuenta</a></p>
-<p>El enlace sirve una sola vez y vence pronto. Si no creaste una cuenta, ignora este correo.</p>
-<hr>
-<h2>Confirm your account</h2>
-<p>Welcome to PolyAgreement. Open this link to activate your account:</p>
-<p><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=signup&redirect_to={{ .RedirectTo }}">Confirm account</a></p>
-<p>The link works once and expires soon. If you didn't create an account, ignore this email.</p>
+<!--
+  Supabase → Authentication → Emails → "Confirm sign up".
+  Subject: Confirma tu cuenta · Confirm your account
+  Only sent when "Confirm email" is on (it is off for now).
+  Paste everything below this comment into Body → Source.
+  Built from one layout (PolyAgreement colors, same look as the reminder emails).
+-->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Confirma tu cuenta · Confirm your account</title>
+</head>
+<body style="margin:0;padding:0;background:#f6f4f9;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Abre el enlace para activar tu cuenta. · Open the link to activate your account.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f6f4f9;">
+<tr><td align="center" style="padding:32px 16px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
+<tr><td style="padding:0 4px 16px;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td style="vertical-align:middle;"><img src="{{ .SiteURL }}/apple-icon.png" width="36" height="36" alt="" style="display:block;border:0;border-radius:9px;"></td>
+<td style="vertical-align:middle;padding-left:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:17px;font-weight:600;color:#0a0a0a;">PolyAgreement</td>
+</tr></table>
+</td></tr>
+<tr><td style="background:#ffffff;border:1px solid #e5e3e9;border-radius:16px;overflow:hidden;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="14%" height="4" style="height:4px;line-height:4px;font-size:0;background:#fe9a9a;">&nbsp;</td><td width="14%" height="4" style="height:4px;line-height:4px;font-size:0;background:#f6a56d;">&nbsp;</td><td width="14%" height="4" style="height:4px;line-height:4px;font-size:0;background:#d8b758;">&nbsp;</td><td width="14%" height="4" style="height:4px;line-height:4px;font-size:0;background:#7fd091;">&nbsp;</td><td width="14%" height="4" style="height:4px;line-height:4px;font-size:0;background:#40d2d2;">&nbsp;</td><td width="14%" height="4" style="height:4px;line-height:4px;font-size:0;background:#7dc0ff;">&nbsp;</td><td width="14%" height="4" style="height:4px;line-height:4px;font-size:0;background:#c6a9fc;">&nbsp;</td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td lang="es" style="padding:28px 28px 8px;"><h1 style="margin:0 0 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:22px;font-weight:700;line-height:1.3;color:#0a0a0a;">Confirma tu cuenta</h1><p style="margin:0 0 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:400;line-height:1.6;color:#0a0a0a;">Te damos la bienvenida a PolyAgreement. Abre este enlace para activar tu cuenta:</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;"><tr><td style="border-radius:10px;background:#6b4cae;"><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=signup&redirect_to={{ .RedirectTo }}" style="display:inline-block;padding:12px 22px;border-radius:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;">Confirmar cuenta</a></td></tr></table><p style="margin:0 0 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:400;line-height:1.6;color:#6d6a73;">El enlace sirve una sola vez y vence pronto. Si no creaste una cuenta, ignora este correo.</p></td></tr>
+<tr><td style="padding:0 28px;"><div style="height:1px;line-height:1px;font-size:0;background:#e5e3e9;">&nbsp;</div></td></tr>
+<tr><td lang="en" style="padding:24px 28px 8px;"><h1 style="margin:0 0 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;font-weight:700;line-height:1.3;color:#0a0a0a;">Confirm your account</h1><p style="margin:0 0 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:400;line-height:1.6;color:#0a0a0a;">Welcome to PolyAgreement. Open this link to activate your account:</p><table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 20px;"><tr><td style="border-radius:10px;background:#6b4cae;"><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=signup&redirect_to={{ .RedirectTo }}" style="display:inline-block;padding:12px 22px;border-radius:10px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;line-height:1.2;color:#ffffff;text-decoration:none;">Confirm account</a></td></tr></table><p style="margin:0 0 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:400;line-height:1.6;color:#6d6a73;">The link works once and expires soon. If you didn't create an account, ignore this email.</p></td></tr>
+</table>
+</td></tr>
+<tr><td style="padding:20px 12px 0;text-align:center;">
+<p style="margin:0 0 6px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:400;line-height:1.5;color:#6d6a73;">¿El botón no funciona? Copia este enlace en tu navegador · Button not working? Paste this link into your browser:</p>
+<p style="margin:0 0 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:400;line-height:1.5;color:#6d6a73;word-break:break-all;"><a href="{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=signup&redirect_to={{ .RedirectTo }}" style="color:#6b4cae;">{{ .SiteURL }}/confirm?token_hash={{ .TokenHash }}&type=signup&redirect_to={{ .RedirectTo }}</a></p>
+<p style="margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:400;line-height:1.5;color:#6d6a73;">Recibiste este correo por tu cuenta de PolyAgreement. · You got this email because of your PolyAgreement account.</p>
+</td></tr>
+</table>
+</td></tr></table>
+</body>
+</html>

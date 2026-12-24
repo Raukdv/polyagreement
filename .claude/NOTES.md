@@ -139,7 +139,7 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 
 - Cambio de correo: con "Confirm email" desactivado, Supabase aplica el cambio sin verificar que el nuevo correo es de la persona. Por eso se pide contraseña actual y el correo dos veces. Si la app se abre a más gente: reactivar "Confirm email" y "Secure email change".
 
-- Recuperación de contraseña: el enlace usa PKCE → hay que abrirlo en el mismo navegador donde se pidió. Para que funcione en otro dispositivo, cambiar la plantilla "Reset Password" de Supabase a `{{ .SiteURL }}/auth/callback?token_hash={{ .TokenHash }}&type=recovery&next=/es/reset-password` (el callback ya soporta `token_hash`).
+- Enlaces de correo (2026-12-24): las plantillas de Supabase apuntan a `/confirm?token_hash=…&type=…&redirect_to={{ .RedirectTo }}` (archivos en `supabase/email-templates/`). La página pide pulsar un botón antes de `verifyOtp`: vale en cualquier navegador y los filtros de correo no gastan el enlace. `/auth/callback` sigue para enlaces con `code` (plantillas por defecto). *Secure email change* desactivado = solo confirma el correo nuevo. `{{ .RedirectTo }}` no debe llevar «&» (nuestros `next` no lo llevan).
 - `/reset-password` confía en el claim `amr` del JWT (firmado) para saber que la sesión salió de un enlace de correo; no en cookies propias, que el navegador podría falsificar.
 - El correo integrado de Supabase manda muy pocos mensajes por hora: para más volumen, SMTP propio (p. ej. Resend, ver `guides/email-setup-guide.md`).
 

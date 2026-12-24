@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Página «Confirmar» para los enlaces de correo
+
+- Nueva página `/[lang]/confirm?token_hash=…&type=…`: no verifica nada al abrirla; el botón llama a `verifyOtp` con `token_hash` (server action `confirmEmailLink`). Así el enlace funciona en cualquier navegador o dispositivo (sin la cookie PKCE) y un filtro de correo que lo abra no lo gasta.
+- Tipos: `email_change`, `recovery`, `signup`, `email`. Destino: `next` o el `next` dentro del `redirect_to` que manda Supabase (solo rutas internas); por defecto perfil, restablecer contraseña o espacios. Llegando del correo se muestra en el idioma en que se pidió; si la persona cambia de idioma, gana el suyo.
+- Seguridad: `Referrer-Policy: no-referrer` y `noindex` (el token va en la URL); token y tipo validados; `next` externo o `//…` se descarta. Error de Supabase → login con «el enlace ya se usó o venció» (`otp_expired`) o el aviso genérico.
+- El selector ES/EN conserva la consulta de la URL (antes la perdía: token, filtro por valor, `next` de invitación).
+- Plantillas de correo bilingües (español neutro primero, inglés debajo) en `supabase/email-templates/` (cambio de correo, recuperar contraseña, confirmar cuenta). Las pega el usuario en Supabase → Authentication → Email Templates. Texto del perfil: el enlace llega solo al correo nuevo.
+- Pedido del usuario: confirmar solo en el correo nuevo → desactivar *Secure email change* en Supabase (lo hace el usuario en el panel).
+- Probado en local: enlace inválido, idioma desde `redirect_to`, ruta sin idioma, `next` malicioso ignorado, cambio de idioma con el token intacto, botón con token falso → login con el aviso de enlace vencido. tsc, eslint y build OK.
+
 ## 2026-12-24 — Error «No se pudo validar el enlace» al abrir un correo de Supabase
 
 - Captura del usuario: `/es/login?error=callback#error=access_denied&error_code=otp_expired`. No era un enlace de invitación (no hubo invitaciones en 3 días): era el enlace del correo de **cambio de correo** de una cuenta.

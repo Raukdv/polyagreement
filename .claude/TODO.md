@@ -20,8 +20,8 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
   - Privacidad: los vínculos externos son terceros sin cuenta → guardar lo mínimo (nombre o alias), decidir quién los ve y permitir borrarlos.
 
 **C. Relación entre acuerdos**
-- [ ] **Enlazar negociables con límites:** poder relacionar un negociable con el límite (u otro acuerdo) que lo condiciona, y verlo desde ambos lados.
-  - Idea de vista (2026-12-23): diagrama de tarjetas estilo «Schema Visualizer» de Supabase con React Flow (`@xyflow/react`, ya instalado para el mapa) + dagre: cada acuerdo es una tarjeta con su categoría y color, y las líneas dicen «condiciona a / depende de». Es donde más rinde ese estilo (grafo de entidades con relaciones). Requiere tabla de enlaces entre acuerdos.
+- [~] (hecho; migración aplicada y verificada 2026-12-23; pendiente de prueba) **Enlazar acuerdos:** cualquier acuerdo con cualquiera del espacio, con «nace de / da origen a», «condiciona a / condicionado por» o «relacionado con»; se ve desde ambos lados; crea o quita quien gestiona alguno de los dos (principios: todo el espacio). Diagrama en `/spaces/[id]/links` (React Flow + dagre).
+  - Idea para después: que la IA sugiera enlaces (p. ej. un límite que parece nacer de un principio). Investigación en NOTES.md → «Enlaces entre acuerdos».
 
 **D. Visibilidad y avisos**
 - [ ] **Dejar claro quién ve qué:** en cada acuerdo y en sus notas, mostrar quién puede verlos (todo el espacio, solo las personas involucradas…) y revisar si las reglas actuales son las correctas.

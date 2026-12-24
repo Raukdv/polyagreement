@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-23 — Enlaces entre acuerdos (bloque C)
+
+- Decisiones del usuario: tres tipos («nace de», «condiciona a», «relacionado»), cualquier categoría con cualquiera, crea o quita quien gestiona alguno de los dos acuerdos, y diagrama propio.
+- Investigación (NOTES.md → «Enlaces entre acuerdos»): los valores dan forma a los límites; los no negociables funcionan como límites duros; los límites enmarcan lo negociable. Respalda «nace de» desde principios y no negociables.
+- Migración `20270105000000_agreement_links.sql` (sin ejecutar): tabla `agreement_links` (from → to + `kind`, un enlace por par en cualquier sentido, `space_id` puesto por trigger y misma comprobación de espacio), helper `can_link_agreement`, RLS (ver: miembros; crear: gestor de alguno de los dos; borrar: eso o quien lo creó), grants por columna, aviso `agreement_linked` a los autores que siguen en el espacio. PK solo `id` → sin embed ambiguo; se embebe bajo `spaces`, nunca bajo `agreements` (dos FK).
+- App: `lib/links.ts` (lectura desde cada lado, relación → fila, sugerencia por par de categorías: principio da origen a todo, no negociable da origen a límites, no negociables y límites condicionan negociables); acciones `addLink`/`removeLink`; `AgreementLinks` en cada acuerdo (agrupado por relación, chips con color de categoría que llevan al acuerdo, formulario con relación sugerida y acuerdos agrupados por categoría); página `/spaces/[id]/links` (tarjetas React Flow por categoría, flechas de color por tipo, etiquetas solo alrededor del acuerdo elegido, filtros por tipo, «mostrar acuerdos sin enlaces», panel lateral, lista accesible de todos los enlaces); tarjeta en el espacio; línea «Relaciones» en el PDF; icono y textos de la campana.
+- Pruebas: ida y vuelta de las 5 relaciones y simetría de las 16 sugerencias OK; tsc, lint y `next build` OK. Pendiente: migración, sondeo de embeds y prueba del usuario.
+- Mapa: «Tarjetas» pasa a ser la vista por defecto y la primera del selector (pedido del usuario); se carga solo en el navegador (`ssr: false`).
+- 2026-12-23: tras el primer aviso del usuario la tabla no existía (migración sin aplicar o revertida); re-ejecutada. Verificado: RLS, 3 políticas, solo SELECT/DELETE + INSERT por columna (from_id, to_id, kind), 2 triggers, funciones definer con `search_path=''` (internas sin execute; `can_link_agreement` solo authenticated), índices, check `agreement_linked`. Como anon: todos los embeds del DAL resuelven (42501, sin PGRST201), insert y helper denegados.
+
 ## 2026-12-23 — Personas: página propia y resumen en el espacio
 
 - Pedido del usuario: el panel Personas de la columna lateral era estrecho e incómodo (chips en columna, formulario siempre visible). Mismo enfoque que «Nuevo espacio».

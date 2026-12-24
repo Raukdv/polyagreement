@@ -7,6 +7,8 @@
 
 ## Gotchas técnicos (Next.js 16.5)
 
+- React Flow: el id del marcador de flecha se arma con el color (`color=…&type=arrowclosed`); usar colores hex en `markerEnd`, no `var(--…)` ni `oklch(…)` (ver `components/links/links-types.ts`).
+
 - `middleware.ts` ahora es **`proxy.ts`** (`export async function proxy`).
 - `cacheComponents: true` por defecto: cualquier lectura de `cookies()`, `params` dinámicos o `usePathname()`/`useSearchParams()` debe ir dentro de `<Suspense>`, o el build falla.
   Patrón usado: la página obtiene idioma con `getI18n()` (root params, estático) y pasa `params` (promesa) a un hijo dentro de `<Suspense>`.
@@ -143,3 +145,12 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 - Pasó con `member_bonds` → `spaces ↔ space_members`. Solución: hint `space_members!space_members_space_id_fkey`.
 - Antes de cada push con tablas nuevas: probar **todas** las consultas con embeds del DAL con la clave publicable (42501 = se resuelve bien; PGRST201/PGRST200 = roto). Hay un script de prueba que extrae los `.select(...)` de `dal.ts`.
 
+
+## Enlaces entre acuerdos (investigación 2026-12-23)
+
+- Límite = sobre uno mismo (qué hago o tolero); regla = intenta controlar a otra persona; acuerdo = mutuo y negociado. En ENM, «límite» a menudo nombra en realidad un acuerdo. Fuentes: Simply Psychology «Boundaries vs Rules»; Psychology Today, nueva poliamoria «agreements, not rules»; Multiamory ep. 227; Feeld «Setting agreements and boundaries».
+- Los valores dan forma a los límites, no al revés; poner un límite afirma un valor propio. Fuentes: Psychology Today «The Limits of Boundaries»; psychotherapy.net (F. Diane Barth); APA; Wikipedia «Personal boundaries».
+- Límite duro = no negociable; límite blando = negociable o con condiciones. Fuentes: Wikipedia «Limits (BDSM)»; The Conversation (relationship boundaries).
+- Los no negociables pueden cambiar con el tiempo (Simply Psychology «Non-negotiables in relationships»); el acuerdo de una pareja puede volverse parte de los límites propios.
+- Reddit: no se encontró contenido útil (solo una pregunta). Las páginas de yvex.de no son fiables (auto-generadas).
+- Conclusión aplicada: principios → límites y no negociables («nace de»); no negociables → límites; límites y no negociables condicionan negociables. Idea opcional: sugerencias de enlaces por IA.

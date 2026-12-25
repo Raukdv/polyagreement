@@ -2,6 +2,21 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-25 — Historial y estado de los acuerdos
+
+- Pedido del usuario: historial de cada acuerdo y estado propuesto / aceptado / en revisión. Decisiones: el estado lo confirman las personas («Estoy de acuerdo»); se guarda todo; quien escribió el acuerdo puede volver a una versión anterior; los acuerdos que ya existían quedan aceptados por quienes están hoy.
+- Migración `20270115000000_agreement_history.sql`:
+  - `agreement_confirmations` (quién confirmó el texto actual) y `agreement_history` (eventos: creado, editado, negociado, restaurado, visibilidad, personas que entran o salen, personas externas, enlaces, valores, confirmaciones, aceptado). Solo los escriben triggers; se leen con `can_see_agreement`.
+  - Si cambia el título, los detalles o la categoría, las confirmaciones se reinician (queda el autor; en un cambio negociado, quienes lo aceptaron). Si sale la última persona que faltaba, queda aceptado.
+  - RPC `confirm_agreement` (avisa con la notificación nueva `agreement_accepted` cuando todas confirman) y `restore_agreement_version` (solo el autor, no con una propuesta abierta; la categoría no cambia).
+  - Los eventos de una persona externa se borran con ella (no queda su nombre). Al borrar una cuenta, sus eventos quedan sin autor («Alguien»).
+  - Datos existentes: cambios negociados del `negotiation_log` con su fecha, un evento «Empieza el historial completo» y confirmaciones del autor y las personas involucradas.
+  - Probada en Postgres local: backfill, reinicio de confirmaciones, confirmar (sin duplicados, no-partes y principios rechazados), aviso, entrar y salir, visibilidad, restaurar (permisos, «ya es la versión actual», GUC limpio), negociación, enlaces en ambos lados, externos, valores, RLS (involucrado vs. espacio, anon), borrado en cascada y `delete_my_account`.
+- UI: en cada acuerdo, estado con «1 de 3» y «Falta: …», botón «Estoy de acuerdo» y «Historial» (se carga al abrir y se recarga tras cada cambio) con comparación antes/después, cambio de categoría, «Versión actual» y «Volver a esta versión». Sin estado en principios ni en acuerdos de una sola persona. Los enlaces con acuerdos que la persona no puede ver no aparecen.
+- tsc, eslint y `next build` correctos; vista previa a 390 px (es) y 360 px (en) con datos de prueba (ruta temporal, borrada).
+- **El código necesita la migración** (la consulta del espacio lee `agreement_confirmations`): aplicarla antes del push.
+- Migración aplicada por el usuario y verificada en solo lectura: RLS y una política SELECT en las dos tablas, solo `authenticated` lee; 6 triggers; funciones security definer con `search_path` vacío (triggers y `agreement_all_confirmed` sin permiso de ejecución; las 2 RPC solo `authenticated`); aviso `agreement_accepted` permitido. Backfill: 44 acuerdos con evento inicial, 2 negociados (= `negotiation_log`), 48 confirmaciones (= autor + personas), todos aceptados. PostgREST resuelve los embeds nuevos (anon recibe 42501).
+
 ## 2026-12-24 — Seguridad de cuentas: solo Google y correo sin confirmar
 
 - Pedido del usuario (opción elegida): con Google abierto a todos, activar «Confirm email» y que quien entra solo con Google pueda crear una contraseña o cambiar su correo.

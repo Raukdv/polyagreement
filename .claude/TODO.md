@@ -63,7 +63,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 ## Opciones para la siguiente tanda (anotadas 2026-12-23)
 
 - [ ] (Opción de 2026-12-24, no elegida aún) Datos de los estudios en tarjetas existentes de la Guía y acuerdos nuevos en plantillas: ver NOTES.md → «Estudios académicos revisados».
-- [ ] Historial y versiones de un acuerdo; estado (propuesto / aceptado / en revisión).
+- [ ] Historial y estado de los acuerdos: hecho en código (2026-12-25). Migración aplicada y verificada en producción (2026-12-25). Falta: commit y push. Luego probar con 2 cuentas: B confirma → «Aceptado» y aviso a A; A edita → vuelve a «Propuesto»; A vuelve a una versión anterior.
 - [x] Plantillas por tipo de espacio (2026-12-24: 14 plantillas en 4 grupos, paso 4 de «Nuevo espacio» y página en el espacio).
 - [ ] IA que sugiera enlaces entre acuerdos (p. ej. un límite que parece nacer de un principio). Investigación en NOTES.md → «Enlaces entre acuerdos».
 - [ ] Generar tipos de Supabase (`supabase gen types`) para quitar los casts de `dal.ts`.

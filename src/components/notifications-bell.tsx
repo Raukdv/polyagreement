@@ -2,6 +2,7 @@
 
 import {
   AlarmClock,
+  BadgeCheck,
   Bell,
   CircleCheck,
   CircleX,
@@ -58,6 +59,7 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   negotiation_withdrawn: { icon: Undo2, tone: "bg-rb-yellow-100 text-rb-yellow-800" },
   invitation_accepted: { icon: MailCheck, tone: "bg-rb-green-100 text-rb-green-800" },
   invitation_declined: { icon: MailX, tone: "bg-rb-orange-100 text-rb-orange-800" },
+  agreement_accepted: { icon: BadgeCheck, tone: "bg-rb-green-100 text-rb-green-800" },
 };
 
 type Copy = Dictionary["notifications"];

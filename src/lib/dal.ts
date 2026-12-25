@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import type {
   Agreement,
   AgreementCategory,
+  AgreementHistoryEvent,
   AgreementNote,
   AppNotification,
   IncomingInvitation,
@@ -202,7 +203,8 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
                                            negotiation_votes ( user_id, decision, comment, created_at ) ),
                     agreement_value_tags ( id, catalog_key, custom_tag_id, created_at ),
                     principle_stances ( user_id, stance, comment, updated_at ),
-                    agreement_external_people ( external_id, created_at ) ),
+                    agreement_external_people ( external_id, created_at ),
+                    agreement_confirmations ( user_id ) ),
        space_value_tags ( id, label, created_by, created_at ),
        member_bonds ( user_a, user_b, types, label, name_by_a, name_by_b, updated_at ),
        external_people ( id, name, note, created_by, created_at,
@@ -277,6 +279,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
       }),
     ),
     externalIds: (a.agreement_external_people ?? []).map((e) => e.external_id),
+    confirmedBy: (a.agreement_confirmations ?? []).map((c) => c.user_id),
   }));
 
   return {
@@ -609,4 +612,50 @@ export async function getInviteLink(lang: Locale, token: string): Promise<Invite
     return { status: row.status as "expired" | "used" | "cancelled" | "not_authenticated" };
   }
   return { status: "not_found" };
+}
+
+const HISTORY_LIMIT = 200;
+
+/**
+ * The history of one agreement, newest first (RLS: only if the person can
+ * see the agreement). Names of people who left the space may be missing.
+ */
+export async function getAgreementHistory(lang: Locale, agreementId: string): Promise<AgreementHistoryEvent[]> {
+  if (!z.uuid().safeParse(agreementId).success) return [];
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase
+    .from("agreement_history")
+    .select(
+      `id, kind, created_at, actor_id, title, description, category, old_title, old_description, old_category,
+       visibility, subject_id, label, value_key, related_agreement_id, restored_from,
+       actor:profiles!agreement_history_actor_id_fkey ( first_name, last_name, email ),
+       subject:profiles!agreement_history_subject_id_fkey ( first_name, last_name, email )`,
+    )
+    .eq("agreement_id", agreementId)
+    .order("seq", { ascending: false })
+    .limit(HISTORY_LIMIT);
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map(
+    (h): AgreementHistoryEvent => ({
+      id: h.id,
+      kind: h.kind as AgreementHistoryEvent["kind"],
+      createdAt: h.created_at,
+      actorId: h.actor_id,
+      actor: one<ProfileSummary>(h.actor),
+      title: h.title,
+      description: h.description,
+      category: h.category as AgreementHistoryEvent["category"],
+      oldTitle: h.old_title,
+      oldDescription: h.old_description,
+      oldCategory: h.old_category as AgreementHistoryEvent["oldCategory"],
+      visibility: h.visibility as AgreementHistoryEvent["visibility"],
+      subjectId: h.subject_id,
+      subject: one<ProfileSummary>(h.subject),
+      label: h.label,
+      valueKey: h.value_key,
+      relatedAgreementId: h.related_agreement_id,
+      restoredFrom: h.restored_from,
+    }),
+  );
 }

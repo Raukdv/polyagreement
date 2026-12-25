@@ -418,6 +418,71 @@ export type Agreement = {
   stances: PrincipleStance[];
   /** External people this agreement affects (not on principles). */
   externalIds: string[];
+  /** Who confirmed the current text (author + people involved; cleared when it changes). */
+  confirmedBy: string[];
+};
+
+/** Proposed: someone has not confirmed yet. Accepted: everyone did. Review: a change proposal is open. */
+export type AgreementStatus = "proposed" | "accepted" | "review";
+
+/** Author + people involved (the ones who confirm). */
+export function agreementParties(agreement: Pick<Agreement, "author_id" | "participants">): string[] {
+  return [...new Set([agreement.author_id, ...agreement.participants.map((p) => p.user_id)])];
+}
+
+/** Status of an agreement, or null when there is nothing to confirm (principles, only the author). */
+export function agreementStatus(agreement: Agreement): AgreementStatus | null {
+  if (agreement.category === "base") return null;
+  if (agreement.negotiation?.status === "open") return "review";
+  const parties = agreementParties(agreement);
+  if (parties.length < 2) return null;
+  return parties.every((id) => agreement.confirmedBy.includes(id)) ? "accepted" : "proposed";
+}
+
+export const HISTORY_KINDS = [
+  "initial",
+  "created",
+  "edited",
+  "negotiated",
+  "restored",
+  "visibility",
+  "participant_added",
+  "participant_removed",
+  "external_added",
+  "external_removed",
+  "link_added",
+  "link_removed",
+  "value_added",
+  "value_removed",
+  "confirmed",
+  "accepted",
+] as const;
+export type AgreementHistoryKind = (typeof HISTORY_KINDS)[number];
+
+/** Kinds that carry a full version of the text (can be restored). */
+export const HISTORY_VERSION_KINDS: readonly AgreementHistoryKind[] = ["initial", "created", "edited", "negotiated", "restored"];
+
+/** One change in an agreement's history (newest first). */
+export type AgreementHistoryEvent = {
+  id: string;
+  kind: AgreementHistoryKind;
+  createdAt: string;
+  actorId: string | null;
+  actor: ProfileSummary | null;
+  /** Version after the change (content kinds). */
+  title: string | null;
+  description: string | null;
+  category: AgreementCategory | null;
+  oldTitle: string | null;
+  oldDescription: string | null;
+  oldCategory: AgreementCategory | null;
+  visibility: AgreementVisibility | null;
+  subjectId: string | null;
+  subject: ProfileSummary | null;
+  label: string | null;
+  valueKey: string | null;
+  relatedAgreementId: string | null;
+  restoredFrom: string | null;
 };
 
 export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount"> & {
@@ -490,6 +555,7 @@ export const NOTIFICATION_TYPES = [
   "negotiation_withdrawn",
   "invitation_accepted",
   "invitation_declined",
+  "agreement_accepted",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

@@ -1,13 +1,15 @@
 "use client";
 
-import { Globe, Lock, Pencil, Trash2 } from "lucide-react";
+import { Globe, History, Lock, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { EditAgreementForm } from "@/components/agreements/agreement-form";
 import { AgreementNegotiation } from "@/components/agreements/agreement-negotiation";
 import { AgreementNotes } from "@/components/agreements/agreement-notes";
 import { AgreementExternals } from "@/components/agreements/agreement-externals";
+import { AgreementHistory } from "@/components/agreements/agreement-history";
 import { AgreementLinks } from "@/components/agreements/agreement-links";
 import { AgreementParticipants } from "@/components/agreements/agreement-participants";
+import { AgreementStatus } from "@/components/agreements/agreement-status";
 import { ConfirmAction } from "@/components/confirm-action";
 import { PrincipleValues } from "@/components/values/principle-values";
 import { Button } from "@/components/ui/button";
@@ -49,6 +51,7 @@ type Props = {
     links: Dictionary["links"];
     negotiation: Dictionary["negotiation"];
     values: Dictionary["values"];
+    history: Dictionary["history"];
     common: Dictionary["common"];
   };
 };
@@ -69,6 +72,7 @@ export function AgreementItem({
   copy,
 }: Props) {
   const [editing, setEditing] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const isAuthor = agreement.author_id === currentUserId;
   const isParticipant = agreement.participants.some((p) => p.user_id === currentUserId);
   const wholeSpace = agreement.visibility === "space";
@@ -79,6 +83,7 @@ export function AgreementItem({
   // An open negotiation locks direct edits (the database enforces it too).
   const negotiationOpen = agreement.negotiation?.status === "open";
   const showNegotiation = isNegotiable(agreement.category) && involved;
+  const nameOf = (userId: string) => displayName(members.find((m) => m.user_id === userId)?.profile);
 
   return (
     <li
@@ -135,6 +140,38 @@ export function AgreementItem({
             )}
           </div>
         </div>
+      )}
+      {!editing && (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <AgreementStatus
+            lang={lang}
+            agreement={agreement}
+            currentUserId={currentUserId}
+            nameOf={nameOf}
+            copy={copy.history}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            className="ml-auto text-muted-foreground"
+            aria-expanded={historyOpen}
+            onClick={() => setHistoryOpen((open) => !open)}
+          >
+            <History aria-hidden />
+            {historyOpen ? copy.history.close : copy.history.open}
+          </Button>
+        </div>
+      )}
+      {historyOpen && !editing && (
+        <AgreementHistory
+          lang={lang}
+          agreement={agreement}
+          allAgreements={allAgreements}
+          links={links}
+          currentUserId={currentUserId}
+          copy={copy}
+        />
       )}
       {showNegotiation && !editing && (
         <div data-tour="agreementNegotiation">

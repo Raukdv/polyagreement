@@ -81,6 +81,7 @@ async function CategoryView({
     links: dict.links,
     negotiation: dict.negotiation,
     values: dict.values,
+    history: dict.history,
     common: dict.common,
   };
   const spaceHref = `/${lang}/spaces/${space.id}`;

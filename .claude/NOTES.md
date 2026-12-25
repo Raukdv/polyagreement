@@ -227,6 +227,7 @@ Cada plantilla se contrastó con guías prácticas (no son estudios científicos
 - Proveedores reales (para la política): Supabase en EE. UU. (us-east-2), Resend en EE. UU. (us-east-1), Vercel (hosting y analíticas sin cookies), Groq (solo cuando alguien pide la revisión con IA), Google (inicio de sesión: nombre, correo, foto). Cookies: sesión de Supabase e idioma (`NEXT_LOCALE`).
 - Google (publicar): homepage, privacidad y términos son obligatorios para apps externas en producción; sin logo no hace falta verificación, pero la pantalla de Google mostrará el dominio de Supabase. La verificación de marca exigiría verificar lngeneralservices.com (DNS de la empresa), lo que ataría la app a LN: no hacerla por ahora. Si «Publish app» sigue gris con todo lleno, abrir caso de soporte.
 - Dominio propio: .com en Cloudflare Registrar ≈ 11,17 USD/año (sin margen, renueva al mismo precio). Gratis: pedir un nombre en eu.org (legítimo y en la Public Suffix List, pero la aprobación tarda de meses a más de un año). Evitar Freenom y us.kg. Al mudarse: dominio en Vercel, Site URL y Redirect URLs en Supabase, dominio de envío en Resend, dominio autorizado y enlaces en Google.
+- Decisión del usuario (2026-12-24): en lo legal quedarse en lo básico (términos de uso y datos, en lenguaje claro) y ser muy cautelosos con temas legales complejos; nada de cláusulas u obligaciones nuevas sin preguntar, y recomendar abogado cuando haga falta.
 
 ## Estudios académicos revisados (2026-12-24)
 

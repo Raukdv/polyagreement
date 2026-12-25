@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Privacidad, términos y consentimiento
+
+- Pedido del usuario: política de privacidad con su nombre y correo, que deje claro que es el desarrollador independiente y que LN General Services solo presta el subdominio; casilla de consentimiento en el registro.
+- Páginas públicas `/[lang]/privacy` y `/[lang]/terms` (es/en), textos en `src/content/legal/` con marcas `{email}`, `{privacy}`, `{terms}`, `{guide}` que se vuelven enlaces (`components/legal/legal-document.tsx`, `lib/rich-text.tsx`). Contenido según NOTES.md → «Legal»: responsable Raúl Díaz (Venezuela), LN sin participación ni acceso a los datos, datos que se guardan, datos íntimos o de salud con consentimiento explícito, revisión con IA (Groq), proveedores en EE. UU., plazos reales (avisos 30/90 días, revisiones IA 90 días, invitaciones 7 días), derechos con respuesta en 20 días hábiles, personas externas, 18+, cookies, datos de Google (uso limitado), ley venezolana sin quitar protecciones del país de cada persona.
+- Pie de página en todo el sitio (`components/site-footer.tsx`): «PolyAgreement es un proyecto independiente de Raúl Díaz», Guía, Privacidad, Términos, Contacto (mailto).
+- Consentimiento: `lib/consent.ts` (`CONSENT_VERSION = "2026-12-24"`; cambiarla vuelve a pedir aceptar a todas las cuentas). Casilla obligatoria en el registro (18+, términos, privacidad, datos íntimos o de salud; el servidor la vuelve a comprobar) que viaja como `consent_version` en los metadatos. Quien no aceptó la versión actual (Google, cuentas anteriores) va a `/[lang]/consent`: al entrar con contraseña, al volver de Google (con `next`, así no se pierde una invitación) y, como respaldo, desde el layout de la app. En `/consent`: resumen, casilla, «Aceptar y continuar», cerrar sesión o eliminar la cuenta.
+- Migración `20270113000000_consent.sql`: `profiles.consent_version` y `consented_at`; trigger `profiles_stamp_consent` (la fecha la pone siempre la base de datos, la del cliente se ignora); `handle_new_user` copia el consentimiento del registro. Probada en Postgres local con todas las migraciones: registro con y sin consentimiento, versión larga recortada, aceptar desde `authenticated` con fecha del servidor, fecha falsa ignorada, otro perfil intocable (RLS), check de longitud, retirar borra la fecha.
+- Si la migración aún no está, `needsConsent` no bloquea a nadie. tsc, eslint y `next build` correctos (privacidad y términos estáticos). Revisión visual a 390 px de privacidad, pie y `/consent` (ruta de vista previa temporal, borrada); registro comprobado solo por el texto.
+- Borrador de autorización de uso gratuito del subdominio entre Raúl Díaz y LN General Services en `Downloads/autorizacion-subdominio-BORRADOR.md`, fuera del repo (pedido del usuario: no subirlo a la app).
+
 ## 2026-12-24 — Eliminar mi cuenta
 
 - Pedido del usuario (para la política de privacidad: el derecho a borrar). Decidido: los espacios que la persona creó y tienen más miembros pasan al miembro que entró primero; los espacios donde está sola se borran; sus acuerdos, notas, propuestas y votos se borran en todos lados. Confirmación escribiendo ELIMINAR / DELETE (sirve para cuentas solo de Google, sin contraseña).

@@ -1,5 +1,6 @@
 import { LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -11,7 +12,8 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { logout } from "@/lib/actions/auth";
-import { getMyProfile, getNotifications, getTourState } from "@/lib/dal";
+import { consentPath } from "@/lib/consent";
+import { getMyProfile, getNeedsConsent, getNotifications, getTourState } from "@/lib/dal";
 import { displayName } from "@/lib/types";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -19,6 +21,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <TourProvider lang={lang} copy={dict.tours.ui}>
+      <Suspense fallback={null}>
+        <ConsentGate lang={lang} />
+      </Suspense>
       <Suspense fallback={null}>
         <TourState lang={lang} />
       </Suspense>
@@ -46,6 +51,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-16">{children}</main>
     </TourProvider>
   );
+}
+
+/** Backstop for sessions that skipped the login and callback check: accept the terms first. */
+async function ConsentGate({ lang }: { lang: Locale }) {
+  if (await getNeedsConsent(lang)) redirect(consentPath(lang));
+  return null;
 }
 
 async function TourState({ lang }: { lang: Locale }) {

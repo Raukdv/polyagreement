@@ -1,0 +1,246 @@
+import type { LegalContent } from "./types";
+
+export const es: LegalContent = {
+  updatedLabel: "Última actualización",
+  updated: "24 de diciembre de 2026",
+  tocLabel: "En esta página",
+  linkLabels: { privacy: "Política de privacidad", terms: "Términos de uso", guide: "Guía" },
+  privacy: {
+    metaTitle: "Política de privacidad",
+    title: "Política de privacidad",
+    intro:
+      "Qué datos guarda PolyAgreement, para qué los usa, quién más los ve y cómo puedes consultarlos, corregirlos o borrarlos. La escribimos en lenguaje claro; si algo no se entiende, escríbenos a {email}.",
+    sections: [
+      {
+        id: "responsable",
+        title: "Quién es responsable",
+        paragraphs: [
+          "PolyAgreement es un proyecto independiente creado y operado por Raúl Díaz, desarrollador independiente con residencia en Venezuela. Él es el único responsable de la aplicación y de los datos que se tratan en ella. Contacto: {email}.",
+          "La aplicación se publica en el subdominio poly.lngeneralservices.com, que LN General Services presta de forma gratuita. LN General Services no participa en PolyAgreement, no opera la aplicación, no tiene acceso a sus datos y no es responsable de ella.",
+        ],
+      },
+      {
+        id: "datos",
+        title: "Qué datos guardamos",
+        items: [
+          "Tu cuenta: nombre, apellido, correo, idioma y la fecha en que aceptaste estos textos. La contraseña la guarda nuestro proveedor de inicio de sesión cifrada de forma que nadie puede leerla.",
+          "Si entras con Google: Google nos envía tu nombre, tu correo y tu foto de perfil. Usamos el nombre y el correo para crear tu cuenta; la foto queda en el registro de tu cuenta, pero la app no la muestra.",
+          "Lo que escribes: espacios, acuerdos, notas (compartidas o privadas), valores, vínculos entre personas, enlaces entre acuerdos, propuestas de cambio y votos, recordatorios e invitaciones (incluido el correo de la persona invitada).",
+          "Personas externas: el nombre o alias, la nota y el vínculo que anotes de personas que no usan la app.",
+          "Datos técnicos: las cookies necesarias (sesión e idioma), los registros técnicos de nuestros proveedores (por ejemplo, dirección IP y navegador, para seguridad y para que el servicio funcione) y estadísticas de uso sin cookies (páginas visitadas, país aproximado y tipo de dispositivo, sin identificarte; quitamos de las direcciones los códigos de invitación y los identificadores).",
+        ],
+      },
+      {
+        id: "sensibles",
+        title: "Datos íntimos o de salud",
+        paragraphs: [
+          "Tus acuerdos pueden incluir información muy personal: sobre tu vida sexual, tu salud (por ejemplo, pruebas de ITS) o la forma de tus relaciones. Escribirla es opcional: guarda solo lo que quieras.",
+          "Al crear tu cuenta das tu consentimiento explícito para que guardemos esa información con un único fin: mostrártela a ti y a las personas con las que decidas compartirla dentro de la app. Puedes retirar ese consentimiento cuando quieras borrando ese contenido o tu cuenta.",
+        ],
+      },
+      {
+        id: "usos",
+        title: "Para qué los usamos",
+        items: [
+          "Para que la app funcione: tu cuenta, tus espacios y acuerdos, los avisos y los correos que la app necesita enviar (confirmar tu cuenta, recuperar la contraseña, cambiar el correo y los recordatorios que actives). Es necesario para darte el servicio.",
+          "Para guardar los datos íntimos o de salud que escribas: con tu consentimiento explícito.",
+          "Para la revisión con IA: solo cuando alguien del espacio la pide. Ver «Revisión con IA» más abajo.",
+          "Para mantener la app segura y saber qué páginas se usan, con estadísticas agregadas: es nuestro interés legítimo en que el servicio funcione bien.",
+        ],
+        after: [
+          "No vendemos tus datos, no mostramos publicidad, no creamos perfiles para terceros y no usamos tu contenido para entrenar modelos de inteligencia artificial.",
+        ],
+      },
+      {
+        id: "quien-ve",
+        title: "Quién más ve tus datos",
+        items: [
+          "Las personas de tus espacios, según la visibilidad de cada acuerdo. Tus notas privadas solo las ves tú. Las personas externas no ven nada: no usan la app.",
+          "Nuestros proveedores, solo en la medida necesaria para prestar el servicio: Supabase (base de datos e inicio de sesión), Vercel (alojamiento y estadísticas sin cookies), Resend (envío de correos), Groq (revisión con IA, solo cuando se pide) y Google (si eliges entrar con Google).",
+          "El responsable, cuando haga falta mantener la base de datos o resolver un problema que pidas. No lee tu contenido fuera de esos casos.",
+          "Las autoridades, solo si la ley lo exige.",
+        ],
+      },
+      {
+        id: "ia",
+        title: "Revisión con IA",
+        paragraphs: [
+          "Si alguien del espacio pide la revisión con IA, el título, la categoría y los detalles de los acuerdos que esa persona puede ver se envían a Groq para generar sugerencias. No enviamos nombres de cuenta ni correos, pero el texto de los acuerdos lleva lo que hayan escrito en él. El resultado se guarda en el espacio y se borra a los 90 días. Si no usas la revisión con IA, nada se envía a Groq.",
+        ],
+      },
+      {
+        id: "transferencias",
+        title: "Dónde se guardan",
+        paragraphs: [
+          "Nuestros proveedores guardan y procesan los datos en Estados Unidos (la base de datos está en la región us-east-2 de Supabase) y, en el caso de Vercel, en su red global. Al aceptar esta política das tu consentimiento para esa transferencia. Elegimos proveedores conocidos que cifran la información mientras viaja y tienen sus propias políticas de privacidad y seguridad.",
+        ],
+      },
+      {
+        id: "plazos",
+        title: "Cuánto tiempo los guardamos",
+        items: [
+          "Mientras tengas tu cuenta. Si la eliminas desde Perfil, se borra en ese momento de la base de datos, junto con lo que escribiste.",
+          "Los avisos se borran solos: los leídos a los 30 días y los demás a los 90. Las revisiones con IA se borran a los 90 días.",
+          "Las invitaciones vencen a los 7 días.",
+          "Los proveedores pueden conservar copias de seguridad o registros técnicos por un tiempo limitado, según sus propias políticas.",
+        ],
+      },
+      {
+        id: "derechos",
+        title: "Tus derechos",
+        items: [
+          "Ver y corregir tus datos: desde Perfil, o escribiéndonos.",
+          "Borrarlos: con «Eliminar mi cuenta» en Perfil, o escribiéndonos.",
+          "Llevártelos: cada espacio se puede descargar en PDF; si quieres una copia de todos tus datos, escríbenos.",
+          "Retirar tu consentimiento u oponerte a un uso: borrando ese contenido o tu cuenta, o escribiéndonos.",
+        ],
+        after: [
+          "Escríbenos a {email}. Respondemos en un plazo máximo de 20 días hábiles. Si crees que no atendimos bien tu pedido, puedes acudir a la autoridad de protección de datos o a los tribunales de tu país.",
+        ],
+      },
+      {
+        id: "externas",
+        title: "Si alguien te mencionó en la app",
+        paragraphs: [
+          "Las personas pueden anotar el nombre o alias de alguien que no usa la app (una persona externa). Pedimos usar alias y no escribir datos de salud ni detalles íntimos de quien no dio su permiso. Si crees que te mencionaron y quieres que se borre, escríbenos a {email}.",
+        ],
+      },
+      {
+        id: "edad",
+        title: "Edad mínima",
+        paragraphs: [
+          "PolyAgreement es solo para mayores de 18 años. Si sabemos que una cuenta es de una persona menor, la eliminamos.",
+        ],
+      },
+      {
+        id: "seguridad",
+        title: "Seguridad",
+        paragraphs: [
+          "Las conexiones van cifradas (HTTPS), las contraseñas se guardan cifradas y la base de datos aplica permisos por fila: cada persona solo puede leer lo que le corresponde. Ningún sistema es infalible; si un incidente afectara tus datos, te avisaremos.",
+        ],
+      },
+      {
+        id: "cookies",
+        title: "Cookies",
+        paragraphs: [
+          "Solo usamos las cookies necesarias: la de tu sesión y la que recuerda tu idioma. No usamos cookies de seguimiento ni de publicidad, y las estadísticas funcionan sin cookies.",
+        ],
+      },
+      {
+        id: "google",
+        title: "Datos que recibimos de Google",
+        paragraphs: [
+          "Si entras con Google, pedimos solo los permisos básicos (openid, email y profile): tu nombre, tu correo y tu foto de perfil. Los usamos únicamente para crear tu cuenta e iniciar sesión; no los compartimos, no los vendemos, no los usamos para publicidad ni para entrenar modelos de IA. El uso y la transferencia de la información recibida de las API de Google cumplen la Política de datos de usuario de los servicios de API de Google, incluidos sus requisitos de uso limitado. Puedes quitar el acceso de PolyAgreement desde la configuración de seguridad de tu cuenta de Google.",
+        ],
+      },
+      {
+        id: "cambios",
+        title: "Cambios en esta política",
+        paragraphs: [
+          "Si cambiamos algo importante, lo avisaremos en la app y, si hace falta, te pediremos aceptarla de nuevo. La fecha de la última actualización está arriba. Consulta también los {terms}.",
+        ],
+      },
+    ],
+  },
+  terms: {
+    metaTitle: "Términos de uso",
+    title: "Términos de uso",
+    intro:
+      "Las reglas para usar PolyAgreement. Al crear una cuenta, o al aceptarlos cuando la app te lo pide, aceptas estos términos y la {privacy}.",
+    sections: [
+      {
+        id: "quien",
+        title: "Quién ofrece el servicio",
+        paragraphs: [
+          "PolyAgreement es un proyecto independiente de Raúl Díaz, desarrollador independiente con residencia en Venezuela, único responsable de la aplicación. Contacto: {email}.",
+          "LN General Services solo presta gratuitamente el subdominio poly.lngeneralservices.com. No participa en PolyAgreement, no la opera y no responde por ella.",
+        ],
+      },
+      {
+        id: "edad",
+        title: "Quién puede usarla",
+        paragraphs: [
+          "Personas mayores de 18 años. Si sabemos que una cuenta es de una persona menor, la eliminamos.",
+        ],
+      },
+      {
+        id: "que-es",
+        title: "Qué es y qué no es PolyAgreement",
+        paragraphs: [
+          "Es una herramienta para escribir, ordenar y revisar acuerdos entre personas: de pareja, de amistad, de familia, de convivencia o de trabajo.",
+          "No es asesoría legal, psicológica ni médica, y no sustituye una terapia. Los acuerdos que escribas aquí no son contratos legales: para obligaciones legales o económicas usen un contrato y, si hace falta, asesoramiento profesional (más en la {guide}).",
+        ],
+      },
+      {
+        id: "cuenta",
+        title: "Tu cuenta",
+        paragraphs: [
+          "Usa datos verdaderos y cuida tu contraseña. Eres responsable de lo que se haga desde tu cuenta. Si crees que alguien entró sin permiso, cambia la contraseña y escríbenos.",
+        ],
+      },
+      {
+        id: "contenido",
+        title: "Tu contenido",
+        items: [
+          "Lo que escribes es tuyo. Nos das permiso solo para guardarlo y mostrarlo a las personas con las que lo compartes, y para lo que explica la {privacy}.",
+          "Eres responsable de lo que escribes y de tener permiso para mencionar a otras personas. Con las personas externas, usa alias y no anotes datos de salud ni detalles íntimos sin su permiso.",
+          "Si eliminas tu cuenta, se borra lo que escribiste, también en los espacios de otras personas.",
+        ],
+      },
+      {
+        id: "uso",
+        title: "Uso aceptable",
+        paragraphs: [
+          "No uses PolyAgreement para acosar, amenazar, presionar o controlar a nadie, para publicar contenido ilegal, para intentar ver datos de otras personas ni para dañar o sobrecargar el servicio. Un acuerdo nunca obliga a nadie: si alguien cambia de opinión, se vuelve a hablar.",
+        ],
+      },
+      {
+        id: "ia",
+        title: "Revisión con IA",
+        paragraphs: [
+          "La revisión con IA es automática y puede equivocarse. Úsala como sugerencia, no como consejo profesional.",
+        ],
+      },
+      {
+        id: "servicio",
+        title: "Servicio gratuito y sin garantías",
+        paragraphs: [
+          "PolyAgreement es gratuito y se ofrece «tal cual». Hacemos lo posible para que funcione bien y para no perder datos, pero no podemos garantizar que esté siempre disponible ni libre de errores. Podemos cambiar o dejar de ofrecer funciones. Si el servicio fuera a cerrar, lo avisaremos con tiempo para que puedas descargar tus espacios en PDF.",
+        ],
+      },
+      {
+        id: "responsabilidad",
+        title: "Responsabilidad",
+        paragraphs: [
+          "En la medida en que la ley lo permita, el responsable de PolyAgreement no responde por daños indirectos, por la pérdida de datos ni por las decisiones que las personas tomen a partir de sus acuerdos. Nada de estos términos limita los derechos que la ley de tu país no permite excluir.",
+        ],
+      },
+      {
+        id: "baja",
+        title: "Baja y suspensión",
+        paragraphs: [
+          "Puedes eliminar tu cuenta cuando quieras desde Perfil. Podemos suspender o eliminar cuentas que incumplan estos términos, y lo avisaremos cuando sea posible.",
+        ],
+      },
+      {
+        id: "cambios",
+        title: "Cambios",
+        paragraphs: [
+          "Si cambiamos estos términos de forma importante, lo avisaremos en la app y, si hace falta, te pediremos aceptarlos de nuevo.",
+        ],
+      },
+      {
+        id: "ley",
+        title: "Ley aplicable",
+        paragraphs: [
+          "Estos términos se rigen por las leyes de la República Bolivariana de Venezuela, sin quitarte las protecciones que te dé la ley del país donde vives.",
+        ],
+      },
+      {
+        id: "contacto",
+        title: "Contacto",
+        paragraphs: ["Para cualquier duda o pedido: {email}."],
+      },
+    ],
+  },
+};

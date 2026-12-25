@@ -5,7 +5,7 @@ import { inviteNext } from "@/lib/invitations";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 const HOME = "/spaces";
-const PROTECTED_PREFIXES = ["/spaces", "/profile", "/invitations", "/invite"];
+const PROTECTED_PREFIXES = ["/spaces", "/profile", "/invitations", "/invite", "/consent"];
 
 function isProtected(subpath: string): boolean {
   return PROTECTED_PREFIXES.some((prefix) => subpath === prefix || subpath.startsWith(`${prefix}/`));

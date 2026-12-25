@@ -1,6 +1,7 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { defaultLocale, hasLocale } from "@/i18n/config";
+import { consentPath, needsConsent } from "@/lib/consent";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -27,6 +28,7 @@ export async function GET(request: NextRequest) {
 
   const supabase = await createClient();
   let ok = false;
+  let askConsent = false;
 
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
@@ -38,11 +40,13 @@ export async function GET(request: NextRequest) {
     if (viaGoogle && user && isNew && !user.user_metadata?.preferred_language) {
       await supabase.from("profiles").update({ preferred_language: lang }).eq("id", user.id);
     }
+    // Google sign-ups never saw the consent checkbox: ask before going on.
+    if (viaGoogle && user) askConsent = await needsConsent(supabase, user.id);
   } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     ok = !error;
   }
 
-  if (ok) return NextResponse.redirect(`${origin}${next}`);
+  if (ok) return NextResponse.redirect(`${origin}${askConsent ? consentPath(lang, next) : next}`);
   return NextResponse.redirect(`${origin}/${lang}/login?error=${viaGoogle ? "oauth" : "callback"}`);
 }

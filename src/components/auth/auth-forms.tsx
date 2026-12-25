@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
+import { ConsentCheckbox } from "@/components/legal/consent-checkbox";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -114,7 +115,7 @@ export function LoginForm({ lang, auth, forgotLabel }: Props & { forgotLabel: st
   );
 }
 
-export function SignupForm({ lang, auth }: Props) {
+export function SignupForm({ lang, auth, legal }: Props & { legal: Dictionary["legal"] }) {
   const [state, action] = useActionState(signup, initialActionState);
   useActionToast(state);
   const next = inviteNext(useSearchParams().get("next"));
@@ -147,6 +148,7 @@ export function SignupForm({ lang, auth }: Props) {
           minLength={8}
           maxLength={72}
         />
+        <ConsentCheckbox lang={lang} copy={legal} />
         <SubmitButton className="mt-2 h-10">{auth.signupButton}</SubmitButton>
         <p className="text-center text-sm text-muted-foreground">
           {auth.haveAccount}{" "}

@@ -8,6 +8,7 @@ import { inviteNext } from "@/lib/invitations";
 import { defaultNext, isEmailLinkType, isTokenHash, safeNext } from "@/lib/auth/email-links";
 import { GOOGLE_SIGNIN_ENABLED } from "@/lib/auth/google-enabled";
 import { logAuthError } from "@/lib/auth/log-error";
+import { CONSENT_VERSION, consentPath, needsConsent } from "@/lib/consent";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
@@ -33,12 +34,15 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
   if (!parsed.success) return fail(dict.errors.invalid);
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     return fail(error.code === "invalid_credentials" ? dict.errors.invalidCredentials : dict.errors.generic);
   }
 
-  redirect(inviteNext(formData.get("next")) ?? `/${lang}/spaces`);
+  const next = inviteNext(formData.get("next")) ?? `/${lang}/spaces`;
+  // Accounts from before the terms (or a new version of them) accept first.
+  if (await needsConsent(supabase, data.user.id)) redirect(consentPath(lang, next));
+  redirect(next);
 }
 
 export async function signup(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -53,6 +57,8 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
     const passwordIssue = parsed.error.issues.some((i) => i.path[0] === "password");
     return fail(passwordIssue ? dict.errors.weakPassword : dict.errors.invalid);
   }
+  // 18+, terms, privacy policy and sensitive data: required (the browser checks it too).
+  if (formData.get("consent") !== "on") return fail(dict.legal.consentRequired);
 
   const { email, password, first_name, last_name } = parsed.data;
   // After confirming the email (or right away), an invitation link comes back.
@@ -63,7 +69,7 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
     password,
     options: {
       emailRedirectTo: `${await getOrigin()}/auth/callback?next=${encodeURIComponent(next)}`,
-      data: { first_name, last_name, preferred_language: lang },
+      data: { first_name, last_name, preferred_language: lang, consent_version: CONSENT_VERSION },
     },
   });
 

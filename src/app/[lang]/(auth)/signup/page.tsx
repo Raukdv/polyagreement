@@ -6,7 +6,7 @@ import { getI18n } from "@/i18n/server";
 export default async function SignupPage() {
   const {
     lang,
-    dict: { auth },
+    dict: { auth, legal },
   } = await getI18n();
 
   return (
@@ -18,7 +18,7 @@ export default async function SignupPage() {
       <CardContent>
         {/* useSearchParams reads the URL at request time (invitation links). */}
         <Suspense>
-          <SignupForm lang={lang} auth={auth} />
+          <SignupForm lang={lang} auth={auth} legal={legal} />
         </Suspense>
       </CardContent>
     </Card>

@@ -3,6 +3,7 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
+import { needsConsent } from "@/lib/consent";
 import { createClient } from "@/lib/supabase/server";
 import type {
   Agreement,
@@ -82,6 +83,12 @@ export async function requireUser(lang: Locale) {
   if (!userId) redirect(`/${lang}/login`);
   return { supabase, userId };
 }
+
+/** Whether the signed-in person still has to accept the current terms and privacy policy. */
+export const getNeedsConsent = cache(async (lang: Locale): Promise<boolean> => {
+  const { supabase, userId } = await requireUser(lang);
+  return needsConsent(supabase, userId);
+});
 
 export async function getMyProfile(lang: Locale): Promise<ProfileSummary> {
   const { supabase, userId } = await requireUser(lang);

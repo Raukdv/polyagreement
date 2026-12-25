@@ -35,11 +35,22 @@ export async function login(_prev: ActionState, formData: FormData): Promise<Act
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+  const next = inviteNext(formData.get("next")) ?? `/${lang}/spaces`;
   if (error) {
-    return fail(error.code === "invalid_credentials" ? dict.errors.invalidCredentials : dict.errors.generic);
+    if (error.code === "invalid_credentials") return fail(dict.errors.invalidCredentials);
+    if (error.code === "email_not_confirmed") {
+      // Right password, link never opened: send it again (Supabase limits how often).
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: parsed.data.email,
+        options: { emailRedirectTo: `${await getOrigin()}/auth/callback?next=${encodeURIComponent(next)}` },
+      });
+      if (resendError && resendError.status !== 429) logAuthError("resend confirmation", resendError);
+      return fail(dict.auth.emailNotConfirmed);
+    }
+    return fail(dict.errors.generic);
   }
 
-  const next = inviteNext(formData.get("next")) ?? `/${lang}/spaces`;
   // Accounts from before the terms (or a new version of them) accept first.
   if (await needsConsent(supabase, data.user.id)) redirect(consentPath(lang, next));
   redirect(next);
@@ -133,7 +144,10 @@ function parseNewPassword(formData: FormData, dict: ReturnType<typeof dictFor>["
 export async function signInWithGoogle(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const { lang, dict } = dictFor(formData);
   if (!GOOGLE_SIGNIN_ENABLED) return fail(dict.auth.googleError);
-  const next = inviteNext(formData.get("next")) ?? `/${lang}/spaces`;
+  // An invitation, or back to Profile after signing in again to create a password.
+  const rawNext = formData.get("next");
+  const profile = `/${lang}/profile`;
+  const next = inviteNext(rawNext) ?? (rawNext === profile ? profile : `/${lang}/spaces`);
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",

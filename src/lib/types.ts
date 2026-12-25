@@ -262,6 +262,10 @@ export type ProfileSettings = ProfileSummary & {
   preferred_language: "es" | "en";
   /** New email waiting for confirmation, if any. */
   pending_email: string | null;
+  /** False for Google-only accounts: Profile offers to create a password. */
+  has_password: boolean;
+  /** Signed in with Google in the last few minutes (needed to create a password). */
+  recent_google_sign_in: boolean;
 };
 
 export type SpaceSummary = {

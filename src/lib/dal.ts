@@ -57,6 +57,25 @@ export const getSession = cache(async () => {
 /** Sign-in methods that prove control of the account email. */
 const EMAIL_LINK_METHODS = new Set(["recovery", "otp", "magiclink"]);
 const EMAIL_LINK_MAX_AGE_SECONDS = 60 * 60;
+/** "Continue with Google" (and any other OAuth provider). */
+const OAUTH_METHODS = new Set(["oauth"]);
+/** How long after signing in with Google a password can be created. */
+export const OAUTH_REAUTH_MAX_AGE_SECONDS = 10 * 60;
+
+/** True when the session's signed `amr` claim has one of these methods, used in the last maxAge seconds. */
+async function hasRecentSignIn(methods: ReadonlySet<string>, maxAgeSeconds: number): Promise<boolean> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const amr = (data?.claims?.amr ?? []) as { method?: string; timestamp?: number }[];
+  const now = Math.floor(Date.now() / 1000);
+  return amr.some(
+    (entry) =>
+      entry.method !== undefined &&
+      methods.has(entry.method) &&
+      typeof entry.timestamp === "number" &&
+      now - entry.timestamp < maxAgeSeconds,
+  );
+}
 
 /**
  * True when the current session was opened from an email link (password
@@ -65,18 +84,29 @@ const EMAIL_LINK_MAX_AGE_SECONDS = 60 * 60;
  * without asking for the old one, but only after proving email access.
  */
 export async function hasRecentEmailLinkLogin(): Promise<boolean> {
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const amr = (data?.claims?.amr ?? []) as { method?: string; timestamp?: number }[];
-  const now = Math.floor(Date.now() / 1000);
-  return amr.some(
-    (entry) =>
-      entry.method !== undefined &&
-      EMAIL_LINK_METHODS.has(entry.method) &&
-      typeof entry.timestamp === "number" &&
-      now - entry.timestamp < EMAIL_LINK_MAX_AGE_SECONDS,
-  );
+  return hasRecentSignIn(EMAIL_LINK_METHODS, EMAIL_LINK_MAX_AGE_SECONDS);
 }
+
+/**
+ * True when the session was opened with Google in the last 10 minutes. A
+ * Google-only account can create a password then: a stolen, older session
+ * alone cannot add one.
+ */
+export async function hasRecentGoogleLogin(): Promise<boolean> {
+  return hasRecentSignIn(OAUTH_METHODS, OAUTH_REAUTH_MAX_AGE_SECONDS);
+}
+
+/**
+ * Whether the signed-in account has a password (Google-only accounts have
+ * none). Before the migration that adds the check, answers true, which keeps
+ * the usual "change password" form.
+ */
+export const getHasPassword = cache(async (lang: Locale): Promise<boolean> => {
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase.rpc("my_account_has_password");
+  if (error) return true;
+  return data !== false;
+});
 
 export async function requireUser(lang: Locale) {
   const { supabase, userId } = await getSession();
@@ -102,18 +132,22 @@ export async function getMyProfile(lang: Locale): Promise<ProfileSummary> {
 
 export async function getProfileSettings(lang: Locale): Promise<ProfileSettings> {
   const { supabase, userId } = await requireUser(lang);
-  const [{ data, error }, { data: auth }] = await Promise.all([
+  const [{ data, error }, { data: auth }, hasPassword, recentGoogle] = await Promise.all([
     supabase
       .from("profiles")
       .select("first_name, last_name, email, preferred_language")
       .eq("id", userId)
       .single(),
     supabase.auth.getUser(),
+    getHasPassword(lang),
+    hasRecentGoogleLogin(),
   ]);
   if (error || !data) throw new Error(error?.message ?? "Profile not found");
   return {
-    ...(data as Omit<ProfileSettings, "pending_email">),
+    ...(data as Omit<ProfileSettings, "pending_email" | "has_password" | "recent_google_sign_in">),
     pending_email: auth.user?.new_email ?? null,
+    has_password: hasPassword,
+    recent_google_sign_in: recentGoogle,
   };
 }
 

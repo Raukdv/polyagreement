@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { locales } from "@/i18n/config";
 import { logAuthError } from "@/lib/auth/log-error";
-import { requireUser } from "@/lib/dal";
+import { getHasPassword, hasRecentGoogleLogin, requireUser } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
@@ -79,6 +79,8 @@ export async function updateEmail(_prev: ActionState, formData: FormData): Promi
   }
 
   const { supabase } = await requireUser(lang);
+  // Google-only accounts create a password first (Profile shows how).
+  if (!(await getHasPassword(lang))) return fail(dict.profile.emailNeedsPassword);
   const { data: auth } = await supabase.auth.getUser();
   const current = auth.user?.email;
   if (!current) return fail(dict.errors.generic);
@@ -164,6 +166,47 @@ export async function changePassword(_prev: ActionState, formData: FormData): Pr
   // Keep this session, end the rest.
   await supabase.auth.signOut({ scope: "others" });
   return ok(dict.password.changed);
+}
+
+const createPasswordSchema = z
+  .object({ password: z.string().min(8).max(72), confirm: z.string() })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"] });
+
+/**
+ * First password for a Google-only account, so it can also sign in with
+ * email and password (and change its email). Instead of a current password
+ * it needs a Google sign-in from the last 10 minutes.
+ */
+export async function createPassword(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const parsed = createPasswordSchema.safeParse({
+    password: formData.get("password"),
+    confirm: formData.get("confirm"),
+  });
+  if (!parsed.success) {
+    const field = parsed.error.issues[0]?.path[0];
+    if (field === "confirm") return fail(dict.password.mismatch);
+    return fail(dict.errors.weakPassword);
+  }
+
+  const { supabase } = await requireUser(lang);
+  if (await getHasPassword(lang)) return fail(dict.password.alreadyHas);
+  if (!(await hasRecentGoogleLogin())) {
+    // Show the "sign in with Google again" step instead of the form.
+    refresh();
+    return fail(dict.password.reauthNeeded);
+  }
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    if (error.code === "weak_password") return fail(dict.errors.weakPassword);
+    logAuthError("create password", error);
+    return fail(dict.errors.generic);
+  }
+
+  await supabase.auth.signOut({ scope: "others" });
+  refresh();
+  return ok(dict.password.created);
 }
 
 /**

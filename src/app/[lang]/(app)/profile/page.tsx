@@ -39,10 +39,21 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         />
       </div>
       <div data-tour="profileEmail">
-        <EmailForm lang={lang} email={profile.email} pendingEmail={profile.pending_email} copy={dict.profile} />
+        <EmailForm
+          lang={lang}
+          email={profile.email}
+          pendingEmail={profile.pending_email}
+          copy={dict.profile}
+          hasPassword={profile.has_password}
+        />
       </div>
       <div data-tour="profilePassword">
-        <PasswordForm lang={lang} copy={dict.password} />
+        <PasswordForm
+          lang={lang}
+          copy={dict.password}
+          hasPassword={profile.has_password}
+          recentGoogleSignIn={profile.recent_google_sign_in}
+        />
       </div>
       <ToursSettings copy={dict.tours.settings} error={dict.errors.generic} />
       <DeleteAccount lang={lang} copy={dict.profile.deleteAccount} cancelLabel={dict.common.cancel} />

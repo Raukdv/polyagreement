@@ -104,6 +104,8 @@ export const en: Dictionary = {
     googleButton: "Continue with Google",
     orEmail: "or with your email",
     googleError: "Couldn't sign in with Google. Try again.",
+    emailNotConfirmed:
+      "Your email isn't confirmed yet. We sent the link again: open it and then sign in. Check your spam folder too.",
   },
   legal: {
     terms: "Terms of use",
@@ -183,6 +185,15 @@ export const en: Dictionary = {
     save: "Save password",
     invalidLink: "This link is not valid or has expired. Request a new one.",
     requestNew: "Request a new link",
+    createSection: "Create a password",
+    createHint:
+      "You signed in with Google and your account has no password. Create one to also sign in with your email, or to be able to change your email.",
+    create: "Create password",
+    created: "Done: you can now also sign in with your email and this password.",
+    reauthHint: "For security, first sign in with Google again. Then you have 10 minutes to create the password here.",
+    reauthButton: "Sign in with Google again",
+    reauthNeeded: "More than 10 minutes have passed since you signed in with Google. Sign in again to create the password.",
+    alreadyHas: "Your account already has a password.",
   },
   spaces: {
     title: "My spaces",
@@ -323,6 +334,7 @@ export const en: Dictionary = {
     emailSame: "That's already your current email.",
     emailMismatch: "The two emails don't match.",
     wrongPassword: "That password is not correct.",
+    emailNeedsPassword: "To change your email, first create a password in the “Create a password” section.",
     rateLimited: "Too many attempts. Wait a few minutes and try again.",
     preferences: "Preferences",
     language: "App language",

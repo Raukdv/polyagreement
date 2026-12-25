@@ -44,7 +44,7 @@ export const en: LegalContent = {
         items: [
           "To make the app work: your account, your spaces and agreements, notifications and the emails the app needs to send (confirming your account, resetting your password, changing your email and the reminders you turn on). This is needed to provide the service.",
           "To keep any intimate or health information you write: with your explicit consent.",
-          "For the AI review: only when someone in the space asks for it. See «AI review» below.",
+          "For the AI review: only when someone in the space asks for it. See “AI review” below.",
           "To keep the app secure and learn which pages are used, with aggregate statistics: our legitimate interest in the service working well.",
         ],
         after: [
@@ -90,7 +90,7 @@ export const en: LegalContent = {
         title: "Your rights",
         items: [
           "View and correct your data: from Profile, or by writing to us.",
-          "Delete it: with «Delete my account» in Profile, or by writing to us.",
+          "Delete it: with “Delete my account” in Profile, or by writing to us.",
           "Take it with you: each space can be downloaded as a PDF; if you want a copy of all your data, write to us.",
           "Withdraw your consent or object to a use: by deleting that content or your account, or by writing to us.",
         ],
@@ -205,7 +205,7 @@ export const en: LegalContent = {
         id: "service",
         title: "Free service, without warranties",
         paragraphs: [
-          "PolyAgreement is free and provided «as is». We do our best for it to work well and not to lose data, but we cannot guarantee that it will always be available or free of errors. We may change or stop offering features. If the service were going to close, we would announce it in time for you to download your spaces as PDF.",
+          "PolyAgreement is free and provided “as is”. We do our best for it to work well and not to lose data, but we cannot guarantee that it will always be available or free of errors. We may change or stop offering features. If the service were going to close, we would announce it in time for you to download your spaces as PDF.",
         ],
       },
       {

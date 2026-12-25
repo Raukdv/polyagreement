@@ -102,6 +102,8 @@ export const es = {
     googleButton: "Continuar con Google",
     orEmail: "o con tu correo",
     googleError: "No se pudo entrar con Google. Inténtalo de nuevo.",
+    emailNotConfirmed:
+      "Tu correo todavía no está confirmado. Te enviamos de nuevo el enlace: ábrelo y luego inicia sesión. Revisa también la carpeta de spam.",
   },
   legal: {
     terms: "Términos de uso",
@@ -181,6 +183,16 @@ export const es = {
     save: "Guardar contraseña",
     invalidLink: "El enlace no es válido o ya venció. Pide uno nuevo.",
     requestNew: "Pedir un enlace nuevo",
+    createSection: "Crear contraseña",
+    createHint:
+      "Entraste con Google y tu cuenta no tiene contraseña. Crea una para entrar también con tu correo o para poder cambiar tu correo.",
+    create: "Crear contraseña",
+    created: "Listo: ahora también puedes entrar con tu correo y esta contraseña.",
+    reauthHint:
+      "Por seguridad, primero vuelve a entrar con Google. Después tendrás 10 minutos para crear la contraseña aquí.",
+    reauthButton: "Volver a entrar con Google",
+    reauthNeeded: "Pasaron más de 10 minutos desde que entraste con Google. Vuelve a entrar para crear la contraseña.",
+    alreadyHas: "Tu cuenta ya tiene contraseña.",
   },
   spaces: {
     title: "Mis espacios",
@@ -321,6 +333,7 @@ export const es = {
     emailSame: "Ese ya es tu correo actual.",
     emailMismatch: "Los dos correos no coinciden.",
     wrongPassword: "La contraseña no es correcta.",
+    emailNeedsPassword: "Para cambiar tu correo, primero crea una contraseña en la sección «Crear contraseña».",
     rateLimited: "Demasiados intentos. Espera unos minutos y vuelve a probar.",
     preferences: "Preferencias",
     language: "Idioma de la aplicación",

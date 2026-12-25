@@ -16,9 +16,11 @@ type Props = {
   email: string | null;
   pendingEmail: string | null;
   copy: Dictionary["profile"];
+  /** Google-only accounts create a password before changing the email. */
+  hasPassword?: boolean;
 };
 
-export function EmailForm({ lang, email, pendingEmail, copy }: Props) {
+export function EmailForm({ lang, email, pendingEmail, copy, hasPassword = true }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const newId = useId();
   const confirmId = useId();
@@ -55,48 +57,54 @@ export function EmailForm({ lang, email, pendingEmail, copy }: Props) {
         )}
       </div>
 
-      <form ref={formRef} action={action} className="flex flex-col gap-4">
-        <input type="hidden" name="lang" value={lang} />
+      {!hasPassword ? (
+        <p className="rounded-lg border border-dashed px-3 py-2 text-sm text-pretty text-muted-foreground">
+          {copy.emailNeedsPassword}
+        </p>
+      ) : (
+        <form ref={formRef} action={action} className="flex flex-col gap-4">
+          <input type="hidden" name="lang" value={lang} />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={newId}>{copy.newEmail}</Label>
-            <Input id={newId} name="email" type="email" required maxLength={254} autoComplete="email" className="h-10" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={newId}>{copy.newEmail}</Label>
+              <Input id={newId} name="email" type="email" required maxLength={254} autoComplete="email" className="h-10" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={confirmId}>{copy.confirmEmail}</Label>
+              <Input
+                id={confirmId}
+                name="confirm"
+                type="email"
+                required
+                maxLength={254}
+                autoComplete="off"
+                className="h-10"
+              />
+            </div>
           </div>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={confirmId}>{copy.confirmEmail}</Label>
+
+          <div className="flex flex-col gap-1.5 sm:max-w-[calc(50%-0.5rem)]">
+            <Label htmlFor={passwordId}>{copy.currentPassword}</Label>
             <Input
-              id={confirmId}
-              name="confirm"
-              type="email"
+              id={passwordId}
+              name="password"
+              type="password"
               required
-              maxLength={254}
-              autoComplete="off"
+              autoComplete="current-password"
+              aria-describedby={passwordHintId}
               className="h-10"
             />
+            <p id={passwordHintId} className="text-xs text-muted-foreground">
+              {copy.currentPasswordHint}
+            </p>
           </div>
-        </div>
 
-        <div className="flex flex-col gap-1.5 sm:max-w-[calc(50%-0.5rem)]">
-          <Label htmlFor={passwordId}>{copy.currentPassword}</Label>
-          <Input
-            id={passwordId}
-            name="password"
-            type="password"
-            required
-            autoComplete="current-password"
-            aria-describedby={passwordHintId}
-            className="h-10"
-          />
-          <p id={passwordHintId} className="text-xs text-muted-foreground">
-            {copy.currentPasswordHint}
-          </p>
-        </div>
-
-        <SubmitButton variant="outline" className="h-10 w-full sm:w-fit sm:self-end">
-          {copy.changeEmail}
-        </SubmitButton>
-      </form>
+          <SubmitButton variant="outline" className="h-10 w-full sm:w-fit sm:self-end">
+            {copy.changeEmail}
+          </SubmitButton>
+        </form>
+      )}
     </section>
   );
 }

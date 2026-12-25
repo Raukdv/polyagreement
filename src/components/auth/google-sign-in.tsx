@@ -32,7 +32,8 @@ function GoogleLogo() {
   );
 }
 
-type Props = { lang: Locale; next: string | null; label: string; divider: string };
+/** Without `divider` only the button shows (Profile, to sign in again). */
+type Props = { lang: Locale; next: string | null; label: string; divider?: string };
 
 /**
  * "Continue with Google" plus an "or with your email" divider. Its own form
@@ -57,11 +58,13 @@ function GoogleSignInForm({ lang, next, label, divider }: Props) {
           {label}
         </SubmitButton>
       </form>
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" />
-        {divider}
-        <span className="h-px flex-1 bg-border" />
-      </div>
+      {divider && (
+        <div className="flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          {divider}
+          <span className="h-px flex-1 bg-border" />
+        </div>
+      )}
     </div>
   );
 }

@@ -2,6 +2,13 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Google publicado y consentimiento en producción
+
+- Push de privacidad, términos y consentimiento; migración `20270113000000_consent.sql` aplicada y verificada en solo lectura. Páginas legales y pie comprobados en producción; casilla obligatoria en el registro (texto del DOM, sin captura).
+- Google Auth Platform: Branding con página principal, `/en/privacy`, `/en/terms`, dominios autorizados (lngeneralservices.com y el de Supabase), sin logo; **app publicada «En producción»** con usuarios externos. La marca queda sin verificar a propósito (pediría probar en Search Console la propiedad de lngeneralservices.com, que es de LN): la pantalla de Google muestra el dominio, no el nombre. Verificar cuando haya dominio propio.
+- `NEXT_PUBLIC_GOOGLE_SIGNIN=true` en Vercel y redeploy: botón con logo en login y registro es/en; el clic llega a la pantalla de Google con el callback de Supabase.
+- Prueba del usuario con su cuenta principal: `/consent?next=/es/spaces` → aceptar → «Mis espacios». En la BD: 1 perfil con la versión 2026-12-24 y fecha del servidor, 2 sin aceptar todavía; sin cuentas duplicadas.
+
 ## 2026-12-24 — Privacidad, términos y consentimiento
 
 - Pedido del usuario: política de privacidad con su nombre y correo, que deje claro que es el desarrollador independiente y que LN General Services solo presta el subdominio; casilla de consentimiento en el registro.

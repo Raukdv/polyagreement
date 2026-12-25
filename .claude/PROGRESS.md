@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-24 — Seguridad de cuentas: solo Google y correo sin confirmar
+
+- Pedido del usuario (opción elegida): con Google abierto a todos, activar «Confirm email» y que quien entra solo con Google pueda crear una contraseña o cambiar su correo.
+- Migración `20270114000000_has_password.sql`: `my_account_has_password()` (security definer, solo `authenticated`) responde sí o no para la propia cuenta (`auth.users.encrypted_password`, que la app no puede leer). Probada en Postgres local: con contraseña → true; vacía o nula (Google) → false; sin sesión → false; anon sin permiso; `authenticated` sigue sin leer `auth.users`.
+- Perfil: si la cuenta no tiene contraseña, «Crear contraseña» en vez de «Cambiar contraseña». Pide haber entrado con Google en los últimos 10 minutos (claim `amr` con método `oauth`, firmado); si no, muestra «Volver a entrar con Google», que vuelve a Perfil (`signInWithGoogle` ahora acepta `next=/[lang]/profile`). Acción `createPassword`: vuelve a comprobar todo en el servidor, cierra las otras sesiones. El cambio de correo de una cuenta sin contraseña muestra «primero crea una contraseña» (y el servidor lo rechaza).
+- Login con la contraseña correcta pero el correo sin confirmar (`email_not_confirmed`): reenvía el enlace de confirmación (Supabase limita la frecuencia) y lo dice.
+- Antes de la migración nadie cambia de vista (la comprobación responde «tiene contraseña»). tsc, eslint y `next build` correctos; vista previa a 390 px de los tres estados (ruta temporal, borrada).
+- En producción (solo lectura): 3 usuarios, todos confirmados y con contraseña → activar «Confirm email» no deja a nadie fuera.
+- Textos en inglés: comillas inglesas “…” en lugar de «…».
+
 ## 2026-12-24 — Google publicado y consentimiento en producción
 
 - Push de privacidad, términos y consentimiento; migración `20270113000000_consent.sql` aplicada y verificada en solo lectura. Páginas legales y pie comprobados en producción; casilla obligatoria en el registro (texto del DOM, sin captura).

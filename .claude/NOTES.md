@@ -189,6 +189,16 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 - Reddit: no se encontró contenido útil (solo una pregunta). Las páginas de yvex.de no son fiables (auto-generadas).
 - Conclusión aplicada: principios → límites y no negociables («nace de»); no negociables → límites; límites y no negociables condicionan negociables. Sugerencias de enlaces por IA: hechas el 2026-12-25 dentro de la revisión (ver PROGRESS); los enlaces existentes no se envían a Groq.
 
+## Tipos de Supabase (2026-12-26)
+
+- `src/lib/supabase/database.types.ts` sale de la CLI oficial; no se edita a mano. Los ajustes van en `src/lib/supabase/types.ts` (`AppDatabase`), que es lo que usan los clientes.
+- **Regenerar después de cada migración que cambie tablas, columnas o funciones** (si no, TypeScript no conoce lo nuevo):
+  1. Token personal en Supabase → Account → Access Tokens: proyecto PolyAgreement, «Preset · Read-only», caducidad corta. Ponerlo en `.env.local` como `SUPABASE_ACCESS_TOKEN` (nunca en el chat ni en el repo).
+  2. `npx supabase@latest gen types typescript --project-id <ref> --schema public > src/lib/supabase/database.types.ts` (el ref sale de `NEXT_PUBLIC_SUPABASE_URL`; la CLI avisa que `--project-id` pasará a `--remote`).
+  3. Volver a poner las dos líneas de comentario del principio, correr tsc y revisar si una tabla nueva tiene un trigger que rellena columnas (agregarla a `TriggerFilled`).
+  4. Revocar el token y borrar la línea de `.env.local`.
+- Sin Docker no sirve `gen types --db-url` (levanta postgres-meta en un contenedor).
+
 ## Probar migraciones en local (2026-12-23)
 
 - `C:/Program Files/PostgreSQL/16/bin` trae `initdb`/`pg_ctl`/`postgres`: se puede levantar un clúster temporal en el scratchpad (`initdb -U postgres --auth=trust`, `pg_ctl -o "-p 54329" start`) y aplicar **todas** las migraciones sin tocar producción.

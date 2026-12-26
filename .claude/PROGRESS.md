@@ -2,6 +2,26 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Tipos de Supabase
+
+- Pedido del usuario (pendiente de la lista). Sin Docker ni CLI instalada: el usuario creó un token personal **limitado al proyecto, solo lectura y con caducidad de 7 días**, en `.env.local` (`SUPABASE_ACCESS_TOKEN`, nunca en el chat ni en el repo).
+- `src/lib/supabase/database.types.ts` generado con `npx supabase@latest gen types typescript` desde el esquema de producción (sin datos: solo tablas, columnas, relaciones y funciones; escaneado antes de copiarlo).
+- `src/lib/supabase/types.ts`: `AppDatabase` = los tipos generados más lo que el generador no sabe: `space_id` es opcional al insertar en las 7 tablas donde lo rellena un trigger (participantes, notas, valores, posturas, personas externas en acuerdos, vínculos externos, enlaces).
+- Clientes tipados: `createServerClient<AppDatabase>` en `lib/supabase/server.ts` y en `proxy.ts`. Ahora TypeScript revisa nombres de columnas, filas leídas y argumentos de las funciones.
+- Lo que salió al tiparlo (sin cambio de comportamiento): `set_member_bond` y `propose_negotiation` reciben `undefined` en vez de `null` en los parámetros opcionales (se usa el valor por defecto de SQL, que es null; comprobado que PostgREST encuentra la función sin ellos); la corrección de la IA actualiza `title` o `description` con un objeto explícito; la negociación convierte `status` y `decision` (texto con check) al tipo de la app; fuera los casts de los conteos de espacios.
+- Los casts de texto a uniones (categoría, tipo de espacio, etc.) siguen: en la base son `text` con un check, así que el generador los da como `string`.
+- La CLI deja `supabase/.temp/` (proyecto enlazado): borrada y agregada a `.gitignore`.
+- tsc, eslint y `next build` correctos.
+
+## 2026-12-26 — Aviso al nuevo dueño de un espacio
+
+- Pedido del usuario (pendiente de la lista): cuando alguien elimina su cuenta y un espacio pasa a otra persona, esa persona recibe un aviso.
+- Migración `20270116000000_space_transferred_notice.sql`: tipo de aviso `space_transferred` y `delete_my_account()` recreada igual que antes, más `notify(heredero, 'space_transferred', espacio, null, quien borra)` tras el traspaso. El aviso se escribe mientras el perfil aún existe; su autor queda nulo al borrarse.
+- App: texto «Ahora gestionas el espacio «X»: la persona que lo creó eliminó su cuenta» (es/en), icono de llave; el diálogo de «Eliminar mi cuenta» dice que a quien hereda le llega un aviso.
+- Probado en Postgres local: el espacio compartido pasa a B y B recibe el aviso (lo ve por RLS), C no; el espacio sin nadie más se borra; autor nulo; `delete_my_account` sigue solo para `authenticated`. tsc, eslint y `next build` correctos.
+- **El código no depende de la migración** (solo un tipo de aviso nuevo), pero el aviso solo se crea cuando esté aplicada.
+- Migración aplicada por el usuario y verificada en solo lectura: `space_transferred` permitido en el check; `delete_my_account` con el aviso, security definer, `search_path` vacío, solo `authenticated`.
+
 ## 2026-12-26 — Datos de los estudios en la Guía y acuerdos nuevos en plantillas
 
 - Pedido del usuario (opción elegida): la parte que faltaba de los estudios revisados el 2026-12-24. Solo texto, sin migración.

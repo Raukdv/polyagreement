@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Revisión de los tours y la Guía
+
+- Idea 10, pedido del usuario: que los tutoriales y la Guía cubran todo lo nuevo. Decisiones: quien ya vio el tutorial de una sección ve solo las novedades, una vez; tarjeta propia de palabras de seguridad en la Guía.
+- Novedades sin migración: `TOUR_REVISIONS` en `types.ts` (por sección: `key` nueva, `previous` y los pasos nuevos). Quien vio una versión anterior ve «Novedades en esta sección» y solo esos pasos; quien nunca lo vio, el completo; el botón (?) siempre el completo. Se guarda como visto con la clave nueva (`spacesTwo`, `spaceTwo`, `categoryTwo`, `reviewTwo`, `profileTwo`; solo letras, como pide la base). Si ningún paso nuevo está en pantalla, no sale ni se marca (vuelve a intentarlo en otra visita). `markTourSeen` acepta `TOUR_KEYS`.
+- Pasos nuevos o reescritos (es/en): Espacios «Pendiente para ti»; Espacio: búsqueda («Qué necesito y cómo», «Me falta confirmar», «Para revisar»), categorías (avisos de color), tarjeta «Palabras de seguridad», Herramientas (con Repaso de acuerdos); Categoría: acuerdo («Qué necesito y cómo», «Ver más»), Estado, Fecha de revisión, Historial, Preparar la conversación, Relaciones (con palabras de seguridad) y Nuevo acuerdo (fecha y «de prueba»); Revisión con IA: enlaces sugeridos; Perfil: avatar, crear contraseña con Google y Eliminar cuenta.
+- Tutoriales nuevos: Repaso de acuerdos (`round`: empezar, repaso abierto, tus respuestas, resumen, anteriores) y Palabras de seguridad (`safeWords`: lista y agregar).
+- Marcas `data-tour` nuevas: `spacesPending`, `spaceSafeWords`, `agreementStatus` y `agreementReviewDate` (envoltorios con `empty:hidden`), `agreementHistory`, `agreementTalk`, `profileDelete`, `roundStart/Status/Stepper/Summary/Past`, `safeWordsList/New`.
+- Guía (es/en): Negociables («de prueba»), tarjeta nueva «Quién está de acuerdo» (estado, confirmar de nuevo, historial), «Cómo escribir un buen acuerdo» («Qué necesito y cómo», fecha de revisión), «Revisiones periódicas» (fecha, repaso de acuerdos, preparar la conversación) y tarjeta nueva «Palabras de seguridad» en Comunicación y cuidado (qué son, semáforo, también para discusiones, parar sin discutir, consentimiento, uso en la app; sin estadísticas ni fuentes).
+- Verificado: tsc, eslint y `next build`; vista previa temporal con el proveedor de tutoriales y estado inventado: visto `category` → novedades (6 pasos, se saltan los que no están en pantalla), visto `categoryTwo` → nada, sin ver → completo (7 pasos); tarjetas de acuerdo sin cambios de diseño con los envoltorios nuevos.
+
 ## 2026-12-26 — El acuerdo enlazado se muestra primero
 
 - Pedido del usuario: al pulsar una relación que lleva a otra categoría, que ese acuerdo aparezca primero en la lista (no en su lugar por fecha de creación).

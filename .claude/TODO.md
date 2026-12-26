@@ -79,18 +79,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
    - **Foto de Google**: ya llega en los datos de la cuenta (`picture`), pero hoy la Privacidad dice que «la app no la muestra»; habría que cambiar ese texto y decidir si se copia (evita que el navegador pida la imagen a Google) o se enlaza.
    - **Subir una foto liviana**: Supabase Storage (gratis hasta 1 GB); reducirla en el navegador a 256×256 WebP (unos 15–30 KB) antes de subir; bucket con RLS; borrarla al eliminar la cuenta; agregarla a la Privacidad.
    - Dónde se vería: perfil, miembros, confirmaciones, notas, resumen del repaso.
-10. [ ] **Revisión de los tours y la Guía** (pedido del usuario 2026-12-26): que los tutoriales cubran todo lo nuevo y lo que haya quedado fuera. Lo que hoy no tiene paso:
-   - `/spaces`: panel «Pendiente para ti» (y su grupo «Repaso de acuerdos»).
-   - Espacio: fila «Repaso de acuerdos» en Herramientas (el paso `spaceTools` nombra 6 herramientas); avisos «N por confirmar» / «N para revisar» en las tarjetas; revisar el texto de `spaceSearch` (filtro «Para revisar»).
-   - Acuerdo: estado (Propuesto / Aceptado / En revisión) y «Estoy de acuerdo»; «Historial» y volver a una versión; fecha de revisión y «de prueba»; «Preparar la conversación».
-   - Formulario de acuerdo nuevo: campo «Fecha de revisión» y «Es de prueba».
-   - Página nueva sin tour: `/spaces/[id]/round` (pasos, resumen, cerrar).
-   - Revisión con IA: enlaces sugeridos; Perfil: crear contraseña (cuentas de Google) y eliminar cuenta.
-   - Perfil: el paso «Tu avatar» (`profileAvatar`) ya existe, pero quien ya vio el tour de Perfil no lo verá hasta que se versionen los tours.
-   - Acuerdos: el campo «Qué necesito y cómo» (formulario nuevo, edición y propuestas) no tiene paso en el tour ni tarjeta en la Guía.
-   - Palabras de seguridad: tarjeta del espacio, página `/spaces/[id]/safe-words` (sin tour) y la fila en «Relaciones»; sin tarjeta en la Guía.
-   - Guía: comprobar que las tarjetas mencionen estado y confirmaciones, historial, fecha de revisión y pruebas, repaso y preparar la conversación.
-   - Al cambiar pasos, decidir si se vuelve a mostrar el tour a quien ya lo vio (versión del tour).
+10. [x] **Revisión de los tours y la Guía** (hecho 2026-12-26, ver PROGRESS; sin commit): pasos nuevos y reescritos, tutoriales de Repaso y Palabras de seguridad, «Novedades en esta sección» para quien ya vio una versión anterior (`TOUR_REVISIONS`), y Guía al día. Al agregar pasos en el futuro: sumarlos a `TOUR_REVISIONS` con una clave nueva (mover la actual a `previous`). Probar en producción con una cuenta que ya vio los tutoriales: Espacio y Categoría muestran solo las novedades una vez.
 
 ## Opciones para la siguiente tanda (anotadas 2026-12-23)
 

@@ -228,7 +228,7 @@ export async function applyReviewFix(_prev: ActionState, formData: FormData): Pr
   // Compare-and-set: nothing is written if the field changed in the meantime.
   let query = supabase
     .from("agreements")
-    .update({ [column]: fix.text })
+    .update(column === "title" ? { title: fix.text } : { description: fix.text })
     .eq("id", agreement.id);
   query = current === null ? query.is(column, null) : query.eq(column, current);
   const { data, error } = await query.select("id");

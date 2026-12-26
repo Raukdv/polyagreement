@@ -46,7 +46,7 @@ export async function proposeNegotiation(_prev: ActionState, formData: FormData)
     p_title: parsed.data.title,
     p_description: parsed.data.description,
     p_reason: parsed.data.reason,
-    p_parent_id: parsed.data.parentId,
+    p_parent_id: parsed.data.parentId ?? undefined,
   });
   if (error) return negotiationError(dict, error);
 

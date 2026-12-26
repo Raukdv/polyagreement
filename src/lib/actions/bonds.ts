@@ -50,8 +50,9 @@ export async function setBond(_prev: ActionState, formData: FormData): Promise<A
     p_space_id: parsed.data.spaceId,
     p_other_id: parsed.data.otherId,
     p_types: parsed.data.types,
-    p_label: parsed.data.label || null,
-    p_my_name: parsed.data.myName || null,
+    // Left out when empty: the function's default (null) applies.
+    p_label: parsed.data.label || undefined,
+    p_my_name: parsed.data.myName || undefined,
   });
   if (error) return bondError(dict, error);
 

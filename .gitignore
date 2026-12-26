@@ -44,3 +44,6 @@ next-env.d.ts
 
 # local database backups (personal data, never commit)
 /backups/
+
+# Supabase CLI local state (project link, versions)
+supabase/.temp/

@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { LOCALE_COOKIE, defaultLocale, hasLocale, type Locale } from "@/i18n/config";
 import { inviteNext } from "@/lib/invitations";
+import type { AppDatabase } from "@/lib/supabase/types";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 const HOME = "/spaces";
@@ -34,7 +35,7 @@ export async function proxy(request: NextRequest) {
   // 2. Refresh the Supabase session cookie.
   let response = NextResponse.next({ request });
   const { url, key } = getSupabaseEnv();
-  const supabase = createServerClient(url, key, {
+  const supabase = createServerClient<AppDatabase>(url, key, {
     cookies: {
       getAll() {
         return request.cookies.getAll();

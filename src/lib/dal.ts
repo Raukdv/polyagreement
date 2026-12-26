@@ -152,9 +152,7 @@ export async function getProfileSettings(lang: Locale): Promise<ProfileSettings>
   };
 }
 
-type CountRow = { count: number }[] | null;
-
-/** Embedded many-to-one rows come back as an object; untyped clients infer an array. */
+/** Embedded many-to-one rows come back as an object; accepts an array too, to be safe. */
 function one<T>(value: unknown): T | null {
   if (Array.isArray(value)) return (value[0] as T) ?? null;
   return (value as T) ?? null;
@@ -179,8 +177,8 @@ export async function getSpaces(lang: Locale): Promise<SpaceSummary[]> {
     kind: row.kind as SpaceKind,
     relationship_types: (row.relationship_types ?? []) as SpaceSummary["relationship_types"],
     custom_relationship_types: row.custom_relationship_types ?? [],
-    membersCount: (row.space_members as CountRow)?.[0]?.count ?? 0,
-    agreementsCount: (row.agreements as CountRow)?.[0]?.count ?? 0,
+    membersCount: row.space_members?.[0]?.count ?? 0,
+    agreementsCount: row.agreements?.[0]?.count ?? 0,
   }));
 }
 
@@ -329,7 +327,11 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
   };
 }
 
-type NegotiationRow = Omit<NegotiationRequest, "votes"> & { negotiation_votes: NegotiationVote[] | null };
+/** As read from the database: status and decision are text columns with a check. */
+type NegotiationRow = Omit<NegotiationRequest, "votes" | "status"> & {
+  status: string;
+  negotiation_votes: (Omit<NegotiationVote, "decision"> & { decision: string })[] | null;
+};
 
 function toNegotiation(rows: NegotiationRow[] | null | undefined): NegotiationRequest | null {
   const row = rows?.[0];
@@ -337,7 +339,10 @@ function toNegotiation(rows: NegotiationRow[] | null | undefined): NegotiationRe
   const { negotiation_votes, ...rest } = row;
   return {
     ...rest,
-    votes: [...(negotiation_votes ?? [])].sort((x, y) => x.created_at.localeCompare(y.created_at)),
+    status: rest.status as NegotiationRequest["status"],
+    votes: [...(negotiation_votes ?? [])]
+      .map((vote) => ({ ...vote, decision: vote.decision as NegotiationVote["decision"] }))
+      .sort((x, y) => x.created_at.localeCompare(y.created_at)),
   };
 }
 

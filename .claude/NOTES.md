@@ -264,3 +264,7 @@ Cada plantilla se contrastó con guías prácticas (no son estudios científicos
   - Gottman: reunión semanal de ~1 hora. RADAR (Multiamory): mensual por defecto.
 - La APA como institución no tiene postura oficial sobre la no monogamia consensuada; la definición viene de un comité de su División 44 (la guía lo dice así).
 - Verificación de URLs: PubMed, PMC, tandfonline, sagepub, Planned Parenthood y GoodTherapy bloquean a los bots (403/captcha); sus títulos se confirmaron por búsqueda. Gottman, Multiamory RADAR, Simply Psychology, Nordgren (2006) y Harvard PON cargan y coinciden.
+
+## Groq desde el equipo local (2026-12-26)
+
+- La API de Groq responde 403 «Access denied. Please check your network settings» desde el equipo de desarrollo (red o región). En Vercel funciona. Las funciones con IA se prueban en producción; en local, con resultados de ejemplo.

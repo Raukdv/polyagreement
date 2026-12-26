@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Preparar la conversación con IA (+ corrección de la Privacidad)
+
+- Idea 4 de la lista nueva. Decisiones del usuario: solo en acuerdos con propuesta de cambio abierta o con la fecha de revisión cumplida; las preguntas solo las ve quien las pide; se envía el texto actual y el propuesto, y solo título y categoría de los acuerdos enlazados (nunca el motivo de la propuesta, los votos, nombres ni notas).
+- Migración `20270118000000_conversation_prep.sql` (aplicada y verificada en producción 2026-12-26): `space_reviews.kind` acepta `conversation`. Misma cuota (5 por persona en 24 h, 200 en la app), misma RLS (solo quien la pidió) y mismo borrado a los 90 días.
+- `src/lib/ai/review.ts`: `buildConversationInput` (hash con acuerdo, textos, modo, modelo e idioma: mismo texto → se reutiliza sin gastar cuota) y `runConversationPrep` (3–4 preguntas abiertas y un resumen neutral; sin juzgar, sin tomar partido, sin decir si aceptar o dejar; si vuelven menos de 2 preguntas, cuenta como fallo y no se descuenta).
+- `prepareConversation` en `actions/reviews.ts`; `getMyConversationPreps` en el DAL; `conversationMode()` en `types.ts` (propuesta / revisión / fin de la prueba).
+- UI: botón «Preparar la conversación» junto a «Historial» en esos acuerdos; panel con las preguntas, «Copiar», fecha y aviso; si el acuerdo o la propuesta cambiaron, avisa y ofrece «Generar de nuevo». La nota de qué se envía aparece junto al botón de generar.
+- Privacidad y Términos (es/en; texto aprobado por el usuario 2026-12-26, sin pedir nueva aceptación: `CONSENT_VERSION` sigue en 2026-12-24): la sección pasa a «Funciones con IA» y nombra revisar, comparar valores y preparar una conversación; agrega que «Comparar valores» envía posturas y comentarios sin nombres (ya se enviaban y la Privacidad no lo decía), el texto propuesto, que el resultado solo lo ve quien lo pidió y que si nadie del espacio usa estas funciones no se envía nada de ese espacio. Fecha de actualización: 26 de diciembre de 2026.
+- Verificado: tsc, eslint, `next build`; vista previa temporal con preguntas de ejemplo (panel, estados sin preguntas / sin cuota, botón dentro de un acuerdo) y lo que se envía (sin motivo ni nombres). **Groq responde 403 «Access denied. Please check your network settings» desde el equipo local** (bloqueo de red o región): la calidad de las preguntas solo se puede probar en producción.
+
 ## 2026-12-26 — Fecha de revisión y acuerdos de prueba
 
 - Idea 3 de la lista nueva. Decisiones del usuario: al llegar la fecha se vuelve a pedir confirmación; aviso solo en la campana (sin correo, sin tocar la Privacidad); fecha en todas las categorías y «de prueba» solo en Negociables; la fecha la pone, cambia o quita quien escribió el acuerdo.

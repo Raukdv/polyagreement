@@ -67,8 +67,8 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 
 1. [x] **«Pendiente para ti»**: panel al entrar con los acuerdos que esperan mi «Estoy de acuerdo», las propuestas que esperan mi voto y las notas nuevas. Sin migración. **Desplegado (2026-12-26, `e149d7a`)**. En producción nadie tiene pendientes hoy (4 acuerdos con 2+ personas, todos confirmados; 0 propuestas abiertas; 0 notas sin leer), así que el panel no se ve. Falta prueba del usuario con dos cuentas: editar un acuerdo compartido, agregar una nota o proponer un cambio con A y entrar con B en `/spaces`.
 2. [x] **Búsqueda y filtros en el espacio**: por texto, persona, estado (Propuesto / Aceptado) o valor. Sin migración. **Desplegado (2026-12-26, `62a3b05`)**: en la página del espacio, filtros en la URL. Falta que el usuario lo pruebe con su cuenta.
-3. [x] **Fecha de revisión y acuerdos de prueba** — hecho 2026-12-26; migración aplicada y verificada en producción; falta push y revisar el deploy.
-4. [ ] **Preparar la conversación con IA**: 3–4 preguntas abiertas para un acuerdo en revisión o con propuesta abierta, sin opinar sobre la relación. Misma cuota y mismos datos que la revisión (sin cambiar la política).
+3. [x] **Fecha de revisión y acuerdos de prueba** — hecho y desplegado 2026-12-26 (`7cffb8a`); migración verificada en producción. La tarea diaria corre por primera vez el 2026-12-27 a las 13:00 UTC.
+4. [x] **Preparar la conversación con IA** — hecho 2026-12-26; migración aplicada y verificada; falta push, deploy y que el usuario pruebe la calidad de las preguntas en producción (Groq bloquea el equipo local).
 5. [ ] **Revisión guiada del espacio**: acuerdo por acuerdo, «sigue sirviendo / hay que hablarlo / ya no aplica», con resumen.
 6. [ ] **Descargar mis datos**: archivo con perfil, acuerdos, notas e historial propios. Sin migración.
 7. [ ] **App instalable (PWA)**: manifest, íconos, pantalla completa; primer paso hacia la APK.

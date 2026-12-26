@@ -87,6 +87,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
    - Página nueva sin tour: `/spaces/[id]/round` (pasos, resumen, cerrar).
    - Revisión con IA: enlaces sugeridos; Perfil: crear contraseña (cuentas de Google) y eliminar cuenta.
    - Perfil: el paso «Tu avatar» (`profileAvatar`) ya existe, pero quien ya vio el tour de Perfil no lo verá hasta que se versionen los tours.
+   - Acuerdos: el campo «Qué necesito y cómo» (formulario nuevo, edición y propuestas) no tiene paso en el tour ni tarjeta en la Guía.
    - Guía: comprobar que las tarjetas mencionen estado y confirmaciones, historial, fecha de revisión y pruebas, repaso y preparar la conversación.
    - Al cambiar pasos, decidir si se vuelve a mostrar el tour a quien ya lo vio (versión del tour).
 

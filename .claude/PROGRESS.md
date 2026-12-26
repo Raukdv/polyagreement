@@ -2,6 +2,18 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Campo «Qué necesito y cómo» en los acuerdos
+
+- Pedido del usuario: un campo nuevo debajo de Detalles en Negociables, No negociables y Límites (no en Principios), que también use la IA y salga en el PDF. Decisiones: un texto por acuerdo (lo escribe y edita quien escribió el acuerdo); las propuestas de cambio también pueden cambiarlo; opcional.
+- Migración `20270121000000_agreement_needs.sql` (aplicada y verificada en producción 2026-12-26: 6 columnas, 3 checks, las 7 funciones con `security definer`, `search_path` vacío y código idéntico al archivo, solo la firma nueva de `propose_negotiation`, permisos correctos):
+  - `agreements.needs` (hasta 2000 caracteres; check: nunca en Principios), `negotiation_requests.proposed_needs`, `negotiation_log.old_needs/new_needs`, `agreement_history.needs/old_needs`.
+  - Redefine `agreement_history_on_insert`/`_on_update` (historial y vuelve a pedir confirmación si cambia), `restore_agreement_version` (lo restaura), `guard_agreement_negotiation` (bloqueado con una propuesta abierta), `notify_agreement_updated` (avisa), `settle_negotiation` (lo aplica al aceptar) y `propose_negotiation` (nuevo argumento `p_needs`; se borra la firma vieja y se vuelven a dar los permisos).
+- App: campo en el formulario nuevo (con etiqueta, ayuda y ejemplo), en la edición y en la propuesta (con etiqueta pequeña); bloque en la tarjeta del acuerdo; comparación antes/después en propuestas, historial y Negociados; historial («ver versión»); búsqueda («En qué necesito y cómo»); repaso de acuerdos; PDF (tarjetas y Negociados).
+- IA: la revisión del espacio lo recibe como contexto (nunca lo corrige; `PROMPT_VERSION` 5) y «Preparar la conversación» lo recibe en el acuerdo y en la propuesta (`CONVERSATION_PROMPT_VERSION` 2). Cortado a 500 caracteres como los detalles.
+- Privacidad («Funciones con IA», es/en): agrega «Qué necesito y cómo» a lo que se envía a Groq; aprobado por el usuario.
+- `database.types.ts` editado a mano.
+- Verificado: 23 pruebas en Postgres local (Principios rechazado, largo máximo, historial al crear y editar, confirmaciones reiniciadas, aviso, no se puede pasar a Principios con el campo, restaurar y «ya es la versión actual», propuesta sin cambios rechazada, propuesta solo del campo, bloqueo con propuesta abierta, aceptar aplica, registro de negociados, historial «negotiated», confirmaciones de quienes aceptaron, propuesta que lo vacía, firma vieja borrada, permisos, `security definer` y `search_path` en las 7 funciones); tsc, eslint y `next build`; vista previa temporal a 390 y 1280 px (tarjeta, propuesta con comparación, edición y formulario nuevo).
+
 ## 2026-12-26 — Avatares de animalitos
 
 - Idea 9 (opción íconos), pedido del usuario: animalitos con el mismo esquema de dibujo que el ícono de la app.

@@ -3,6 +3,7 @@
 import { Globe, Lock, Plus } from "lucide-react";
 import { useActionState, useId, useRef, useState } from "react";
 import { DetailsField } from "@/components/agreements/details-field";
+import { ReviewDateField } from "@/components/agreements/review-date-field";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -99,7 +100,7 @@ export function NewAgreementForm({
   category: AgreementCategory;
   members: SpaceMember[];
   currentUserId: string;
-  copy: Copy;
+  copy: Copy & { reviewDate: Dictionary["reviewDate"] };
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const titleId = useId();
@@ -169,6 +170,8 @@ export function NewAgreementForm({
       )}
 
       {takesParticipants(category) && <VisibilityField key={round} copy={copy} />}
+
+      <ReviewDateField key={`review-${round}`} copy={copy.reviewDate} category={category} />
 
       <SubmitButton className="w-full sm:w-fit sm:self-end">
         <Plus aria-hidden />

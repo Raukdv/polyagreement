@@ -4,6 +4,9 @@ import {
   AlarmClock,
   BadgeCheck,
   Bell,
+  CalendarClock,
+  CalendarPlus,
+  CalendarX,
   CircleCheck,
   CircleX,
   Handshake,
@@ -33,6 +36,7 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/compone
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { fetchNotifications, markAllNotificationsRead, markNotificationRead } from "@/lib/actions/notifications";
+import { formatDay } from "@/lib/day";
 import { categorySlug, type AppNotification, type NotificationFeed, type NotificationType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +66,9 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   invitation_declined: { icon: MailX, tone: "bg-rb-orange-100 text-rb-orange-800" },
   agreement_accepted: { icon: BadgeCheck, tone: "bg-rb-green-100 text-rb-green-800" },
   space_transferred: { icon: KeyRound, tone: "bg-rb-yellow-100 text-rb-yellow-800" },
+  review_set: { icon: CalendarPlus, tone: "bg-rb-violet-100 text-rb-violet-800" },
+  review_cleared: { icon: CalendarX, tone: "bg-muted text-muted-foreground" },
+  review_due: { icon: CalendarClock, tone: "bg-rb-orange-100 text-rb-orange-800" },
 };
 
 type Copy = Dictionary["notifications"];
@@ -81,12 +88,21 @@ function hrefFor(lang: Locale, n: AppNotification): string {
   return `${space}/${categorySlug(n.agreementCategory)}#agreement-${n.agreementId}`;
 }
 
-function messageFor(copy: Copy, n: AppNotification): string {
+/** Review notices carry "trial:" and/or a YYYY-MM-DD date in `detail`. */
+function reviewTemplate(copy: Copy, n: AppNotification): string | null {
+  if (n.type === "review_set" && n.detail?.startsWith("trial:")) return copy.review_set_trial;
+  if (n.type === "review_due" && n.detail === "trial") return copy.review_due_trial;
+  return null;
+}
+
+function messageFor(lang: Locale, copy: Copy, n: AppNotification): string {
   // Grouped notices (count > 1) use the "_many" text when there is one.
   const manyKey = `${n.type}_many`;
   const template =
-    n.count > 1 && manyKey in copy ? copy[manyKey as keyof Copy] : copy[n.type];
+    reviewTemplate(copy, n) ?? (n.count > 1 && manyKey in copy ? copy[manyKey as keyof Copy] : copy[n.type]);
+  const day = n.type === "review_set" ? n.detail?.replace(/^trial:/, "") : null;
   return template
+    .replace("{date}", day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? formatDay(lang, day) : "")
     .replace("{actor}", n.actorName ?? copy.someone)
     .replace("{space}", n.spaceName)
     .replace("{agreement}", n.agreementTitle ?? "")
@@ -253,7 +269,7 @@ export function NotificationsBell({ lang, copy, initial }: Props) {
                       <Icon className="size-3.5" aria-hidden />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className={cn("line-clamp-2 text-sm", !n.read && "font-medium")}>{messageFor(copy, n)}</span>
+                      <span className={cn("line-clamp-2 text-sm", !n.read && "font-medium")}>{messageFor(lang, copy, n)}</span>
                       <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                         {SPACE_IN_TEXT.has(n.type) ? null : `${n.spaceName} · `}
                         {now !== null && timeAgo(lang, n.createdAt, now)}

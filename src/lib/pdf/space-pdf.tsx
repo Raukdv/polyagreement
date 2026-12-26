@@ -401,6 +401,15 @@ function AgreementCard({
               .join(" · ")
           : null;
 
+  // Review date: upcoming, trial end, or already due.
+  const rd = dict.reviewDate;
+  const reviewDay = agreement.reviewOn ? shortDate.format(new Date(`${agreement.reviewOn}T00:00:00Z`)) : null;
+  const reviewLine = agreement.reviewPending
+    ? [agreement.isTrial ? rd.trialEnded : rd.due, reviewDay].filter(Boolean).join(" · ")
+    : reviewDay
+      ? fill(agreement.isTrial ? rd.trialUntil : rd.reviewOn, { date: reviewDay })
+      : null;
+
   // Principles: their values and each member's stance.
   const values = agreement.valueTags
     .map((tag) =>
@@ -434,6 +443,7 @@ function AgreementCard({
         {externalNames.length > 0 ? ` · ${dict.externals.affects}: ${externalNames.join(", ")}` : ""}
       </Text>
       {statusLine ? <Text style={s.meta}>{statusLine}</Text> : null}
+      {reviewLine ? <Text style={s.meta}>{reviewLine}</Text> : null}
       {values.length > 0 ? (
         <Text style={s.meta}>
           {dict.values.tagsLabel}: {values.join(", ")}

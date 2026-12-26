@@ -163,6 +163,7 @@ function searchData(space: SpaceDetail, userId: string, dict: Dictionary) {
       people: [...parties.map((id) => `m:${id}`), ...a.externalIds.map((id) => `x:${id}`)],
       status,
       needsMe: status === "proposed" && parties.includes(userId) && !a.confirmedBy.includes(userId),
+      reviewDue: a.reviewPending,
       values: a.valueTags.map((t) => (t.catalog_key ? `c:${t.catalog_key}` : `t:${t.custom_tag_id}`)),
     };
   });

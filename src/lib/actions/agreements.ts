@@ -7,6 +7,7 @@ import {
   AGREEMENT_CATEGORIES,
   AGREEMENT_DETAILS_MAX,
   AGREEMENT_VISIBILITIES,
+  REVIEW_MAX_DAYS,
   takesParticipants,
   type ActionState,
 } from "@/lib/types";
@@ -24,10 +25,22 @@ function visibilityOf(formData: FormData) {
   return typeof value === "string" ? value : undefined;
 }
 
+/** "" (no date) or a YYYY-MM-DD date from today (UTC) up to REVIEW_MAX_DAYS ahead. */
+const reviewOnSchema = z.union([
+  z.literal(""),
+  z.iso.date().refine((value) => {
+    const day = Date.parse(`${value}T00:00:00Z`);
+    const today = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+    return day >= today && day <= today + REVIEW_MAX_DAYS * 86_400_000;
+  }),
+]);
+
 const createSchema = contentSchema.extend({
   spaceId: z.uuid(),
   category: z.enum(AGREEMENT_CATEGORIES),
   participants: z.array(z.uuid()).max(100),
+  reviewOn: reviewOnSchema,
+  trial: z.boolean(),
 });
 
 const updateSchema = contentSchema.extend({
@@ -43,8 +56,10 @@ export async function createAgreement(_prev: ActionState, formData: FormData): P
     description: str(formData, "description"),
     visibility: visibilityOf(formData),
     participants: formData.getAll("participants").filter((v) => typeof v === "string"),
+    reviewOn: str(formData, "reviewOn"),
+    trial: formData.get("trial") === "on",
   });
-  if (!parsed.success) return fail(dict.errors.invalid);
+  if (!parsed.success) return fail(parsed.error.issues.some((i) => i.path[0] === "reviewOn") ? dict.reviewDate.invalid : dict.errors.invalid);
 
   const { supabase, userId } = await requireUser(lang);
   const { data: agreement, error } = await supabase
@@ -56,6 +71,9 @@ export async function createAgreement(_prev: ActionState, formData: FormData): P
       title: parsed.data.title,
       description: parsed.data.description || null,
       visibility: takesParticipants(parsed.data.category) ? (parsed.data.visibility ?? "space") : "space",
+      review_on: parsed.data.reviewOn || null,
+      // The database drops the trial outside negotiables or without a date.
+      is_trial: parsed.data.trial && parsed.data.reviewOn !== "",
     })
     .select("id")
     .single();
@@ -190,4 +208,57 @@ export async function removeParticipant(_prev: ActionState, formData: FormData):
 
   refresh();
   return ok(dict.participants.removed);
+}
+
+const reviewSchema = z.object({
+  agreementId: z.uuid(),
+  reviewOn: reviewOnSchema,
+  trial: z.boolean(),
+});
+
+/** The author sets, changes or removes ("") the review date (and the trial mark). */
+export async function setReviewDate(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  // "Remove date" submits the same form with clear=1.
+  const clear = formData.get("clear") === "1";
+  const parsed = reviewSchema.safeParse({
+    agreementId: str(formData, "agreementId"),
+    reviewOn: clear ? "" : str(formData, "reviewOn"),
+    trial: !clear && formData.get("trial") === "on",
+  });
+  if (!parsed.success) return fail(dict.reviewDate.invalid);
+
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase
+    .from("agreements")
+    .update({ review_on: parsed.data.reviewOn || null, is_trial: parsed.data.trial && parsed.data.reviewOn !== "" })
+    .eq("id", parsed.data.agreementId)
+    .select("id");
+
+  if (error?.code === "22023") return fail(dict.reviewDate.invalid);
+  if (error) return fail(dict.errors.generic);
+  // RLS: only the author updates it.
+  if (!data?.length) return fail(dict.errors.notAllowed);
+
+  refresh();
+  return ok(parsed.data.reviewOn ? dict.reviewDate.saved : dict.reviewDate.removed);
+}
+
+/** The author closes the review of a principle or a single-person agreement. */
+export async function markReviewed(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const agreementId = z.uuid().safeParse(str(formData, "agreementId"));
+  if (!agreementId.success) return fail(dict.errors.invalid);
+
+  const { supabase } = await requireUser(lang);
+  const { error } = await supabase.rpc("mark_agreement_reviewed", { p_agreement_id: agreementId.data });
+  if (error) {
+    if (error.code === "42501") return fail(dict.errors.notAllowed);
+    if (error.code === "P0002") return fail(dict.errors.notFound);
+    if (error.code === "22023") return fail(dict.reviewDate.cannotMark);
+    return fail(dict.errors.generic);
+  }
+
+  refresh();
+  return ok(dict.reviewDate.markedDone);
 }

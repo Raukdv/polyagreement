@@ -44,7 +44,7 @@ import type {
   SpaceSummary,
   TourState,
 } from "@/lib/types";
-import { displayName } from "@/lib/types";
+import { displayName, reviewedByAuthor } from "@/lib/types";
 
 /**
  * Data Access Layer. Every read goes through the signed-in user's Supabase
@@ -195,6 +195,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
       `id, owner_id, name, description, kind, relationship_types, custom_relationship_types,
        space_members!space_members_space_id_fkey ( user_id, role, created_at, profiles ( first_name, last_name, email ) ),
        agreements ( id, space_id, author_id, category, title, description, visibility, created_at, updated_at,
+                    review_on, is_trial, review_pending,
                     profiles!agreements_author_id_fkey ( first_name, last_name, email ),
                     agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email ) ),
                     agreement_notes ( id, agreement_id, author_id, body, is_private, created_at, updated_at,
@@ -281,6 +282,9 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     ),
     externalIds: (a.agreement_external_people ?? []).map((e) => e.external_id),
     confirmedBy: (a.agreement_confirmations ?? []).map((c) => c.user_id),
+    reviewOn: a.review_on,
+    isTrial: a.is_trial,
+    reviewPending: a.review_pending,
   }));
 
   return {
@@ -546,7 +550,7 @@ type PendingAgreementRow = {
  */
 export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe> => {
   const { supabase, userId } = await requireUser(lang);
-  const [authored, involved, proposals, notes] = await Promise.all([
+  const [authored, involved, proposals, notes, toReview] = await Promise.all([
     supabase.from("agreements").select(PENDING_AGREEMENT).eq("author_id", userId).neq("category", "base"),
     supabase.from("agreement_participants").select(`agreements ( ${PENDING_AGREEMENT} )`).eq("user_id", userId),
     supabase
@@ -559,6 +563,12 @@ export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe>
       .eq("type", "note_added")
       .is("read_at", null)
       .order("created_at", { ascending: false }),
+    // Reviews the person closes alone (principles, single-person agreements).
+    supabase
+      .from("agreements")
+      .select("id, title, category, space_id, author_id, review_on, spaces ( name ), agreement_participants ( user_id )")
+      .eq("author_id", userId)
+      .eq("review_pending", true),
   ]);
 
   const rows = new Map<string, PendingAgreementRow>();
@@ -612,8 +622,28 @@ export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe>
     });
   }
 
+  const review: PendingItem[] = [];
+  for (const row of toReview.data ?? []) {
+    if (!row.spaces || !row.review_on) continue;
+    const participants = row.agreement_participants.map((p) => ({ user_id: p.user_id, profile: null }));
+    if (!reviewedByAuthor({ category: row.category as AgreementCategory, author_id: row.author_id, participants })) continue;
+    review.push({
+      agreementId: row.id,
+      title: row.title,
+      category: row.category as AgreementCategory,
+      spaceId: row.space_id,
+      spaceName: row.spaces.name,
+      at: row.review_on,
+    });
+  }
+
   const newest = (a: PendingItem, b: PendingItem) => b.at.localeCompare(a.at);
-  return { confirm: confirm.sort(newest), vote: vote.sort(newest), notes: pendingNotes };
+  return {
+    confirm: confirm.sort(newest),
+    vote: vote.sort(newest),
+    notes: pendingNotes,
+    review: review.sort(newest),
+  };
 });
 
 // ---------------------------------------------------------------------------
@@ -737,7 +767,7 @@ export async function getAgreementHistory(lang: Locale, agreementId: string): Pr
     .from("agreement_history")
     .select(
       `id, kind, created_at, actor_id, title, description, category, old_title, old_description, old_category,
-       visibility, subject_id, label, value_key, related_agreement_id, restored_from,
+       visibility, subject_id, label, value_key, related_agreement_id, restored_from, review_on, trial,
        actor:profiles!agreement_history_actor_id_fkey ( first_name, last_name, email ),
        subject:profiles!agreement_history_subject_id_fkey ( first_name, last_name, email )`,
     )
@@ -766,6 +796,8 @@ export async function getAgreementHistory(lang: Locale, agreementId: string): Pr
       valueKey: h.value_key,
       relatedAgreementId: h.related_agreement_id,
       restoredFrom: h.restored_from,
+      reviewOn: h.review_on,
+      trial: h.trial,
     }),
   );
 }

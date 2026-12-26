@@ -420,7 +420,21 @@ export type Agreement = {
   externalIds: string[];
   /** Who confirmed the current text (author + people involved; cleared when it changes). */
   confirmedBy: string[];
+  /** Review date (YYYY-MM-DD), set by the author. */
+  reviewOn: string | null;
+  /** Negotiables only: on trial until the review date. */
+  isTrial: boolean;
+  /** The date arrived and the review is not finished (set by the database). */
+  reviewPending: boolean;
 };
+
+/** A review date can be set from today up to this many days ahead (the database checks it too). */
+export const REVIEW_MAX_DAYS = 730;
+
+/** Principles and single-person agreements are not confirmed: their author marks the review as done. */
+export function reviewedByAuthor(agreement: Pick<Agreement, "category" | "author_id" | "participants">): boolean {
+  return agreement.category === "base" || agreementParties(agreement).length < 2;
+}
 
 /** Proposed: someone has not confirmed yet. Accepted: everyone did. Review: a change proposal is open. */
 export type AgreementStatus = "proposed" | "accepted" | "review";
@@ -456,6 +470,10 @@ export const HISTORY_KINDS = [
   "value_removed",
   "confirmed",
   "accepted",
+  "review_set",
+  "review_cleared",
+  "review_due",
+  "reviewed",
 ] as const;
 export type AgreementHistoryKind = (typeof HISTORY_KINDS)[number];
 
@@ -483,6 +501,9 @@ export type AgreementHistoryEvent = {
   valueKey: string | null;
   relatedAgreementId: string | null;
   restoredFrom: string | null;
+  /** Review events: the date and whether it was a trial. */
+  reviewOn: string | null;
+  trial: boolean | null;
 };
 
 export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount"> & {
@@ -557,6 +578,9 @@ export const NOTIFICATION_TYPES = [
   "invitation_declined",
   "agreement_accepted",
   "space_transferred",
+  "review_set",
+  "review_cleared",
+  "review_due",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -597,6 +621,8 @@ export type PendingForMe = {
   /** Open change proposals the person has not voted on yet. */
   vote: PendingItem[];
   notes: PendingNotes[];
+  /** Principles and single-person agreements of the person whose review date arrived. */
+  review: PendingItem[];
 };
 
 export type NotificationFeed = {

@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, Plus, Scale } from "lucide-react";
+import { ArrowRight, CalendarClock, CircleCheck, Plus, Scale } from "lucide-react";
 import Link from "next/link";
 import { CategoryInfo } from "@/components/agreements/category-info";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
@@ -46,6 +46,8 @@ export function CategoryCard({ lang, dict, spaceId, kind, category, agreements, 
   const toConfirm = agreements.filter(
     (a) => agreementStatus(a) === "proposed" && mine(a) && !a.confirmedBy.includes(currentUserId),
   ).length;
+  // Review date reached: everyone who sees the agreement can confirm or check it again.
+  const dueReview = agreements.filter((a) => a.reviewPending).length;
   const preview = agreements.slice(-PREVIEW).reverse();
   const total = agreements.length;
 
@@ -77,7 +79,7 @@ export function CategoryCard({ lang, dict, spaceId, kind, category, agreements, 
             />
           </div>
           <p className="text-xs text-muted-foreground">{copy.hint}</p>
-          {(toReview > 0 || toConfirm > 0) && (
+          {(toReview > 0 || toConfirm > 0 || dueReview > 0) && (
             <div className="mt-1.5 flex flex-wrap gap-1.5">
               {toConfirm > 0 && (
                 <span className="flex items-center gap-1 rounded-full bg-rb-green-100 px-2 py-0.5 text-xs font-medium text-rb-green-800">
@@ -85,6 +87,14 @@ export function CategoryCard({ lang, dict, spaceId, kind, category, agreements, 
                   {toConfirm === 1
                     ? dict.agreements.toConfirmOne
                     : dict.agreements.toConfirm.replace("{n}", String(toConfirm))}
+                </span>
+              )}
+              {dueReview > 0 && (
+                <span className="flex items-center gap-1 rounded-full bg-rb-orange-100 px-2 py-0.5 text-xs font-medium text-rb-orange-800">
+                  <CalendarClock className="size-3.5" aria-hidden />
+                  {dueReview === 1
+                    ? dict.reviewDate.toReviewOne
+                    : dict.reviewDate.toReview.replace("{n}", String(dueReview))}
                 </span>
               )}
               {toReview > 0 && (
@@ -110,6 +120,11 @@ export function CategoryCard({ lang, dict, spaceId, kind, category, agreements, 
               >
                 <span className={cn("mt-[0.45rem] size-1.5 shrink-0 rounded-full", meta.dot)} aria-hidden />
                 <span className="line-clamp-2 min-w-0 flex-1 break-words">{item.title}</span>
+                {item.reviewPending && item.negotiation?.status !== "open" && (
+                  <span className="mt-0.5 shrink-0 rounded-full bg-rb-orange-100 px-1.5 py-px text-[0.7rem] font-medium text-rb-orange-800">
+                    {dict.reviewDate.due}
+                  </span>
+                )}
                 {item.negotiation?.status === "open" && (
                   <span className="mt-0.5 shrink-0 rounded-full bg-rb-yellow-100 px-1.5 py-px text-[0.7rem] font-medium text-rb-yellow-800">
                     {dict.negotiation.inReview}

@@ -123,9 +123,11 @@ export type Database = {
           related_agreement_id: string | null
           request_id: string | null
           restored_from: string | null
+          review_on: string | null
           seq: number
           subject_id: string | null
           title: string | null
+          trial: boolean | null
           value_key: string | null
           visibility: string | null
         }
@@ -147,9 +149,11 @@ export type Database = {
           related_agreement_id?: string | null
           request_id?: string | null
           restored_from?: string | null
+          review_on?: string | null
           seq?: never
           subject_id?: string | null
           title?: string | null
+          trial?: boolean | null
           value_key?: string | null
           visibility?: string | null
         }
@@ -170,9 +174,11 @@ export type Database = {
           related_agreement_id?: string | null
           request_id?: string | null
           restored_from?: string | null
+          review_on?: string | null
           seq?: never
           subject_id?: string | null
           title?: string | null
+          trial?: boolean | null
           value_key?: string | null
           visibility?: string | null
         }
@@ -455,6 +461,9 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          is_trial: boolean
+          review_on: string | null
+          review_pending: boolean
           space_id: string
           title: string
           updated_at: string
@@ -467,6 +476,9 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_trial?: boolean
+          review_on?: string | null
+          review_pending?: boolean
           space_id: string
           title: string
           updated_at?: string
@@ -478,6 +490,9 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_trial?: boolean
+          review_on?: string | null
+          review_pending?: boolean
           space_id?: string
           title?: string
           updated_at?: string
@@ -1389,6 +1404,10 @@ export type Database = {
       }
       is_space_member: { Args: { p_space_id: string }; Returns: boolean }
       is_space_owner: { Args: { p_space_id: string }; Returns: boolean }
+      mark_agreement_reviewed: {
+        Args: { p_agreement_id: string }
+        Returns: undefined
+      }
       mark_tour_seen: {
         Args: { p_tour: string; p_turn_off?: boolean }
         Returns: string

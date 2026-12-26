@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { loadAgreementHistory, restoreAgreementVersion, type HistoryResult } from "@/lib/actions/history";
+import { formatDay } from "@/lib/day";
 import {
   displayName,
   HISTORY_VERSION_KINDS,
@@ -154,7 +155,7 @@ function HistoryEntry({
   return (
     <li className="relative">
       <span aria-hidden className="absolute top-1.5 -left-[17px] size-2 rounded-full border-2 border-card bg-muted-foreground/50" />
-      <p className="text-sm break-words">{describe(event, allAgreements, copy)}</p>
+      <p className="text-sm break-words">{describe(lang, event, allAgreements, copy)}</p>
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         <time dateTime={event.createdAt}>{date}</time>
         {isCurrent && (
@@ -226,7 +227,7 @@ function HistoryEntry({
 }
 
 /** One line of text for an event, with names, titles and labels filled in. */
-function describe(event: AgreementHistoryEvent, allAgreements: Agreement[], copy: Copy): string {
+function describe(lang: Locale, event: AgreementHistoryEvent, allAgreements: Agreement[], copy: Copy): string {
   const t = copy.history;
   const ev = t.events;
   const actor = event.actor ? displayName(event.actor) : t.someone;
@@ -259,6 +260,11 @@ function describe(event: AgreementHistoryEvent, allAgreements: Agreement[], copy
       const catalog = copy.values.catalogLabels as Record<string, string>;
       const value = (event.valueKey ? catalog[event.valueKey] : null) ?? event.label ?? event.valueKey ?? "";
       return ev[event.kind].replace("{actor}", actor).replace("{value}", value);
+    }
+    case "review_set":
+    case "review_due": {
+      const text = event.trial ? ev[`${event.kind}_trial`] : ev[event.kind];
+      return text.replace("{actor}", actor).replace("{date}", event.reviewOn ? formatDay(lang, event.reviewOn) : "");
     }
     default:
       return ev[event.kind].replace("{actor}", actor);

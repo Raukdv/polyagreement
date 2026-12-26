@@ -82,6 +82,7 @@ async function CategoryView({
     negotiation: dict.negotiation,
     values: dict.values,
     history: dict.history,
+    reviewDate: dict.reviewDate,
     common: dict.common,
   };
   const spaceHref = `/${lang}/spaces/${space.id}`;
@@ -255,7 +256,7 @@ async function CategoryView({
             category={category}
             members={space.members}
             currentUserId={userId}
-            copy={{ agreements: dict.agreements, common: dict.common }}
+            copy={{ agreements: dict.agreements, reviewDate: dict.reviewDate, common: dict.common }}
           />
         </aside>
       </div>

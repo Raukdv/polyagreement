@@ -9,6 +9,7 @@ import { AgreementExternals } from "@/components/agreements/agreement-externals"
 import { AgreementHistory } from "@/components/agreements/agreement-history";
 import { AgreementLinks } from "@/components/agreements/agreement-links";
 import { AgreementParticipants } from "@/components/agreements/agreement-participants";
+import { AgreementReview } from "@/components/agreements/agreement-review";
 import { AgreementStatus } from "@/components/agreements/agreement-status";
 import { ConfirmAction } from "@/components/confirm-action";
 import { PrincipleValues } from "@/components/values/principle-values";
@@ -52,6 +53,7 @@ type Props = {
     negotiation: Dictionary["negotiation"];
     values: Dictionary["values"];
     history: Dictionary["history"];
+    reviewDate: Dictionary["reviewDate"];
     common: Dictionary["common"];
   };
 };
@@ -150,6 +152,7 @@ export function AgreementItem({
             nameOf={nameOf}
             copy={copy.history}
           />
+          <AgreementReview lang={lang} agreement={agreement} isAuthor={isAuthor} copy={copy} />
           <Button
             type="button"
             variant="ghost"

@@ -25,6 +25,8 @@ export type SearchItem = {
   status: AgreementStatus | null;
   /** Proposed and still waiting for the viewer's "I agree". */
   needsMe: boolean;
+  /** Its review date arrived and it has not been checked again yet. */
+  reviewDue: boolean;
   /** "c:<catalogKey>" or "t:<customTagId>" (principles only). */
   values: string[];
 };
@@ -32,9 +34,9 @@ export type SearchItem = {
 export type SearchOption = { value: string; label: string };
 
 type Copy = Dictionary["search"];
-type StatusFilter = AgreementStatus | "mine" | "";
+type StatusFilter = AgreementStatus | "mine" | "due" | "";
 
-const STATUS_FILTERS: Exclude<StatusFilter, "">[] = ["mine", "proposed", "accepted", "review"];
+const STATUS_FILTERS: Exclude<StatusFilter, "">[] = ["mine", "due", "proposed", "accepted", "review"];
 const PARAMS = { q: "q", person: "person", status: "status", value: "value" } as const;
 
 /** Lower case without accents, so "dialogo" finds "Diálogo". */
@@ -137,7 +139,11 @@ export function SpaceSearch({
     return items
       .filter((item) => {
         if (person && !item.people.includes(person)) return false;
-        if (status === "mine" ? !item.needsMe : status && item.status !== status) return false;
+        if (status === "mine") {
+          if (!item.needsMe) return false;
+        } else if (status === "due") {
+          if (!item.reviewDue) return false;
+        } else if (status && item.status !== status) return false;
         if (value && !item.values.includes(value)) return false;
         return true;
       })
@@ -237,7 +243,7 @@ export function SpaceSearch({
             <option value="">{copy.statusAll}</option>
             {STATUS_FILTERS.map((option) => (
               <option key={option} value={option}>
-                {option === "mine" ? copy.mine : statusLabels[option]}
+                {option === "mine" ? copy.mine : option === "due" ? copy.due : statusLabels[option]}
               </option>
             ))}
           </select>
@@ -322,6 +328,11 @@ export function SpaceSearch({
                                 </span>
                               )}
                             </span>
+                            {item.reviewDue && (
+                              <span className="mt-0.5 shrink-0 rounded-full bg-rb-orange-100 px-1.5 py-px text-[0.7rem] font-medium text-rb-orange-800">
+                                {copy.due}
+                              </span>
+                            )}
                             {tone && item.status && (
                               <span
                                 className={cn(

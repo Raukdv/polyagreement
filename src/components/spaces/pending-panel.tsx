@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Inbox, MessageSquare, Scale, type LucideIcon } from "lucide-react";
+import { CalendarClock, CircleCheck, Inbox, MessageSquare, Scale, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
 import type { Locale } from "@/i18n/config";
@@ -19,17 +19,18 @@ function hrefFor(lang: Locale, item: PendingItem) {
 }
 
 /**
- * "Waiting for you": agreements to confirm, proposals to vote on and new
- * notes across all spaces, each linking to its agreement. Hidden when empty.
+ * "Waiting for you": agreements to confirm, proposals to vote on, new notes
+ * and agreements of yours whose review date arrived, across all spaces, each linking to its agreement. Hidden when empty.
  */
 export function PendingPanel({ lang, pending, copy }: { lang: Locale; pending: PendingForMe; copy: Copy }) {
-  const total = pending.confirm.length + pending.vote.length + pending.notes.length;
+  const total = pending.confirm.length + pending.vote.length + pending.notes.length + pending.review.length;
   if (total === 0) return null;
 
   const groups = [
     { key: "confirm", icon: CircleCheck, tone: "text-rb-green-700", title: copy.confirm, items: pending.confirm },
     { key: "vote", icon: Scale, tone: "text-rb-yellow-800", title: copy.vote, items: pending.vote },
     { key: "notes", icon: MessageSquare, tone: "text-rb-orange-700", title: copy.notes, items: pending.notes },
+    { key: "review", icon: CalendarClock, tone: "text-rb-orange-700", title: copy.review, items: pending.review },
   ].filter((group) => group.items.length > 0);
 
   return (
@@ -52,7 +53,7 @@ export function PendingPanel({ lang, pending, copy }: { lang: Locale; pending: P
         </div>
       </header>
 
-      <div className={cn("grid gap-4", groups.length > 1 && "md:grid-cols-2", groups.length > 2 && "lg:grid-cols-3")}>
+      <div className={cn("grid gap-4", groups.length > 1 && "md:grid-cols-2", groups.length === 3 && "lg:grid-cols-3")}>
         {groups.map((group) => (
           <PendingGroup
             key={group.key}

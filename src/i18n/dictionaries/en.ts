@@ -348,7 +348,7 @@ export const en: Dictionary = {
       dialogTitle: "Delete your account?",
       dialogDescription: "This can't be undone. When you delete it:",
       points: [
-        "Spaces you created that have other people pass to whoever joined first; spaces with nobody else are deleted.",
+        "Spaces you created that have other people pass to whoever joined first, who gets a notice; spaces with nobody else are deleted.",
         "Your agreements, notes, proposals and votes are deleted, also in other people's spaces.",
         "You leave all your spaces, and your profile and sign-in (Google too) are deleted.",
       ],
@@ -1096,6 +1096,7 @@ export const en: Dictionary = {
     invitation_declined: "{person} declined the invitation to “{space}”",
     invitation_declined_many: "{count} invitations to “{space}” declined",
     agreement_accepted: "Everyone confirmed “{agreement}”: it is now accepted",
+    space_transferred: "You now manage the space “{space}”: the person who created it deleted their account",
     invitationsOne: "You have 1 invitation to a space",
     invitationsMany: "You have {count} invitations to spaces",
   },

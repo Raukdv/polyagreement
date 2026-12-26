@@ -556,6 +556,7 @@ export const NOTIFICATION_TYPES = [
   "invitation_accepted",
   "invitation_declined",
   "agreement_accepted",
+  "space_transferred",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

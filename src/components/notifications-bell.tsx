@@ -7,6 +7,7 @@ import {
   CircleCheck,
   CircleX,
   Handshake,
+  KeyRound,
   Link2,
   MailCheck,
   MailOpen,
@@ -60,12 +61,19 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   invitation_accepted: { icon: MailCheck, tone: "bg-rb-green-100 text-rb-green-800" },
   invitation_declined: { icon: MailX, tone: "bg-rb-orange-100 text-rb-orange-800" },
   agreement_accepted: { icon: BadgeCheck, tone: "bg-rb-green-100 text-rb-green-800" },
+  space_transferred: { icon: KeyRound, tone: "bg-rb-yellow-100 text-rb-yellow-800" },
 };
 
 type Copy = Dictionary["notifications"];
 
 /** Notices whose text already names the space (no "space ·" prefix underneath). */
-const SPACE_IN_TEXT = new Set<NotificationType>(["space_added", "reminder", "invitation_accepted", "invitation_declined"]);
+const SPACE_IN_TEXT = new Set<NotificationType>([
+  "space_added",
+  "reminder",
+  "invitation_accepted",
+  "invitation_declined",
+  "space_transferred",
+]);
 
 function hrefFor(lang: Locale, n: AppNotification): string {
   const space = `/${lang}/spaces/${n.spaceId}`;

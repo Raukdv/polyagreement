@@ -347,7 +347,7 @@ export const es = {
       dialogTitle: "¿Eliminar tu cuenta?",
       dialogDescription: "Esto no se puede deshacer. Al eliminarla:",
       points: [
-        "Los espacios que creaste y tienen más personas pasan a quien entró primero; los espacios donde no hay nadie más se borran.",
+        "Los espacios que creaste y tienen más personas pasan a quien entró primero, y le llega un aviso; los espacios donde no hay nadie más se borran.",
         "Se borran tus acuerdos, notas, propuestas y votos, también en los espacios de otras personas.",
         "Sales de todos tus espacios y se borran tu perfil y tu acceso, también el de Google.",
       ],
@@ -1095,6 +1095,7 @@ export const es = {
     invitation_declined: "{person} rechazó la invitación a «{space}»",
     invitation_declined_many: "{count} invitaciones a «{space}» rechazadas",
     agreement_accepted: "Todas las personas confirmaron «{agreement}»: ya está aceptado",
+    space_transferred: "Ahora gestionas el espacio «{space}»: la persona que lo creó eliminó su cuenta",
     invitationsOne: "Tienes 1 invitación a un espacio",
     invitationsMany: "Tienes {count} invitaciones a espacios",
   },

@@ -2,6 +2,18 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Búsqueda y filtros en el espacio
+
+- Idea 2 de la lista nueva (la eligió el usuario). Sin migración: filtra en el navegador lo que `getSpace` ya trae con la sesión (RLS), así que no muestra nada que la persona no pudiera ver.
+- `src/components/spaces/space-search.tsx` (cliente), en la página del espacio bajo «Acuerdos», envolviendo las tarjetas de categoría:
+  - Texto: títulos, detalles y notas legibles; sin distinguir tildes ni mayúsculas («dialogo» encuentra «Diálogo»). La coincidencia se resalta; si está en los detalles o en una nota, se muestra un fragmento («En una nota: …»).
+  - Filtros: persona (miembros, y personas externas a las que afecta), estado (Me falta confirmar, Propuesto, Aceptado, En revisión) y valor (solo los que usa algún principio; el selector no aparece si no hay).
+  - Con algo escrito o elegido, las tarjetas se cambian por los resultados agrupados por categoría (con su estado) y un botón «Limpiar»; sin coincidencias, un aviso.
+  - Los filtros viven en la URL (`?q=&person=&status=&value=`) con `history.replaceState` (Next lo integra), así que al volver de un acuerdo siguen puestos.
+- `searchData()` en la página arma los datos en el servidor (estado y «me falta confirmar» con `agreementStatus`/`agreementParties`). `STATUS_TONES` exportado de `agreement-status.tsx` para usar los mismos colores.
+- Diccionario `search` es/en y paso del tour `spaceSearch`.
+- Verificado: tsc, eslint, `next build`; vista previa con datos falsos (ruta temporal, ya borrada) a 390 y 1280 px: búsqueda sin tilde, filtros combinados, estado leído de la URL al recargar, «Limpiar» y sin resultados.
+
 ## 2026-12-26 — PDF al día con estado, valores y posturas
 
 - Pedido del usuario: «ajusta el PDF para que vaya acorde con lo nuevo». El PDF (`src/lib/pdf/space-pdf.tsx`) no se tocaba desde la visibilidad; le faltaban el estado del historial y los valores de los principios.

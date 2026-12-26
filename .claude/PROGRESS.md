@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Página del espacio más ordenada
+
+- Pedido del usuario (captura de la página de un espacio: «¿se puede mejorar el UI/UX?»). Aplicadas las 4 mejoras propuestas. Sin migración.
+- **Tarjetas de categoría** (`category-card.tsx`, ahora sin componente cliente): sin el desplegable «Ver N más» (competía con «Ver acuerdos»); un solo enlace «Ver los N» (o «Ver acuerdos» si hay 3 o menos). Hasta 3 títulos en 2 líneas cada uno (antes se cortaban en 1). Con menos de 3 acuerdos, un botón «+ Nuevo acuerdo» (o «Agrega el primero») que lleva a `#new-agreement` de la categoría y llena el hueco. Aviso verde «N por confirmar» (mis acuerdos en estado Propuesto que no confirmé) junto al amarillo «N por revisar». Borrado `category-preview-list.tsx`.
+- **Herramientas** (`spaces/space-tools.tsx`): las 6 tarjetas grandes pasan a accesos compactos (icono, nombre y número en pastilla), 2 columnas en teléfono y 3 desde `sm`. La descripción queda como tooltip y para lectores de pantalla. Borrados los 6 `*-link.tsx` (solo se usaban aquí).
+- **Recordatorio** plegado: una fila «Recordatorio · Apagado · Configurar»; el formulario se abre al pulsar, con «Cancelar», y el foco pasa a la frecuencia elegida. Activo se ve igual que antes.
+- **Títulos de sección** «Acuerdos» y «Herramientas» (h2; los títulos de las tarjetas pasan a h3). La barra lateral baja `lg:pt-7` para alinearse con las tarjetas.
+- Diccionario: `agreements.openAll/toConfirm/toConfirmOne` (quitados `showMore/showLess`), `spaces.sectionAgreements/sectionTools`, `reminders.off/setUp`; el tour nombra «Relaciones entre acuerdos» como en la tarjeta.
+- Verificado: tsc, eslint, `next build`; vista previa con datos falsos a 390 y 1280 px y prueba de «Configurar» (ruta temporal, ya borrada).
+
 ## 2026-12-26 — «Pendiente para ti»
 
 - Idea 1 de la lista nueva (la eligió el usuario). Sin migración: usa tablas y permisos que ya existen.

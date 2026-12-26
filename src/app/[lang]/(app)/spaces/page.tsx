@@ -1,13 +1,14 @@
 import { ArrowRight, FileText, FolderHeart, MailOpen, Plus, Users } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
+import { PendingPanel } from "@/components/spaces/pending-panel";
 import { RelationshipTypeTags } from "@/components/spaces/relationship-type-tags";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { getMyInvitations, getSpaces } from "@/lib/dal";
+import { getMyInvitations, getPendingForMe, getSpaces } from "@/lib/dal";
 import { RAINBOW, hueFor } from "@/lib/rainbow";
 import { cn } from "@/lib/utils";
 import { SectionTour } from "@/components/tours/tour-provider";
@@ -32,12 +33,22 @@ export default async function SpacesPage() {
         <InvitationsBanner lang={lang} dict={dict} />
       </Suspense>
 
+      <Suspense fallback={null}>
+        <Pending lang={lang} dict={dict} />
+      </Suspense>
+
       <Suspense fallback={<ListSkeleton />}>
         <SpaceList lang={lang} dict={dict} />
         <SectionTour id="spaces" steps={dict.tours.sections.spaces} />
       </Suspense>
     </div>
   );
+}
+
+/** What waits for the signed-in person across their spaces, if anything. */
+async function Pending({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const pending = await getPendingForMe(lang);
+  return <PendingPanel lang={lang} pending={pending} copy={dict.pending} />;
 }
 
 /** Pending invitations addressed to the signed-in person, if any. */

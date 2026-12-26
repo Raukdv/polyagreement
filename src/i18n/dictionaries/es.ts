@@ -377,6 +377,17 @@ export const es = {
     externalsOne: "1 persona externa",
     externalsCount: "{n} personas externas",
   },
+  pending: {
+    title: "Pendiente para ti",
+    hint: "Lo que espera tu respuesta en tus espacios.",
+    confirm: "Esperan tu «Estoy de acuerdo»",
+    vote: "Propuestas que esperan tu voto",
+    notes: "Notas nuevas",
+    noteOne: "1 nota nueva",
+    noteMany: "{count} notas nuevas",
+    more: "y {count} más",
+    inSpace: "en {space}",
+  },
   invitations: {
     invite: "Invitar",
     inviteTitle: "Invitar a alguien",

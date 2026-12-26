@@ -577,6 +577,28 @@ export type AppNotification = {
   createdAt: string;
 };
 
+/** Something in one agreement that waits for the signed-in person ("Pending for you"). */
+export type PendingItem = {
+  agreementId: string;
+  title: string;
+  category: AgreementCategory;
+  spaceId: string;
+  spaceName: string;
+  /** When it started waiting (newest first). */
+  at: string;
+};
+
+/** Unread notes in one agreement, from the "note added" notices. */
+export type PendingNotes = PendingItem & { notificationId: string; count: number };
+
+export type PendingForMe = {
+  /** Agreements whose current text still needs the person's "I agree". */
+  confirm: PendingItem[];
+  /** Open change proposals the person has not voted on yet. */
+  vote: PendingItem[];
+  notes: PendingNotes[];
+};
+
 export type NotificationFeed = {
   unread: number;
   items: AppNotification[];

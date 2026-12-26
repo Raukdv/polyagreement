@@ -378,6 +378,17 @@ export const en: Dictionary = {
     externalsOne: "1 external person",
     externalsCount: "{n} external people",
   },
+  pending: {
+    title: "Waiting for you",
+    hint: "What needs your answer in your spaces.",
+    confirm: "Waiting for your “I agree”",
+    vote: "Proposals waiting for your vote",
+    notes: "New notes",
+    noteOne: "1 new note",
+    noteMany: "{count} new notes",
+    more: "and {count} more",
+    inSpace: "in {space}",
+  },
   invitations: {
     invite: "Invite",
     inviteTitle: "Invite someone",

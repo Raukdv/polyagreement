@@ -18,6 +18,9 @@ import type {
   NegotiationVote,
   NotificationFeed,
   NotificationType,
+  PendingForMe,
+  PendingItem,
+  PendingNotes,
   SpaceReminder,
   SpaceReview,
   AgreementFix,
@@ -510,6 +513,108 @@ export async function getNotifications(lang: Locale): Promise<NotificationFeed> 
 
   return { unread: count ?? 0, items, invitations: invitations.length };
 }
+
+// ---------------------------------------------------------------------------
+// Pending for you
+// ---------------------------------------------------------------------------
+
+/** Agreement fields needed to tell whether it waits for the person's "I agree". */
+const PENDING_AGREEMENT = `id, title, category, space_id, author_id, updated_at,
+  spaces ( name ),
+  agreement_participants ( user_id ),
+  agreement_confirmations ( user_id ),
+  negotiation_requests ( status )`;
+
+type PendingAgreementRow = {
+  id: string;
+  title: string;
+  category: string;
+  space_id: string;
+  author_id: string;
+  updated_at: string;
+  spaces: { name: string } | null;
+  agreement_participants: { user_id: string }[];
+  agreement_confirmations: { user_id: string }[];
+  negotiation_requests: { status: string }[];
+};
+
+/**
+ * What waits for the signed-in person across all their spaces: agreements to
+ * confirm (same rule as the status: two or more people, no open proposal),
+ * proposals to vote on (the proposer votes when proposing) and unread notes.
+ * RLS limits every list to what the person can see.
+ */
+export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe> => {
+  const { supabase, userId } = await requireUser(lang);
+  const [authored, involved, proposals, notes] = await Promise.all([
+    supabase.from("agreements").select(PENDING_AGREEMENT).eq("author_id", userId).neq("category", "base"),
+    supabase.from("agreement_participants").select(`agreements ( ${PENDING_AGREEMENT} )`).eq("user_id", userId),
+    supabase
+      .from("negotiation_requests")
+      .select("created_at, negotiation_votes ( user_id ), agreements ( id, title, category, space_id, spaces ( name ) )")
+      .eq("status", "open"),
+    supabase
+      .from("notifications")
+      .select("id, count, created_at, agreements ( id, title, category, space_id ), spaces ( name )")
+      .eq("type", "note_added")
+      .is("read_at", null)
+      .order("created_at", { ascending: false }),
+  ]);
+
+  const rows = new Map<string, PendingAgreementRow>();
+  for (const row of (authored.data ?? []) as PendingAgreementRow[]) rows.set(row.id, row);
+  for (const link of (involved.data ?? []) as { agreements: PendingAgreementRow | null }[]) {
+    if (link.agreements) rows.set(link.agreements.id, link.agreements);
+  }
+
+  const confirm: PendingItem[] = [];
+  for (const row of rows.values()) {
+    if (row.category === "base" || !row.spaces) continue;
+    const parties = new Set([row.author_id, ...row.agreement_participants.map((p) => p.user_id)]);
+    if (parties.size < 2 || row.negotiation_requests.some((r) => r.status === "open")) continue;
+    if (row.agreement_confirmations.some((c) => c.user_id === userId)) continue;
+    confirm.push({
+      agreementId: row.id,
+      title: row.title,
+      category: row.category as AgreementCategory,
+      spaceId: row.space_id,
+      spaceName: row.spaces.name,
+      at: row.updated_at,
+    });
+  }
+
+  const vote: PendingItem[] = [];
+  for (const request of proposals.data ?? []) {
+    const agreement = request.agreements;
+    if (!agreement?.spaces || request.negotiation_votes.some((v) => v.user_id === userId)) continue;
+    vote.push({
+      agreementId: agreement.id,
+      title: agreement.title,
+      category: agreement.category as AgreementCategory,
+      spaceId: agreement.space_id,
+      spaceName: agreement.spaces.name,
+      at: request.created_at,
+    });
+  }
+
+  const pendingNotes: PendingNotes[] = [];
+  for (const notice of notes.data ?? []) {
+    if (!notice.agreements || !notice.spaces) continue;
+    pendingNotes.push({
+      agreementId: notice.agreements.id,
+      title: notice.agreements.title,
+      category: notice.agreements.category as AgreementCategory,
+      spaceId: notice.agreements.space_id,
+      spaceName: notice.spaces.name,
+      at: notice.created_at,
+      notificationId: notice.id,
+      count: notice.count,
+    });
+  }
+
+  const newest = (a: PendingItem, b: PendingItem) => b.at.localeCompare(a.at);
+  return { confirm: confirm.sort(newest), vote: vote.sort(newest), notes: pendingNotes };
+});
 
 // ---------------------------------------------------------------------------
 // Invitations

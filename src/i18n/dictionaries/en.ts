@@ -379,6 +379,14 @@ export const en: Dictionary = {
     languageHint: "Also used for the emails we send you.",
     languages: { es: "Español", en: "English" },
     saved: "Profile updated",
+    dataExport: {
+      title: "A copy of your data",
+      hint: "Download a copy of what you wrote: your profile, your agreements, notes, answers, safe words and AI results. It is a JSON file, which opens in any text editor. It does not include other people's data.",
+      button: "Download my data",
+      preparing: "Preparing…",
+      done: "Done: your data was downloaded",
+      fileName: "my-data",
+    },
     deleteAccount: {
       title: "Delete my account",
       hint: "Deletes your account and everything you wrote. This can't be undone.",
@@ -394,6 +402,7 @@ export const en: Dictionary = {
       confirmWord: "DELETE",
       confirm: "Delete forever",
       mismatch: "Type DELETE to confirm.",
+      downloadFirst: "If you want to keep a copy, first download your data in “A copy of your data”, on this same page.",
     },
   },
   members: {
@@ -1682,6 +1691,10 @@ export const en: Dictionary = {
         profileTours: {
           title: "Tutorials",
           text: "Turn every tutorial back on, or turn them off.",
+        },
+        profileData: {
+          title: "A copy of your data",
+          text: "Download a file with what you wrote in PolyAgreement: your profile, your agreements, notes and answers. It does not include other people's data.",
         },
         profileDelete: {
           title: "Delete your account",

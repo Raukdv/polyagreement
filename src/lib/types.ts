@@ -485,12 +485,20 @@ export function reviewedByAuthor(agreement: Pick<Agreement, "category" | "author
 export type AgreementStatus = "proposed" | "accepted" | "review";
 
 /** Author + people involved (the ones who confirm). */
-export function agreementParties(agreement: Pick<Agreement, "author_id" | "participants">): string[] {
+export function agreementParties(agreement: {
+  author_id: string;
+  participants: Pick<AgreementParticipant, "user_id">[];
+}): string[] {
   return [...new Set([agreement.author_id, ...agreement.participants.map((p) => p.user_id)])];
 }
 
 /** Status of an agreement, or null when there is nothing to confirm (principles, only the author). */
-export function agreementStatus(agreement: Agreement): AgreementStatus | null {
+export function agreementStatus(
+  agreement: Pick<Agreement, "category" | "author_id" | "confirmedBy"> & {
+    participants: Pick<AgreementParticipant, "user_id">[];
+    negotiation: Pick<NegotiationRequest, "status"> | null;
+  },
+): AgreementStatus | null {
   if (agreement.category === "base") return null;
   if (agreement.negotiation?.status === "open") return "review";
   const parties = agreementParties(agreement);
@@ -603,42 +611,67 @@ export const TOUR_IDS = [
 ] as const;
 export type TourId = (typeof TOUR_IDS)[number];
 
-type TourRevision = { key: string; previous: readonly string[]; steps: readonly string[] };
+/** Steps added to a section's tutorial, stored as seen under `key` (letters only, as the database checks). */
+type TourRevision = { key: string; steps: readonly string[] };
 
 /**
- * Sections whose tutorial gained steps. Whoever saw an earlier version
- * (`previous`) gets a short "what's new" with only `steps`, once; everyone else
- * sees the whole tutorial. The section is then stored as seen under `key`
- * (letters only, as the database checks). For a later revision, move the
- * current key to `previous` and pick a new one.
+ * Steps added to each section's tutorial, oldest first. Whoever saw an
+ * earlier version (the section id or an earlier key) gets a short "what's
+ * new" with only the steps added since, once; whoever never saw it gets the
+ * whole tutorial. Either way it is then stored as seen under the last key.
+ * To add steps later, append a revision with a new key.
  */
-export const TOUR_REVISIONS: Partial<Record<TourId, TourRevision>> = {
-  spaces: { key: "spacesTwo", previous: ["spaces"], steps: ["spacesPending"] },
-  space: { key: "spaceTwo", previous: ["space"], steps: ["spaceCategories", "spaceSafeWords", "spaceTools"] },
-  category: {
-    key: "categoryTwo",
-    previous: ["category"],
-    steps: [
-      "agreement",
-      "agreementStatus",
-      "agreementReviewDate",
-      "agreementHistory",
-      "agreementTalk",
-      "agreementLinks",
-      "categoryNew",
-    ],
-  },
-  review: { key: "reviewTwo", previous: ["review"], steps: ["reviewResults"] },
-  profile: { key: "profileTwo", previous: ["profile"], steps: ["profileAvatar", "profilePassword", "profileDelete"] },
+export const TOUR_REVISIONS: Partial<Record<TourId, readonly TourRevision[]>> = {
+  spaces: [{ key: "spacesTwo", steps: ["spacesPending"] }],
+  space: [{ key: "spaceTwo", steps: ["spaceCategories", "spaceSafeWords", "spaceTools"] }],
+  category: [
+    {
+      key: "categoryTwo",
+      steps: [
+        "agreement",
+        "agreementStatus",
+        "agreementReviewDate",
+        "agreementHistory",
+        "agreementTalk",
+        "agreementLinks",
+        "categoryNew",
+      ],
+    },
+  ],
+  review: [{ key: "reviewTwo", steps: ["reviewResults"] }],
+  profile: [
+    { key: "profileTwo", steps: ["profileAvatar", "profilePassword", "profileDelete"] },
+    { key: "profileThree", steps: ["profileData"] },
+  ],
 };
 
-/** Where a section's tutorial is stored as seen: its current revision key, or its id. */
+/** Where a section's tutorial is stored as seen: its latest revision key, or its id. */
 export function tourKey(id: TourId): string {
-  return TOUR_REVISIONS[id]?.key ?? id;
+  return TOUR_REVISIONS[id]?.at(-1)?.key ?? id;
+}
+
+/**
+ * What a section's tutorial shows on its own: nothing (the current version
+ * was seen), "all" (never seen) or the steps added since the latest version
+ * the person saw.
+ */
+export function tourAutoStart(id: TourId, seen: readonly string[]): "all" | string[] | null {
+  const revisions = TOUR_REVISIONS[id] ?? [];
+  const keys = [id, ...revisions.map((r) => r.key)];
+  let last = -1;
+  keys.forEach((key, index) => {
+    if (seen.includes(key)) last = index;
+  });
+  if (last === keys.length - 1) return null;
+  if (last === -1) return "all";
+  return [...new Set(revisions.slice(last).flatMap((r) => r.steps))];
 }
 
 /** Every value that may be stored as seen. */
-export const TOUR_KEYS: string[] = [...TOUR_IDS, ...Object.values(TOUR_REVISIONS).map((r) => r.key)];
+export const TOUR_KEYS: string[] = [
+  ...TOUR_IDS,
+  ...Object.values(TOUR_REVISIONS).flatMap((list) => list.map((r) => r.key)),
+];
 
 /** Tutorials already seen by the signed-in person, and whether they turned them off. */
 export type TourState = { seen: string[]; off: boolean };

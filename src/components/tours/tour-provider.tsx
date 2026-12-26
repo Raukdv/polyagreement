@@ -6,7 +6,7 @@ import { CircleHelp } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { markTourSeen, setToursEnabled } from "@/lib/actions/tours";
-import { TOUR_REVISIONS, tourKey, type TourId, type TourState } from "@/lib/types";
+import { tourAutoStart, tourKey, type TourId, type TourState } from "@/lib/types";
 
 /** One step's copy. Keys starting with "intro" or "done" are not tied to an element. */
 export type TourStep = { title: string; text: string };
@@ -66,17 +66,13 @@ function buildSteps(steps: TourSteps): DriveStep[] {
   );
 }
 
-/** "What's new": an opening note and only the new steps; nothing if none is on screen. */
+/** "What's new": an opening note and only the new steps, in tutorial order; nothing if none is on screen. */
 function buildNewSteps(steps: TourSteps, keys: readonly string[], copy: TourUiCopy): DriveStep[] {
-  const found = keys.flatMap((key) => (steps[key] ? elementStep(key, steps[key]) : []));
+  const found = Object.entries(steps).flatMap(([key, step]) =>
+    keys.includes(key) && !isFloating(key) ? elementStep(key, step) : [],
+  );
   if (found.length === 0) return [];
   return [{ popover: { title: copy.whatsNewTitle, description: copy.whatsNewText } }, ...found];
-}
-
-/** What starts on its own: the whole tutorial, only what's new, or nothing. */
-function autoMode(id: TourId, seen: string[]): "full" | "new" | null {
-  if (seen.includes(tourKey(id))) return null;
-  return TOUR_REVISIONS[id]?.previous.some((key) => seen.includes(key)) ? "new" : "full";
 }
 
 export function TourProvider({ lang, copy, children }: { lang: string; copy: TourUiCopy; children: React.ReactNode }) {
@@ -98,12 +94,11 @@ export function TourProvider({ lang, copy, children }: { lang: string; copy: Tou
   }, []);
 
   const run = useCallback(
-    async (section: Section, mode: "full" | "new" = "full") => {
+    /** `added`: show only these steps, as "what's new"; otherwise the whole tutorial. */
+    async (section: Section, added?: readonly string[]) => {
       driverRef.current?.destroy();
       const { driver } = await import("driver.js");
-      const revision = TOUR_REVISIONS[section.id];
-      const steps =
-        mode === "new" && revision ? buildNewSteps(section.steps, revision.steps, copy) : buildSteps(section.steps);
+      const steps = added ? buildNewSteps(section.steps, added, copy) : buildSteps(section.steps);
       // Nothing new on screen yet (for example, a list still empty): try again on a later visit.
       if (steps.length === 0) return;
       const key = tourKey(section.id);
@@ -157,13 +152,13 @@ export function TourProvider({ lang, copy, children }: { lang: string; copy: Tou
   // in an earlier version shows only what's new.
   useEffect(() => {
     if (!state || state.off || !current) return;
-    const mode = autoMode(current.id, state.seen);
-    if (!mode || autoStarted.current.has(current.id)) return;
+    const auto = tourAutoStart(current.id, state.seen);
+    if (!auto || autoStarted.current.has(current.id)) return;
     const section = current;
     const timer = window.setTimeout(() => {
       if (driverRef.current?.isActive()) return;
       autoStarted.current.add(section.id);
-      void run(section, mode);
+      void run(section, auto === "all" ? undefined : auto);
     }, AUTO_START_DELAY);
     return () => window.clearTimeout(timer);
   }, [state, current, run]);

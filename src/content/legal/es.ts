@@ -91,7 +91,7 @@ export const es: LegalContent = {
         items: [
           "Ver y corregir tus datos: desde Perfil, o escribiéndonos.",
           "Borrarlos: con «Eliminar mi cuenta» en Perfil, o escribiéndonos.",
-          "Llevártelos: cada espacio se puede descargar en PDF; si quieres una copia de todos tus datos, escríbenos.",
+          "Llevártelos: con «Descargar mis datos» en Perfil obtienes una copia de lo que escribiste, en un archivo JSON, y cada espacio se puede descargar en PDF; si necesitas algo más, escríbenos.",
           "Retirar tu consentimiento u oponerte a un uso: borrando ese contenido o tu cuenta, o escribiéndonos.",
         ],
         after: [

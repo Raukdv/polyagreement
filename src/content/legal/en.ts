@@ -91,7 +91,7 @@ export const en: LegalContent = {
         items: [
           "View and correct your data: from Profile, or by writing to us.",
           "Delete it: with “Delete my account” in Profile, or by writing to us.",
-          "Take it with you: each space can be downloaded as a PDF; if you want a copy of all your data, write to us.",
+          "Take it with you: “Download my data” in Profile gives you a copy of what you wrote, as a JSON file, and each space can be downloaded as a PDF; if you need anything else, write to us.",
           "Withdraw your consent or object to a use: by deleting that content or your account, or by writing to us.",
         ],
         after: [

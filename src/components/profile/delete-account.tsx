@@ -74,6 +74,7 @@ export function DeleteAccount({ lang, copy, cancelLabel }: Props) {
               <li key={point}>{point}</li>
             ))}
           </ul>
+          <p className="text-sm text-muted-foreground">{copy.downloadFirst}</p>
           <form action={action} className="flex flex-col gap-4">
             <input type="hidden" name="lang" value={lang} />
             <div className="flex flex-col gap-2">

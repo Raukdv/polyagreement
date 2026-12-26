@@ -9,6 +9,7 @@ import { getI18n } from "@/i18n/server";
 import { getProfileSettings } from "@/lib/dal";
 import { SectionTour } from "@/components/tours/tour-provider";
 import { ToursSettings } from "@/components/profile/tours-settings";
+import { DataExport } from "@/components/profile/data-export";
 import { DeleteAccount } from "@/components/profile/delete-account";
 
 export default async function ProfilePage() {
@@ -66,6 +67,9 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         />
       </div>
       <ToursSettings copy={dict.tours.settings} error={dict.errors.generic} />
+      <div data-tour="profileData">
+        <DataExport lang={lang} copy={dict.profile.dataExport} error={dict.errors.generic} />
+      </div>
       <div data-tour="profileDelete">
         <DeleteAccount lang={lang} copy={dict.profile.deleteAccount} cancelLabel={dict.common.cancel} />
       </div>

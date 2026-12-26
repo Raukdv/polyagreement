@@ -378,6 +378,14 @@ export const es = {
     languageHint: "También se usará en los correos que te enviemos.",
     languages: { es: "Español", en: "English" },
     saved: "Perfil actualizado",
+    dataExport: {
+      title: "Copia de tus datos",
+      hint: "Descarga una copia de lo que escribiste: tu perfil, tus acuerdos, notas, respuestas, palabras de seguridad y resultados de IA. Es un archivo JSON, que se abre con cualquier editor de texto. No incluye datos de otras personas.",
+      button: "Descargar mis datos",
+      preparing: "Preparando…",
+      done: "Listo: tus datos se descargaron",
+      fileName: "mis-datos",
+    },
     deleteAccount: {
       title: "Eliminar mi cuenta",
       hint: "Borra tu cuenta y todo lo que escribiste. No se puede deshacer.",
@@ -393,6 +401,7 @@ export const es = {
       confirmWord: "ELIMINAR",
       confirm: "Eliminar para siempre",
       mismatch: "Escribe ELIMINAR para confirmar.",
+      downloadFirst: "Si quieres guardar una copia, antes descarga tus datos en «Copia de tus datos», en esta misma página.",
     },
   },
   members: {
@@ -1682,6 +1691,10 @@ export const es = {
         profileTours: {
           title: "Tutoriales",
           text: "Vuelve a activar todos los tutoriales o desactívalos.",
+        },
+        profileData: {
+          title: "Copia de tus datos",
+          text: "Descarga en un archivo lo que escribiste en PolyAgreement: tu perfil, tus acuerdos, notas y respuestas. No incluye datos de otras personas.",
         },
         profileDelete: {
           title: "Eliminar tu cuenta",

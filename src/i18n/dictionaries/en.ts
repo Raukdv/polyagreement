@@ -958,6 +958,8 @@ export const en: Dictionary = {
     members: "People ({count})",
     owner: "creator",
     summary: "Summary",
+    status: "Status",
+    confirmedBy: "Confirmed by",
     involved: "Involves",
     externals: "External people ({count})",
     footer: "Generated for {name}. Includes what this person can see; never private notes.",

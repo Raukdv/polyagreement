@@ -957,6 +957,8 @@ export const es = {
     members: "Personas ({count})",
     owner: "creador",
     summary: "Resumen",
+    status: "Estado",
+    confirmedBy: "Confirmaron",
     involved: "Involucra a",
     externals: "Personas externas ({count})",
     footer: "Generado para {name}. Incluye lo que esa persona puede ver; nunca notas privadas.",

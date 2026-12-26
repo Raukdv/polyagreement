@@ -7,12 +7,17 @@ import { linksOf, otherEnd, relationFrom } from "@/lib/links";
 import {
   AGREEMENT_CATEGORIES,
   LINK_RELATIONS,
+  agreementParties,
+  agreementStatus,
   displayName,
   takesParticipants,
   type Agreement,
   type AgreementCategory,
+  type AgreementStatus,
   type NegotiationLogEntry,
   type SpaceDetail,
+  type SpaceValueTag,
+  type Stance,
 } from "@/lib/types";
 
 /*
@@ -41,6 +46,11 @@ const CATEGORY_HUE: Record<AgreementCategory, Hue> = {
   non_negotiable: "red",
   boundary: "violet",
 };
+
+/** Same tones as the status badge and the stance chips in the app. */
+const STATUS_HUE: Record<AgreementStatus, Hue> = { proposed: "yellow", accepted: "green", review: "blue" };
+const STANCE_HUE: Record<Stance, Hue> = { share: "green", nuance: "yellow", disagree: "red" };
+const STATUSES: AgreementStatus[] = ["accepted", "proposed", "review"];
 
 const INK = "#2b2635";
 const MUTED = "#6f6880";
@@ -74,6 +84,10 @@ const s = StyleSheet.create({
   empty: { fontSize: 9, color: MUTED, fontStyle: "italic", marginBottom: 6 },
   card: { borderLeftWidth: 3, borderRadius: 6, paddingVertical: 8, paddingHorizontal: 10, marginBottom: 8 },
   cardTitle: { fontFamily: "Helvetica-Bold", fontSize: 11 },
+  titleRow: { flexDirection: "row", alignItems: "flex-start" },
+  status: { borderRadius: 6, paddingVertical: 1.5, paddingHorizontal: 6, marginLeft: 8, fontSize: 8, fontFamily: "Helvetica-Bold" },
+  subLabel: { fontSize: 7.5, letterSpacing: 0.8, color: MUTED, textTransform: "uppercase", marginBottom: 1 },
+  summaryDivider: { borderTopWidth: 1, borderTopColor: LINE, marginTop: 4, paddingTop: 4 },
   cardText: { marginTop: 3 },
   meta: { fontSize: 8.5, color: MUTED, marginTop: 5 },
   notes: { marginTop: 6, paddingTop: 5, borderTopWidth: 1, borderTopColor: LINE },
@@ -162,6 +176,10 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
     id ? displayName(space.members.find((m) => m.user_id === id)?.profile) : "—";
   const viewer = nameOf(viewerId);
   const byCategory = (category: AgreementCategory) => space.agreements.filter((a) => a.category === category);
+  const statusCount = STATUSES.map((status) => ({
+    status,
+    count: space.agreements.filter((a) => agreementStatus(a) === status).length,
+  }));
 
   return (
     <Document title={space.name} author={viewer} creator={dict.common.appName} producer={dict.common.appName} language={lang}>
@@ -238,6 +256,17 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
             <Text>{dict.negotiated.title}</Text>
             <Text style={{ color: MUTED }}>{negotiated.length}</Text>
           </View>
+          {statusCount.some((row) => row.count > 0) ? (
+            <View style={s.summaryDivider}>
+              <Text style={s.subLabel}>{t.status}</Text>
+              {statusCount.map(({ status, count }) => (
+                <View key={status} style={s.summaryRow}>
+                  <Text>{dict.history.status[status]}</Text>
+                  <Text style={{ color: MUTED }}>{count}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
         </View>
 
         {AGREEMENT_CATEGORIES.map((category) => {
@@ -268,6 +297,8 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
                       .filter((name): name is string => Boolean(name))}
                     links={linksText(agreement.id)}
                     shortDate={shortDate}
+                    memberIds={space.members.map((m) => m.user_id)}
+                    customValues={space.valueTags}
                   />
                 ))
               )}
@@ -327,6 +358,8 @@ function AgreementCard({
   externalNames,
   links,
   shortDate,
+  memberIds,
+  customValues,
 }: {
   agreement: Agreement;
   hue: Hue;
@@ -336,22 +369,76 @@ function AgreementCard({
   /** Its links to other agreements, already written out; empty for none. */
   links: string;
   shortDate: Intl.DateTimeFormat;
+  /** Space members, for "no stance yet" on principles. */
+  memberIds: string[];
+  /** The space's own value labels (catalog values are translated). */
+  customValues: SpaceValueTag[];
 }) {
   // Never print private notes, not even the viewer's own.
   const notes = agreement.notes.filter((note) => !note.is_private);
   const people = takesParticipants(agreement.category)
     ? [agreement.author_id, ...agreement.participants.map((p) => p.user_id)].map((id) => nameOf(id)).join(", ")
     : null;
+  const names = (ids: string[]) => ids.map((id) => nameOf(id)).join(", ");
+
+  // Status, as in the app: who confirmed the current text and who is missing.
+  const status = agreementStatus(agreement);
+  const parties = agreementParties(agreement);
+  const confirmed = parties.filter((id) => agreement.confirmedBy.includes(id));
+  const missing = parties.filter((id) => !agreement.confirmedBy.includes(id));
+  const statusLine =
+    status === "review"
+      ? dict.history.statusHint.review
+      : status === "accepted"
+        ? `${dict.pdf.confirmedBy}: ${names(confirmed)}`
+        : status === "proposed"
+          ? [
+              fill(dict.history.progress, { done: confirmed.length, total: parties.length }),
+              confirmed.length > 0 ? `${dict.pdf.confirmedBy}: ${names(confirmed)}` : null,
+              fill(dict.history.waitingFor, { names: names(missing) }),
+            ]
+              .filter(Boolean)
+              .join(" · ")
+          : null;
+
+  // Principles: their values and each member's stance.
+  const values = agreement.valueTags
+    .map((tag) =>
+      tag.catalog_key
+        ? dict.values.catalogLabels[tag.catalog_key]
+        : (customValues.find((v) => v.id === tag.custom_tag_id)?.label ?? ""),
+    )
+    .filter(Boolean);
+  const stances = agreement.stances;
+  const noStance = memberIds.filter((id) => !stances.some((st) => st.user_id === id));
 
   return (
-    <View style={[s.card, { borderLeftColor: RB[hue][300], backgroundColor: RB[hue][50] }]} wrap={notes.length > 3}>
-      <Text style={s.cardTitle}>{agreement.title}</Text>
+    <View
+      style={[s.card, { borderLeftColor: RB[hue][300], backgroundColor: RB[hue][50] }]}
+      wrap={notes.length + stances.length > 3}
+    >
+      <View style={s.titleRow}>
+        <Text style={[s.cardTitle, { flex: 1 }]}>{agreement.title}</Text>
+        {status ? (
+          <Text
+            style={[s.status, { backgroundColor: RB[STATUS_HUE[status]][100], color: RB[STATUS_HUE[status]][800] }]}
+          >
+            {dict.history.status[status]}
+          </Text>
+        ) : null}
+      </View>
       {agreement.description ? <Text style={s.cardText}>{agreement.description}</Text> : null}
       <Text style={s.meta}>
         {dict.agreements.by} {displayName(agreement.author)}
         {people ? ` · ${dict.pdf.involved}: ${people}` : ""}
         {externalNames.length > 0 ? ` · ${dict.externals.affects}: ${externalNames.join(", ")}` : ""}
       </Text>
+      {statusLine ? <Text style={s.meta}>{statusLine}</Text> : null}
+      {values.length > 0 ? (
+        <Text style={s.meta}>
+          {dict.values.tagsLabel}: {values.join(", ")}
+        </Text>
+      ) : null}
       {links ? (
         <Text style={s.meta}>
           {dict.links.pdf}: {links}
@@ -361,6 +448,22 @@ function AgreementCard({
         <Text style={s.meta}>
           {dict.agreements.visibilityPdf}: {dict.agreements.visibility.involved}
         </Text>
+      ) : null}
+      {stances.length > 0 ? (
+        <View style={s.notes}>
+          <Text style={s.subLabel}>{dict.values.othersTitle}</Text>
+          {stances.map((stance) => (
+            <Text key={stance.user_id} style={s.note}>
+              <Text style={s.noteAuthor}>{nameOf(stance.user_id)}</Text>
+              <Text style={{ color: MUTED }}>: </Text>
+              <Text style={{ color: RB[STANCE_HUE[stance.stance]][800] }}>{dict.values.stances[stance.stance]}</Text>
+              {stance.comment ? <Text style={{ color: MUTED }}> “{stance.comment}”</Text> : null}
+            </Text>
+          ))}
+          {noStance.length > 0 ? (
+            <Text style={[s.note, { color: MUTED }]}>{fill(dict.values.pending, { names: names(noStance) })}</Text>
+          ) : null}
+        </View>
       ) : null}
       {notes.length > 0 ? (
         <View style={s.notes}>

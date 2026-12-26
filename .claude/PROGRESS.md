@@ -2,6 +2,20 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Datos de los estudios en la Guía y acuerdos nuevos en plantillas
+
+- Pedido del usuario (opción elegida): la parte que faltaba de los estudios revisados el 2026-12-24. Solo texto, sin migración.
+- Fuentes comprobadas otra vez antes de escribir: resumen de Warren 2012 en Europe PMC; resumen de Séguin 2017 en OpenAlex, y volumen y páginas en Crossref (PubMed, SAGE y ResearchGate no dejan leer de forma automática).
+- Guía (es/en):
+  - «Cómo escribir un buen acuerdo»: en 434 parejas jóvenes, solo la mitad coincidía en tener un acuerdo explícito de monogamia (remite a «La monogamia también se acuerda»). Fuente Warren 2012.
+  - «Salud sexual»: las parejas que más hablaban de cuidar su salud tenían más a menudo un acuerdo de monogamia y se hacían más la prueba del VIH (asociación del resumen). Fuente Warren 2012.
+  - «¿Funcionan igual de bien?»: Canadá, 3463 personas de distintas orientaciones; monógamas, abiertas y poliamorosas con calidad y equidad altas y sin diferencias. Fuente nueva `seguin2017` (Sexualities 20(1–2), 86–104).
+- Plantillas (es/en), un acuerdo nuevo en 6 (ninguna pasa de 10):
+  - Pareja: «Hablamos de qué es exclusivo entre nosotros» (negociable; lo sexual, lo afectivo, lo que pasa en línea, y hablar de la atracción sin culpa).
+  - Relación abierta y Poliamor: «Si rompemos un acuerdo, lo contamos pronto y lo revisamos» (negociable).
+  - Equipo de trabajo, Socios y Cliente y proveedor: «Decimos lo que esperamos, aunque parezca obvio» (principio).
+- tsc, eslint y `next build` correctos; los textos nuevos están en `/es/guide` y `/en/guide` generadas.
+
 ## 2026-12-25 — Enlaces sugeridos por la IA
 
 - Pedido del usuario (opción elegida): que la revisión con IA proponga enlaces entre acuerdos y se acepten o descarten uno por uno. Sin migración: las sugerencias van dentro del resultado de la revisión (`space_reviews.result.links`), con la misma cuota (5 cada 24 h).

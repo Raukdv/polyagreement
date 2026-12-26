@@ -197,6 +197,8 @@ export const es = {
   spaces: {
     title: "Mis espacios",
     subtitle: "Cada espacio agrupa los acuerdos de una relación, una casa, un equipo o un grupo.",
+    sectionAgreements: "Acuerdos",
+    sectionTools: "Herramientas",
     empty: "Aún no tienes espacios",
     emptyHint: "Crea tu primer espacio para empezar a registrar acuerdos.",
     createTitle: "Nuevo espacio",
@@ -518,8 +520,9 @@ export const es = {
     by: "Por",
     open: "Ver acuerdos",
     startHere: "Agrega el primero",
-    showMore: "Ver {n} más",
-    showLess: "Ver menos",
+    openAll: "Ver los {n}",
+    toConfirm: "{n} por confirmar",
+    toConfirmOne: "1 por confirmar",
     categoriesNav: "Categorías de acuerdos",
     infoLabel: "Qué significa",
     guideMore: "Más en la guía",
@@ -1061,6 +1064,8 @@ export const es = {
     turnOffTitle: "¿Desactivar el recordatorio?",
     turnOffDescription: "Dejarás de recibirlo. Puedes activarlo de nuevo cuando quieras.",
     on: "Activo",
+    off: "Apagado",
+    setUp: "Configurar",
     next: "Próximo: {date}",
     delivery: "Llega como aviso en la campana y a tu correo.",
     enabled: "Recordatorio activado",
@@ -1190,7 +1195,7 @@ export const es = {
         },
         spaceTools: {
           title: "Herramientas",
-          text: "Negociados (el historial de cambios aceptados), Valores, Mapa de relaciones, Enlaces entre acuerdos, Revisión con IA y Plantillas.",
+          text: "Negociados (el historial de cambios aceptados), Valores, Mapa de relaciones, Relaciones entre acuerdos, Revisión con IA y Plantillas.",
         },
         spacePeople: {
           title: "Personas",

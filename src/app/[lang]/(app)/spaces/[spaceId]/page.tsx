@@ -3,15 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CategoryCard } from "@/components/agreements/category-card";
-import { NegotiatedLink } from "@/components/agreements/negotiated-link";
-import { ReviewLink } from "@/components/review/review-link";
-import { ValuesLink } from "@/components/values/values-link";
-import { MapLink } from "@/components/map/map-link";
-import { LinksLink } from "@/components/links/links-link";
-import { TemplatesLink } from "@/components/templates/templates-link";
 import { PeopleSummary } from "@/components/people/people-summary";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
+import { SpaceTools } from "@/components/spaces/space-tools";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -40,6 +35,9 @@ export default async function SpacePage({ params }: PageProps<"/[lang]/spaces/[s
     </div>
   );
 }
+
+/** Small heading over each group of the space page. */
+const SECTION_TITLE = "text-xs font-medium tracking-wide text-muted-foreground uppercase";
 
 async function SpaceDetail({
   lang,
@@ -79,31 +77,40 @@ async function SpaceDetail({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
-        <div className="flex flex-col gap-4">
-          <div data-tour="spaceCategories" className="grid gap-4 md:grid-cols-2">
-            {AGREEMENT_CATEGORIES.map((category) => (
-              <CategoryCard
-                key={category}
-                lang={lang}
-                dict={dict}
-                spaceId={space.id}
-                kind={space.kind}
-                category={category}
-                agreements={space.agreements.filter((a) => a.category === category)}
-                currentUserId={userId}
-              />
-            ))}
-          </div>
-          <div data-tour="spaceTools" className="grid gap-4 md:grid-cols-2">
-            <NegotiatedLink lang={lang} spaceId={space.id} count={negotiated.length} copy={dict.negotiated} />
-            <ValuesLink lang={lang} spaceId={space.id} copy={dict.values} />
-            <MapLink lang={lang} spaceId={space.id} copy={dict.map} />
-            <LinksLink lang={lang} spaceId={space.id} count={space.links.length} copy={dict.links} />
-            <ReviewLink lang={lang} spaceId={space.id} copy={dict.review} />
-            <TemplatesLink lang={lang} spaceId={space.id} copy={dict.templates} />
-          </div>
+        <div className="flex flex-col gap-6">
+          <section aria-labelledby="space-agreements" data-tour="spaceCategories" className="flex flex-col gap-3">
+            <h2 id="space-agreements" className={SECTION_TITLE}>
+              {dict.spaces.sectionAgreements}
+            </h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {AGREEMENT_CATEGORIES.map((category) => (
+                <CategoryCard
+                  key={category}
+                  lang={lang}
+                  dict={dict}
+                  spaceId={space.id}
+                  kind={space.kind}
+                  category={category}
+                  agreements={space.agreements.filter((a) => a.category === category)}
+                  currentUserId={userId}
+                />
+              ))}
+            </div>
+          </section>
+          <section aria-labelledby="space-tools" data-tour="spaceTools" className="flex flex-col gap-3">
+            <h2 id="space-tools" className={SECTION_TITLE}>
+              {dict.spaces.sectionTools}
+            </h2>
+            <SpaceTools
+              lang={lang}
+              spaceId={space.id}
+              negotiatedCount={negotiated.length}
+              linksCount={space.links.length}
+              dict={dict}
+            />
+          </section>
         </div>
-        <div className="flex flex-col gap-4 lg:order-none">
+        <div className="flex flex-col gap-4 lg:pt-7">
           <div data-tour="spacePeople">
             <PeopleSummary lang={lang} dict={dict} space={space} currentUserId={userId} />
           </div>

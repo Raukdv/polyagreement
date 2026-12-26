@@ -70,7 +70,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 3. [x] **Fecha de revisión y acuerdos de prueba** — hecho y desplegado 2026-12-26 (`7cffb8a`); migración verificada en producción. La tarea diaria corre por primera vez el 2026-12-27 a las 13:00 UTC.
 4. [x] **Preparar la conversación con IA** — hecho y desplegado 2026-12-26 (`9a45ff6`; Privacidad y Términos publicados); falta que el usuario pruebe la calidad de las preguntas en producción (Groq bloquea el equipo local).
 5. [x] **Revisión guiada del espacio** («Repaso de acuerdos») — hecho y desplegado 2026-12-26 (`a0f49a9`); migración verificada y línea de la Privacidad publicada. Falta prueba del usuario con dos cuentas.
-6. [ ] **Descargar mis datos**: archivo con perfil, acuerdos, notas e historial propios. Sin migración.
+6. [x] **Descargar mis datos** (hecho 2026-12-26, ver PROGRESS; sin commit): JSON desde el Perfil con lo que escribió la persona, sin datos de otras. Privacidad aprobada. Falta: probar en producción la descarga con una cuenta real.
 7. [ ] **App instalable (PWA)**: manifest, íconos, pantalla completa; primer paso hacia la APK.
 8. [ ] **Modo oscuro**: claro / oscuro / según el sistema, con la paleta arcoíris legible.
 9. [ ] **Foto de perfil** (pedido del usuario 2026-12-26, para revisar después). Tres opciones, combinables:

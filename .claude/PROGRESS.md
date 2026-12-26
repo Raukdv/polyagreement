@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Descargar mis datos
+
+- Idea 6. Decisiones del usuario: solo lo suyo (sin nombres, correos ni ids de otras personas), JSON, tarjeta en el Perfil.
+- Ruta `GET /[lang]/profile/data` (`src/app/[lang]/(app)/profile/data/route.ts`): JSON con `Content-Disposition: attachment` (`polyagreement-mis-datos-AAAA-MM-DD.json` / `my-data`), `Cache-Control: private, no-store`; sin sesión, el proxy manda al login; si falla una consulta, 500 sin detalles.
+- `src/lib/data-export.ts` (`buildDataExport`): todas las lecturas con la sesión de la persona (RLS), paginadas de a 1000. Incluye perfil, métodos de acceso, tutoriales, espacios (descripción y tipos solo si los creó), acuerdos que escribió (texto, «Qué necesito y cómo», estado con `agreementStatus`, prueba, fecha de revisión, valores, palabras de seguridad, cuántas personas involucradas), notas, confirmaciones, posturas, propuestas, votos, respuestas y repasos iniciados, palabras de seguridad, valores propios, recordatorios, personas externas, vínculos (solo tipos, etiqueta y el nombre que puso ella), enlaces, resultados de IA, cambios del historial que hizo (sin nombres de personas externas) e invitaciones enviadas (sin el correo invitado). Los acuerdos de otras personas aparecen solo por título, como contexto. `agreementStatus` acepta ahora un tipo estructural.
+- Perfil: tarjeta «Copia de tus datos» (descarga con `fetch` + blob para mostrar error si falla), aviso en el diálogo de «Eliminar mi cuenta», paso de tutorial `profileData`.
+- Tutoriales: `TOUR_REVISIONS` pasa a una cadena por sección (`tourAutoStart`): quien vio `profileTwo` ve solo el paso nuevo (`profileThree`); quien vio `profile`, todos los agregados; las novedades siguen el orden del tutorial.
+- Privacidad («Tus derechos», es/en): «Llevártelos» menciona «Descargar mis datos» (aprobado por el usuario).
+- Verificado: tsc, eslint, `next build`; prueba de `buildDataExport` con cliente falso y datos inventados (22 comprobaciones: paginación de 2500 filas, estados, valores, sin ids ni nombres de otras personas); prueba de `tourAutoStart` (9 casos); en producción, solo lectura, una sola FK por cada relación incrustada; ruta sin sesión → 307 al login; vista previa a 390 px de la tarjeta y del diálogo.
+
 ## 2026-12-26 — Revisión de los tours y la Guía
 
 - Idea 10, pedido del usuario: que los tutoriales y la Guía cubran todo lo nuevo. Decisiones: quien ya vio el tutorial de una sección ve solo las novedades, una vez; tarjeta propia de palabras de seguridad en la Guía.

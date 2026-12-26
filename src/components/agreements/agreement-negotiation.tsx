@@ -1,12 +1,14 @@
 "use client";
 
 import { CircleCheck, CircleDashed, CircleX, Scale } from "lucide-react";
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
 import { ChangeComparison } from "@/components/agreements/change-comparison";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { DetailsField } from "@/components/agreements/details-field";
+import { NeedsField } from "@/components/agreements/needs-field";
 import { Textarea } from "@/components/ui/textarea";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
@@ -122,20 +124,25 @@ function ProposeForm({
 }) {
   const [state, action] = useActionState(proposeNegotiation, initialActionState);
   useActionToast(state, onDone);
+  const needsId = useId();
   const t = copy.negotiation;
   const defaults = parent
-    ? { title: parent.proposed_title, description: parent.proposed_description }
-    : { title: agreement.title, description: agreement.description };
+    ? { title: parent.proposed_title, description: parent.proposed_description, needs: parent.proposed_needs }
+    : { title: agreement.title, description: agreement.description, needs: agreement.needs };
 
   // Same normalization as the database: a proposal must change something.
-  const differs = (title: string, description: string) =>
-    title.trim() !== agreement.title || (description.trim() || null) !== agreement.description;
-  const [changed, setChanged] = useState(() => differs(defaults.title, defaults.description ?? ""));
+  const differs = (title: string, description: string, needs: string) =>
+    title.trim() !== agreement.title ||
+    (description.trim() || null) !== agreement.description ||
+    (needs.trim() || null) !== agreement.needs;
+  const [changed, setChanged] = useState(() =>
+    differs(defaults.title, defaults.description ?? "", defaults.needs ?? ""),
+  );
   const onInput = (event: React.FormEvent<HTMLFormElement>) => {
     const form = event.currentTarget;
-    const title = (form.elements.namedItem("title") as HTMLInputElement | null)?.value ?? "";
-    const description = (form.elements.namedItem("description") as HTMLTextAreaElement | null)?.value ?? "";
-    setChanged(differs(title, description));
+    const value = (name: string) =>
+      (form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null)?.value ?? "";
+    setChanged(differs(value("title"), value("description"), value("needs")));
   };
 
   return (
@@ -168,6 +175,18 @@ function ProposeForm({
         className="bg-background"
         copy={copy.agreements}
       />
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={needsId} className="text-xs text-muted-foreground">
+          {copy.agreements.needsField}
+        </Label>
+        <NeedsField
+          id={needsId}
+          rows={2}
+          defaultValue={defaults.needs ?? ""}
+          className="bg-background"
+          copy={copy.agreements}
+        />
+      </div>
       <Textarea
         name="reason"
         maxLength={1000}
@@ -250,9 +269,9 @@ function OpenRequest({
       )}
 
       <ChangeComparison
-        before={{ title: agreement.title, description: agreement.description }}
-        after={{ title: request.proposed_title, description: request.proposed_description }}
-        labels={{ before: t.current, after: t.proposed, noDetails: t.noDetails }}
+        before={{ title: agreement.title, description: agreement.description, needs: agreement.needs }}
+        after={{ title: request.proposed_title, description: request.proposed_description, needs: request.proposed_needs }}
+        labels={{ before: t.current, after: t.proposed, noDetails: t.noDetails, needs: copy.agreements.needsField }}
       />
 
       <div>

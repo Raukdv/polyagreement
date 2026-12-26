@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe, History, Lock, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { Globe, HandHeart, History, Lock, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { AgreementConversation, type ConversationState } from "@/components/agreements/agreement-conversation";
 import { EditAgreementForm } from "@/components/agreements/agreement-form";
@@ -112,6 +112,17 @@ export function AgreementItem({
               <p className="mt-1.5 max-w-prose text-sm leading-relaxed whitespace-pre-line text-muted-foreground break-words">
                 {agreement.description}
               </p>
+            )}
+            {agreement.needs && (
+              <div className="mt-3 max-w-prose rounded-lg bg-muted/60 px-3 py-2">
+                <p className="flex items-center gap-1.5 text-xs font-medium">
+                  <HandHeart className="size-3.5 text-muted-foreground" aria-hidden />
+                  {copy.agreements.needsField}
+                </p>
+                <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-muted-foreground break-words">
+                  {agreement.needs}
+                </p>
+              </div>
             )}
             {!takesParticipants(agreement.category) && (
               <p className="mt-2 text-xs text-muted-foreground">

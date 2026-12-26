@@ -65,7 +65,7 @@ export const en: LegalContent = {
         id: "ai",
         title: "AI features",
         paragraphs: [
-          "If someone in the space uses an AI feature (reviewing agreements, comparing values or preparing a conversation), the title, category and details of the agreements that person can see (and, if a change is proposed, the proposed text) are sent to Groq to generate suggestions. “Compare values” also sends each person's stance on the principles and their comment, without names (each person goes as A, B, C…). We do not send account names or emails, but the texts carry whatever was written in them. Only the person who asked sees the result, and it is deleted after 90 days. If nobody in the space uses these features, nothing from that space is sent to Groq.",
+          "If someone in the space uses an AI feature (reviewing agreements, comparing values or preparing a conversation), the title, category, details and “What I need and how” of the agreements that person can see (and, if a change is proposed, the proposed text) are sent to Groq to generate suggestions. “Compare values” also sends each person's stance on the principles and their comment, without names (each person goes as A, B, C…). We do not send account names or emails, but the texts carry whatever was written in them. Only the person who asked sees the result, and it is deleted after 90 days. If nobody in the space uses these features, nothing from that space is sent to Groq.",
         ],
       },
       {

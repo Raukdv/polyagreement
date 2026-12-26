@@ -299,6 +299,11 @@ export function takesParticipants(category: AgreementCategory): boolean {
   return category !== "base";
 }
 
+/** "What I need and how": negotiables, non-negotiables and limits (not principles). */
+export function takesNeeds(category: AgreementCategory): boolean {
+  return category !== "base";
+}
+
 /** Who sees an agreement: the whole space, or only its author and participants. */
 export const AGREEMENT_VISIBILITIES = ["space", "involved"] as const;
 export type AgreementVisibility = (typeof AGREEMENT_VISIBILITIES)[number];
@@ -373,6 +378,8 @@ export type NegotiationRequest = {
   parent_id: string | null;
   proposed_title: string;
   proposed_description: string | null;
+  /** Proposed "what I need and how" (the full new text; null = empty). */
+  proposed_needs: string | null;
   reason: string | null;
   status: NegotiationStatus;
   created_at: string;
@@ -393,8 +400,10 @@ export type NegotiationLogEntry = {
   proposer_id: string | null;
   old_title: string;
   old_description: string | null;
+  old_needs: string | null;
   new_title: string;
   new_description: string | null;
+  new_needs: string | null;
   accepted_by: string[];
   created_at: string;
 };
@@ -406,6 +415,8 @@ export type Agreement = {
   category: AgreementCategory;
   title: string;
   description: string | null;
+  /** "What I need and how" (not on principles). */
+  needs: string | null;
   /** Principles are always "space". "involved": hidden even from the space owner when not involved. */
   visibility: AgreementVisibility;
   updated_at: string;
@@ -493,9 +504,11 @@ export type AgreementHistoryEvent = {
   /** Version after the change (content kinds). */
   title: string | null;
   description: string | null;
+  needs: string | null;
   category: AgreementCategory | null;
   oldTitle: string | null;
   oldDescription: string | null;
+  oldNeeds: string | null;
   oldCategory: AgreementCategory | null;
   visibility: AgreementVisibility | null;
   subjectId: string | null;
@@ -820,6 +833,8 @@ export type SpaceReview = {
 
 /** Most characters an agreement's details can have (form, actions, database). */
 export const AGREEMENT_DETAILS_MAX = 4000;
+/** Most characters of "what I need and how" (form, actions, database). */
+export const AGREEMENT_NEEDS_MAX = 2000;
 /**
  * Details up to this length go whole into a space AI review, so its fixes
  * apply directly. Longer details are sent cut, and fixing them takes a

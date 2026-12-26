@@ -65,7 +65,7 @@ export const es: LegalContent = {
         id: "ia",
         title: "Funciones con IA",
         paragraphs: [
-          "Si alguien del espacio usa una función con IA (revisar los acuerdos, comparar valores o preparar una conversación), el título, la categoría y los detalles de los acuerdos que esa persona puede ver (y, si hay una propuesta de cambio, el texto propuesto) se envían a Groq para generar sugerencias. En «Comparar valores» también se envían la postura de cada persona sobre los principios y su comentario, sin nombres (cada persona va como A, B, C…). No enviamos nombres de cuenta ni correos, pero los textos llevan lo que hayan escrito en ellos. El resultado solo lo ve quien lo pidió y se borra a los 90 días. Si nadie del espacio usa estas funciones, nada de ese espacio se envía a Groq.",
+          "Si alguien del espacio usa una función con IA (revisar los acuerdos, comparar valores o preparar una conversación), el título, la categoría, los detalles y «Qué necesito y cómo» de los acuerdos que esa persona puede ver (y, si hay una propuesta de cambio, el texto propuesto) se envían a Groq para generar sugerencias. En «Comparar valores» también se envían la postura de cada persona sobre los principios y su comentario, sin nombres (cada persona va como A, B, C…). No enviamos nombres de cuenta ni correos, pero los textos llevan lo que hayan escrito en ellos. El resultado solo lo ve quien lo pidió y se borra a los 90 días. Si nadie del espacio usa estas funciones, nada de ese espacio se envía a Groq.",
         ],
       },
       {

@@ -18,6 +18,8 @@ export type SearchItem = {
   category: AgreementCategory;
   title: string;
   description: string | null;
+  /** "What I need and how" (not on principles). */
+  needs: string | null;
   /** Bodies of the notes the viewer can read. */
   notes: string[];
   /** "m:<userId>" for the author and people involved, "x:<externalId>" for external people. */
@@ -152,6 +154,9 @@ export function SpaceSearch({
         if (fold(item.title).includes(folded)) return { item, where: "title" as const, text: null };
         if (item.description && fold(item.description).includes(folded)) {
           return { item, where: "details" as const, text: snippet(item.description, folded) };
+        }
+        if (item.needs && fold(item.needs).includes(folded)) {
+          return { item, where: "needs" as const, text: snippet(item.needs, folded) };
         }
         const note = item.notes.find((body) => fold(body).includes(folded));
         return note ? { item, where: "note" as const, text: snippet(note, folded) } : null;
@@ -324,6 +329,7 @@ export function SpaceSearch({
                               {text && (
                                 <span className="mt-0.5 block text-xs break-words text-muted-foreground">
                                   {where === "note" && <span className="font-medium">{copy.inNote}: </span>}
+                                  {where === "needs" && <span className="font-medium">{copy.inNeeds}: </span>}
                                   <Highlight text={text} query={folded} />
                                 </span>
                               )}

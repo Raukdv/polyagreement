@@ -434,6 +434,7 @@ export const es = {
     none: "Ningún acuerdo coincide. Prueba con otras palabras o quita algún filtro.",
     clear: "Limpiar",
     inNote: "En una nota",
+    inNeeds: "En qué necesito y cómo",
   },
   pending: {
     title: "Pendiente para ti",
@@ -571,6 +572,10 @@ export const es = {
     detailsAiExtra: "Detalle largo: si la IA sugiere cambios aquí, aplicarlos costará 1 revisión adicional («Corregir este acuerdo»).",
     detailsMaxNear: "Máximo {max} caracteres.",
     detailsPlaceholder: "Contexto, matices, ejemplos…",
+    needsField: "Qué necesito y cómo",
+    needsHint: "Lo que te hace falta para que el acuerdo funcione y cómo te gustaría que pase.",
+    needsPlaceholder: "Qué necesito y cómo (opcional). Por ejemplo: que me lo digas pronto y en persona.",
+    needsExample: "Por ejemplo: que me lo digas pronto y en persona.",
     addButton: "Agregar acuerdo",
     created: "Acuerdo agregado",
     updated: "Acuerdo actualizado",

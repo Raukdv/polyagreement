@@ -6,8 +6,10 @@ import { requireUser } from "@/lib/dal";
 import {
   AGREEMENT_CATEGORIES,
   AGREEMENT_DETAILS_MAX,
+  AGREEMENT_NEEDS_MAX,
   AGREEMENT_VISIBILITIES,
   REVIEW_MAX_DAYS,
+  takesNeeds,
   takesParticipants,
   type ActionState,
 } from "@/lib/types";
@@ -16,6 +18,8 @@ import { dictFor, fail, ok, str } from "./shared";
 const contentSchema = z.object({
   title: z.string().min(1).max(200),
   description: z.string().max(AGREEMENT_DETAILS_MAX),
+  // Missing on principles (they have no "what I need and how").
+  needs: z.string().max(AGREEMENT_NEEDS_MAX).optional(),
   // Missing on principles: the database keeps them for the whole space.
   visibility: z.enum(AGREEMENT_VISIBILITIES).optional(),
 });
@@ -23,6 +27,11 @@ const contentSchema = z.object({
 function visibilityOf(formData: FormData) {
   const value = formData.get("visibility");
   return typeof value === "string" ? value : undefined;
+}
+
+/** The "what I need and how" field, or undefined when the form does not have it. */
+function needsOf(formData: FormData) {
+  return formData.has("needs") ? str(formData, "needs") : undefined;
 }
 
 /** "" (no date) or a YYYY-MM-DD date from today (UTC) up to REVIEW_MAX_DAYS ahead. */
@@ -54,6 +63,7 @@ export async function createAgreement(_prev: ActionState, formData: FormData): P
     category: str(formData, "category"),
     title: str(formData, "title"),
     description: str(formData, "description"),
+    needs: needsOf(formData),
     visibility: visibilityOf(formData),
     participants: formData.getAll("participants").filter((v) => typeof v === "string"),
     reviewOn: str(formData, "reviewOn"),
@@ -70,6 +80,7 @@ export async function createAgreement(_prev: ActionState, formData: FormData): P
       category: parsed.data.category,
       title: parsed.data.title,
       description: parsed.data.description || null,
+      needs: takesNeeds(parsed.data.category) ? parsed.data.needs || null : null,
       visibility: takesParticipants(parsed.data.category) ? (parsed.data.visibility ?? "space") : "space",
       review_on: parsed.data.reviewOn || null,
       // The database drops the trial outside negotiables or without a date.
@@ -106,6 +117,7 @@ export async function updateAgreement(_prev: ActionState, formData: FormData): P
     agreementId: str(formData, "agreementId"),
     title: str(formData, "title"),
     description: str(formData, "description"),
+    needs: needsOf(formData),
     visibility: visibilityOf(formData),
   });
   if (!parsed.success) return fail(dict.errors.invalid);
@@ -116,6 +128,8 @@ export async function updateAgreement(_prev: ActionState, formData: FormData): P
     .update({
       title: parsed.data.title,
       description: parsed.data.description || null,
+      // Only forms of agreements that have the field send it.
+      ...(parsed.data.needs !== undefined ? { needs: parsed.data.needs || null } : {}),
       // Principles are forced back to "space" by the database.
       ...(parsed.data.visibility ? { visibility: parsed.data.visibility } : {}),
     })

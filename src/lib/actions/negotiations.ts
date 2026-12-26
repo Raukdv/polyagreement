@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { requireUser } from "@/lib/dal";
-import { AGREEMENT_DETAILS_MAX, type ActionState } from "@/lib/types";
+import { AGREEMENT_DETAILS_MAX, AGREEMENT_NEEDS_MAX, type ActionState } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
 
 type DbError = { code?: string; message?: string } | null;
@@ -25,6 +25,7 @@ const proposeSchema = z.object({
   agreementId: z.uuid(),
   title: z.string().min(1).max(200),
   description: z.string().max(AGREEMENT_DETAILS_MAX),
+  needs: z.string().max(AGREEMENT_NEEDS_MAX),
   reason: z.string().max(1000),
   parentId: z.uuid().nullable(),
 });
@@ -35,16 +36,19 @@ export async function proposeNegotiation(_prev: ActionState, formData: FormData)
     agreementId: str(formData, "agreementId"),
     title: str(formData, "title"),
     description: str(formData, "description"),
+    needs: str(formData, "needs"),
     reason: str(formData, "reason"),
     parentId: str(formData, "parentId") || null,
   });
-  if (!parsed.success) return fail(dict.errors.invalid);
+  // The proposal is the whole new text: without the field it would empty it.
+  if (!parsed.success || !formData.has("needs")) return fail(dict.errors.invalid);
 
   const { supabase } = await requireUser(lang);
   const { error } = await supabase.rpc("propose_negotiation", {
     p_agreement_id: parsed.data.agreementId,
     p_title: parsed.data.title,
     p_description: parsed.data.description,
+    p_needs: parsed.data.needs,
     p_reason: parsed.data.reason,
     p_parent_id: parsed.data.parentId ?? undefined,
   });

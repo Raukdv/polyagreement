@@ -435,6 +435,7 @@ export const en: Dictionary = {
     none: "No agreement matches. Try other words or remove a filter.",
     clear: "Clear",
     inNote: "In a note",
+    inNeeds: "In what I need and how",
   },
   pending: {
     title: "Waiting for you",
@@ -572,6 +573,10 @@ export const en: Dictionary = {
     detailsAiExtra: "Long details: if the AI suggests changes here, applying them costs 1 more review (“Fix this agreement”).",
     detailsMaxNear: "Maximum {max} characters.",
     detailsPlaceholder: "Context, nuances, examples…",
+    needsField: "What I need and how",
+    needsHint: "What you need for the agreement to work, and how you would like it to happen.",
+    needsPlaceholder: "What I need and how (optional). For example: that you tell me early and in person.",
+    needsExample: "For example: that you tell me early and in person.",
     addButton: "Add agreement",
     created: "Agreement added",
     updated: "Agreement updated",

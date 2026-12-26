@@ -117,8 +117,10 @@ export type Database = {
           kind: string
           label: string | null
           link_kind: string | null
+          needs: string | null
           old_category: string | null
           old_description: string | null
+          old_needs: string | null
           old_title: string | null
           related_agreement_id: string | null
           request_id: string | null
@@ -143,8 +145,10 @@ export type Database = {
           kind: string
           label?: string | null
           link_kind?: string | null
+          needs?: string | null
           old_category?: string | null
           old_description?: string | null
+          old_needs?: string | null
           old_title?: string | null
           related_agreement_id?: string | null
           request_id?: string | null
@@ -168,8 +172,10 @@ export type Database = {
           kind?: string
           label?: string | null
           link_kind?: string | null
+          needs?: string | null
           old_category?: string | null
           old_description?: string | null
+          old_needs?: string | null
           old_title?: string | null
           related_agreement_id?: string | null
           request_id?: string | null
@@ -462,6 +468,7 @@ export type Database = {
           description: string | null
           id: string
           is_trial: boolean
+          needs: string | null
           review_on: string | null
           review_pending: boolean
           space_id: string
@@ -477,6 +484,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_trial?: boolean
+          needs?: string | null
           review_on?: string | null
           review_pending?: boolean
           space_id: string
@@ -491,6 +499,7 @@ export type Database = {
           description?: string | null
           id?: string
           is_trial?: boolean
+          needs?: string | null
           review_on?: string | null
           review_pending?: boolean
           space_id?: string
@@ -683,8 +692,10 @@ export type Database = {
           created_at: string
           id: string
           new_description: string | null
+          new_needs: string | null
           new_title: string
           old_description: string | null
+          old_needs: string | null
           old_title: string
           proposer_id: string | null
           request_id: string | null
@@ -697,8 +708,10 @@ export type Database = {
           created_at?: string
           id?: string
           new_description?: string | null
+          new_needs?: string | null
           new_title: string
           old_description?: string | null
+          old_needs?: string | null
           old_title: string
           proposer_id?: string | null
           request_id?: string | null
@@ -710,8 +723,10 @@ export type Database = {
           created_at?: string
           id?: string
           new_description?: string | null
+          new_needs?: string | null
           new_title?: string
           old_description?: string | null
+          old_needs?: string | null
           old_title?: string
           proposer_id?: string | null
           request_id?: string | null
@@ -755,6 +770,7 @@ export type Database = {
           id: string
           parent_id: string | null
           proposed_description: string | null
+          proposed_needs: string | null
           proposed_title: string
           proposer_id: string
           reason: string | null
@@ -769,6 +785,7 @@ export type Database = {
           id?: string
           parent_id?: string | null
           proposed_description?: string | null
+          proposed_needs?: string | null
           proposed_title: string
           proposer_id: string
           reason?: string | null
@@ -782,6 +799,7 @@ export type Database = {
           id?: string
           parent_id?: string | null
           proposed_description?: string | null
+          proposed_needs?: string | null
           proposed_title?: string
           proposer_id?: string
           reason?: string | null
@@ -1564,6 +1582,7 @@ export type Database = {
         Args: {
           p_agreement_id: string
           p_description: string
+          p_needs?: string
           p_parent_id?: string
           p_reason: string
           p_title: string

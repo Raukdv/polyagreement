@@ -198,13 +198,13 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     .select(
       `id, owner_id, name, description, kind, relationship_types, custom_relationship_types,
        space_members!space_members_space_id_fkey ( user_id, role, created_at, profiles ( first_name, last_name, email, avatar ) ),
-       agreements ( id, space_id, author_id, category, title, description, visibility, created_at, updated_at,
+       agreements ( id, space_id, author_id, category, title, description, needs, visibility, created_at, updated_at,
                     review_on, is_trial, review_pending,
                     profiles!agreements_author_id_fkey ( first_name, last_name, email, avatar ),
                     agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email, avatar ) ),
                     agreement_notes ( id, agreement_id, author_id, body, is_private, created_at, updated_at,
                                       profiles ( first_name, last_name, email, avatar ) ),
-                    negotiation_requests ( id, proposer_id, parent_id, proposed_title, proposed_description,
+                    negotiation_requests ( id, proposer_id, parent_id, proposed_title, proposed_description, proposed_needs,
                                            reason, status, created_at, resolved_at,
                                            negotiation_votes ( user_id, decision, comment, created_at ) ),
                     agreement_value_tags ( id, catalog_key, custom_tag_id, created_at ),
@@ -249,6 +249,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     category: a.category as Agreement["category"],
     title: a.title,
     description: a.description,
+    needs: a.needs,
     visibility: a.visibility === "involved" ? "involved" : "space",
     updated_at: a.updated_at,
     author: one<ProfileSummary>(a.profiles),
@@ -367,7 +368,7 @@ export async function getNegotiationLog(lang: Locale, spaceId: string): Promise<
   const { data, error } = await supabase
     .from("negotiation_log")
     .select(
-      `id, agreement_id, proposer_id, old_title, old_description, new_title, new_description,
+      `id, agreement_id, proposer_id, old_title, old_description, old_needs, new_title, new_description, new_needs,
        accepted_by, created_at, agreements ( title )`,
     )
     .eq("space_id", spaceId)
@@ -891,7 +892,7 @@ export async function getAgreementHistory(lang: Locale, agreementId: string): Pr
   const { data, error } = await supabase
     .from("agreement_history")
     .select(
-      `id, kind, created_at, actor_id, title, description, category, old_title, old_description, old_category,
+      `id, kind, created_at, actor_id, title, description, needs, category, old_title, old_description, old_needs, old_category,
        visibility, subject_id, label, value_key, related_agreement_id, restored_from, review_on, trial,
        actor:profiles!agreement_history_actor_id_fkey ( first_name, last_name, email ),
        subject:profiles!agreement_history_subject_id_fkey ( first_name, last_name, email )`,
@@ -910,9 +911,11 @@ export async function getAgreementHistory(lang: Locale, agreementId: string): Pr
       actor: one<ProfileSummary>(h.actor),
       title: h.title,
       description: h.description,
+      needs: h.needs,
       category: h.category as AgreementHistoryEvent["category"],
       oldTitle: h.old_title,
       oldDescription: h.old_description,
+      oldNeeds: h.old_needs,
       oldCategory: h.old_category as AgreementHistoryEvent["oldCategory"],
       visibility: h.visibility as AgreementHistoryEvent["visibility"],
       subjectId: h.subject_id,

@@ -149,7 +149,9 @@ function HistoryEntry({
   const isVersion = HISTORY_VERSION_KINDS.includes(event.kind);
   const isChange = CHANGE_KINDS.has(event.kind);
   const sameAsCurrent =
-    event.title === agreement.title && (event.description ?? "") === (agreement.description ?? "");
+    event.title === agreement.title &&
+    (event.description ?? "") === (agreement.description ?? "") &&
+    (event.needs ?? "") === (agreement.needs ?? "");
   const categoryChanged = Boolean(event.oldCategory && event.category && event.oldCategory !== event.category);
 
   return (
@@ -198,9 +200,14 @@ function HistoryEntry({
         <div className="mt-1.5 flex flex-col gap-1.5">
           {isChange && event.oldTitle !== null ? (
             <ChangeComparison
-              before={{ title: event.oldTitle, description: event.oldDescription }}
-              after={{ title: event.title, description: event.description }}
-              labels={{ before: t.before, after: t.after, noDetails: copy.negotiation.noDetails }}
+              before={{ title: event.oldTitle, description: event.oldDescription, needs: event.oldNeeds }}
+              after={{ title: event.title, description: event.description, needs: event.needs }}
+              labels={{
+                before: t.before,
+                after: t.after,
+                noDetails: copy.negotiation.noDetails,
+                needs: copy.agreements.needsField,
+              }}
             />
           ) : (
             <div className="rounded-xl border bg-background/70 p-3">
@@ -210,6 +217,14 @@ function HistoryEntry({
                 <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-muted-foreground break-words">
                   {event.description}
                 </p>
+              )}
+              {event.needs && (
+                <div className="mt-2 border-t pt-2">
+                  <p className="text-[11px] font-medium text-muted-foreground">{copy.agreements.needsField}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed whitespace-pre-line text-muted-foreground break-words">
+                    {event.needs}
+                  </p>
+                </div>
               )}
             </div>
           )}

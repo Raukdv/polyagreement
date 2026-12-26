@@ -25,6 +25,7 @@ export type StepperItem = {
   id: string;
   title: string;
   description: string | null;
+  needs: string | null;
   category: AgreementCategory;
   href: string;
 };
@@ -43,6 +44,7 @@ export function RoundStepper({
   items,
   mine,
   categoryLabels,
+  needsLabel,
   copy,
 }: {
   lang: Locale;
@@ -50,6 +52,7 @@ export function RoundStepper({
   items: StepperItem[];
   mine: Mine;
   categoryLabels: Record<AgreementCategory, string>;
+  needsLabel: string;
   copy: Copy;
 }) {
   const [current, setCurrent] = useState<string | null>(() => items.find((i) => !mine[i.id])?.id ?? null);
@@ -121,6 +124,14 @@ export function RoundStepper({
               <p className="line-clamp-6 text-sm break-words whitespace-pre-line text-muted-foreground">
                 {item.description}
               </p>
+            )}
+            {item.needs && (
+              <div className="rounded-lg bg-muted/60 px-3 py-2">
+                <p className="text-xs font-medium">{needsLabel}</p>
+                <p className="mt-0.5 line-clamp-4 text-sm break-words whitespace-pre-line text-muted-foreground">
+                  {item.needs}
+                </p>
+              </div>
             )}
             <Link href={item.href} className="w-fit text-xs text-muted-foreground underline underline-offset-4">
               {copy.openAgreement}

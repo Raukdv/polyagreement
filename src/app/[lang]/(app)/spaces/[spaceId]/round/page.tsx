@@ -174,6 +174,7 @@ function MyStep({
       id: a.id,
       title: a.title,
       description: a.description,
+      needs: a.needs,
       category: a.category,
       href: `/${lang}/spaces/${a.space_id}/${categorySlug(a.category)}#agreement-${a.id}`,
     }));
@@ -194,6 +195,7 @@ function MyStep({
       items={items}
       mine={mine}
       categoryLabels={categoryLabels}
+      needsLabel={dict.agreements.needsField}
       copy={dict.round}
     />
   );

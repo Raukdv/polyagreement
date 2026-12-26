@@ -173,6 +173,7 @@ function searchData(space: SpaceDetail, userId: string, dict: Dictionary) {
       category: a.category,
       title: a.title,
       description: a.description,
+      needs: a.needs,
       notes: a.notes.map((n) => n.body),
       people: [...parties.map((id) => `m:${id}`), ...a.externalIds.map((id) => `x:${id}`)],
       status,

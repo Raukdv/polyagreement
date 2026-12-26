@@ -89,6 +89,9 @@ const s = StyleSheet.create({
   subLabel: { fontSize: 7.5, letterSpacing: 0.8, color: MUTED, textTransform: "uppercase", marginBottom: 1 },
   summaryDivider: { borderTopWidth: 1, borderTopColor: LINE, marginTop: 4, paddingTop: 4 },
   cardText: { marginTop: 3 },
+  needs: { marginTop: 5, padding: 5, borderRadius: 4, backgroundColor: "#ffffff" },
+  needsLabel: { fontSize: 7.5, fontFamily: "Helvetica-Bold", color: MUTED, marginBottom: 2 },
+  needsText: { fontSize: 9.5 },
   meta: { fontSize: 8.5, color: MUTED, marginTop: 5 },
   notes: { marginTop: 6, paddingTop: 5, borderTopWidth: 1, borderTopColor: LINE },
   note: { fontSize: 9, marginTop: 3 },
@@ -333,6 +336,14 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
                           <DiffText before={entry.old_description ?? ""} after={entry.new_description ?? ""} side={side} />
                         </Text>
                       ) : null}
+                      {entry.old_needs || entry.new_needs ? (
+                        <View style={{ marginTop: 4 }}>
+                          <Text style={s.needsLabel}>{dict.agreements.needsField}</Text>
+                          <Text style={{ fontSize: 9 }}>
+                            <DiffText before={entry.old_needs ?? ""} after={entry.new_needs ?? ""} side={side} />
+                          </Text>
+                        </View>
+                      ) : null}
                     </View>
                   ))}
                 </View>
@@ -437,6 +448,12 @@ function AgreementCard({
         ) : null}
       </View>
       {agreement.description ? <Text style={s.cardText}>{agreement.description}</Text> : null}
+      {agreement.needs ? (
+        <View style={s.needs}>
+          <Text style={s.needsLabel}>{dict.agreements.needsField}</Text>
+          <Text style={s.needsText}>{agreement.needs}</Text>
+        </View>
+      ) : null}
       <Text style={s.meta}>
         {dict.agreements.by} {displayName(agreement.author)}
         {people ? ` · ${dict.pdf.involved}: ${people}` : ""}

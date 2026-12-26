@@ -90,9 +90,14 @@ async function NegotiatedView({
                 </time>
               </div>
               <ChangeComparison
-                before={{ title: entry.old_title, description: entry.old_description }}
-                after={{ title: entry.new_title, description: entry.new_description }}
-                labels={{ before: t.before, after: t.after, noDetails: dict.negotiation.noDetails }}
+                before={{ title: entry.old_title, description: entry.old_description, needs: entry.old_needs }}
+                after={{ title: entry.new_title, description: entry.new_description, needs: entry.new_needs }}
+                labels={{
+                  before: t.before,
+                  after: t.after,
+                  noDetails: dict.negotiation.noDetails,
+                  needs: dict.agreements.needsField,
+                }}
               />
               <p className="mt-3 text-xs text-muted-foreground">
                 {t.proposedBy}: <span className="text-foreground">{nameOf(entry.proposer_id)}</span>

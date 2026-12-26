@@ -24,7 +24,8 @@ import {
 /**
  * AI review of a space's agreements through Groq (OpenAI-compatible API).
  *
- * Privacy: only agreement titles, details and categories are sent, under
+ * Privacy: only agreement titles, details, "what I need and how" and
+ * categories are sent, under
  * short ids (a1, a2…). Never names, emails, notes, real ids or the links that
  * already exist (suggested links already in place are dropped afterwards).
  * Groq does not train on API data and does not keep it by default.
@@ -34,7 +35,7 @@ import {
  */
 
 /** Bump when the prompt changes, so cached reviews are not reused. */
-const PROMPT_VERSION = 4;
+const PROMPT_VERSION = 5;
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const TIMEOUT_MS = 45_000;
@@ -71,7 +72,7 @@ export function isReviewConfigured() {
   return Boolean(process.env.GROQ_API_KEY?.trim());
 }
 
-type ReviewItem = { id: string; category: string; title: string; details?: string };
+type ReviewItem = { id: string; category: string; title: string; details?: string; needs?: string };
 
 /** Exact texts sent for one agreement, to check fixes against. */
 type ItemSource = { agreementId: string; title: string; details: string | null; detailsComplete: boolean };
@@ -89,6 +90,11 @@ export type ReviewInput = {
 /** Same line breaks and no outer spaces: how texts are compared and fixed. */
 export function normalizeText(text: string | null | undefined) {
   return (text ?? "").normalize("NFC").replace(/\r\n?/g, "\n").trim();
+}
+
+/** Long texts are sent cut, marked with "…". */
+function cut(text: string) {
+  return text.length > DETAILS_MAX ? `${text.slice(0, DETAILS_MAX)}…` : text;
 }
 
 function clip(text: string, max: number) {
@@ -112,8 +118,11 @@ export function buildReviewInput(agreements: Agreement[], lang: Locale): ReviewI
     const details = detailsComplete ? fullDetails : `${fullDetails.slice(0, DETAILS_MAX)}…`;
     const item: ReviewItem = { id: `a${items.length + 1}`, category: agreement.category, title };
     if (details) item.details = details;
+    // Context only: fixes never target it.
+    const needs = cut(normalizeText(agreement.needs));
+    if (needs) item.needs = needs;
 
-    const size = item.title.length + details.length + 40;
+    const size = item.title.length + details.length + needs.length + 40;
     if (used + size > INPUT_BUDGET && items.length > 0) break;
     used += size;
     items.push(item);
@@ -131,7 +140,7 @@ export function buildReviewInput(agreements: Agreement[], lang: Locale): ReviewI
 function systemPrompt(lang: Locale) {
   const language = lang === "es" ? SPANISH : "English";
   return `You review the agreements that the people in a shared space wrote down (for example a couple, a family, a household, a work team or a community group).
-Each item has an id, a category, a title and optional details.
+Each item has an id, a category, a title, optional details and optional "needs" (what the person who wrote it needs for it to work, and how).
 Categories: "base" = shared principles or values that guide everyone in the space (not concrete rules); "negotiable" = can be renegotiated; "non_negotiable" = firm, not up for negotiation; "boundary" = a person's limits.
 
 Report only real problems, of these types:
@@ -149,6 +158,7 @@ Rules:
 - For "spelling" and "clarity": exactly one id; "field" is "title" or "details" (the field with the problem); "fixed" is the COMPLETE new text of that field, never a fragment, with every other word, line break and punctuation kept exactly as written; "suggestion" is null. Report one issue per field, with all its corrections together.
 - For "spelling", "fixed" only corrects mistakes: do not reword. For "clarity", "fixed" rewords only what is unclear and keeps the meaning.
 - "fixed" keeps the item's own language. If the details end with "…" they were cut: then do not use "details" as "field".
+- "needs" is context for the other checks (for example a need that contradicts another item); never use it as "field".
 - For the other types: "field" and "fixed" are null; "suggestion" is a short proposal or null.
 - "message" under 200 characters, "suggestion" under 300 characters.
 - Write "summary", "message" and "suggestion" in ${language}.
@@ -631,11 +641,11 @@ export async function runValuesComparison(input: ValuesInput, lang: Locale): Pro
 
 /* ---------- Prepare the conversation: open questions about one agreement ---------- */
 
-const CONVERSATION_PROMPT_VERSION = 1;
+const CONVERSATION_PROMPT_VERSION = 2;
 const MAX_RELATED = 6;
 const MAX_QUESTIONS = 4;
 
-type ConversationText = { category: string; title: string; details?: string };
+type ConversationText = { category: string; title: string; details?: string; needs?: string };
 
 export type ConversationInput = {
   agreementId: string;
@@ -643,17 +653,21 @@ export type ConversationInput = {
   payload: {
     situation: ConversationMode;
     agreement: ConversationText;
-    proposal?: { title: string; details?: string };
+    proposal?: { title: string; details?: string; needs?: string };
     related?: { category: string; title: string }[];
   };
   /** Same agreement, texts, mode and model → the saved questions are reused. */
   hash: string;
 };
 
-function sentText(title: string, details: string | null | undefined) {
-  const full = normalizeText(details);
-  const cut = full.length > DETAILS_MAX ? `${full.slice(0, DETAILS_MAX)}…` : full;
-  return { title: normalizeText(title).slice(0, TITLE_MAX), ...(cut ? { details: cut } : {}) };
+function sentText(title: string, details: string | null | undefined, needs: string | null | undefined) {
+  const sentDetails = cut(normalizeText(details));
+  const sentNeeds = cut(normalizeText(needs));
+  return {
+    title: normalizeText(title).slice(0, TITLE_MAX),
+    ...(sentDetails ? { details: sentDetails } : {}),
+    ...(sentNeeds ? { needs: sentNeeds } : {}),
+  };
 }
 
 /**
@@ -670,10 +684,14 @@ export function buildConversationInput(
 ): ConversationInput {
   const payload: ConversationInput["payload"] = {
     situation: mode,
-    agreement: { category: agreement.category, ...sentText(agreement.title, agreement.description) },
+    agreement: { category: agreement.category, ...sentText(agreement.title, agreement.description, agreement.needs) },
   };
   if (mode === "proposal" && agreement.negotiation) {
-    payload.proposal = sentText(agreement.negotiation.proposed_title, agreement.negotiation.proposed_description);
+    payload.proposal = sentText(
+      agreement.negotiation.proposed_title,
+      agreement.negotiation.proposed_description,
+      agreement.negotiation.proposed_needs,
+    );
   }
   const linkedIds = new Set(
     links
@@ -709,6 +727,7 @@ Situation:
 - "proposal": someone proposed changing the agreement. "agreement" is the current text and "proposal" the proposed one.
 - "review": its review date arrived; they check together whether it still works for them.
 - "trial_ended": they tried it until its review date; now they decide together whether to keep it, change it or let it go.
+"needs", when present, is what the person who wrote it needs for it to work, and how.
 "related" lists other agreements linked to it, only as context.
 
 Write 3 or ${MAX_QUESTIONS} open questions they could talk about together.

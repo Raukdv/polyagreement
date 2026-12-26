@@ -3,6 +3,7 @@
 import { Globe, Lock, Plus } from "lucide-react";
 import { useActionState, useId, useRef, useState } from "react";
 import { DetailsField } from "@/components/agreements/details-field";
+import { NeedsField } from "@/components/agreements/needs-field";
 import { ReviewDateField } from "@/components/agreements/review-date-field";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,7 @@ import {
   AGREEMENT_VISIBILITIES,
   displayName,
   initialActionState,
+  takesNeeds,
   takesParticipants,
   type Agreement,
   type AgreementCategory,
@@ -63,7 +65,14 @@ function VisibilityField({ copy, defaultValue = "space" }: { copy: Copy; default
   );
 }
 
-function Fields({ copy, defaults }: { copy: Copy; defaults?: Pick<Agreement, "title" | "description"> }) {
+function Fields({
+  copy,
+  defaults,
+}: {
+  copy: Copy;
+  defaults?: Pick<Agreement, "title" | "description" | "needs" | "category">;
+}) {
+  const needsId = useId();
   return (
     <>
       <Input
@@ -83,6 +92,14 @@ function Fields({ copy, defaults }: { copy: Copy; defaults?: Pick<Agreement, "ti
         aria-label={copy.agreements.detailsField}
         copy={copy.agreements}
       />
+      {defaults && takesNeeds(defaults.category) && (
+        <div className="flex flex-col gap-1">
+          <Label htmlFor={needsId} className="text-xs text-muted-foreground">
+            {copy.agreements.needsField}
+          </Label>
+          <NeedsField id={needsId} rows={3} defaultValue={defaults.needs ?? ""} copy={copy.agreements} />
+        </div>
+      )}
     </>
   );
 }
@@ -105,6 +122,7 @@ export function NewAgreementForm({
   const formRef = useRef<HTMLFormElement>(null);
   const titleId = useId();
   const detailsId = useId();
+  const needsId = useId();
   const [state, action] = useActionState(createAgreement, initialActionState);
   // Bumped after each success so the visibility choice resets with the form.
   const [round, setRound] = useState(0);
@@ -142,6 +160,23 @@ export function NewAgreementForm({
           copy={copy.agreements}
         />
       </div>
+
+      {takesNeeds(category) && (
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor={needsId}>
+            {copy.agreements.needsField}{" "}
+            <span className="font-normal text-muted-foreground">({copy.common.optional})</span>
+          </Label>
+          <p className="-mt-0.5 text-xs text-muted-foreground">{copy.agreements.needsHint}</p>
+          <NeedsField
+            id={needsId}
+            rows={4}
+            placeholder={copy.agreements.needsExample}
+            className="min-h-24"
+            copy={copy.agreements}
+          />
+        </div>
+      )}
 
       {takesParticipants(category) ? (
         <fieldset className="flex flex-col gap-2">

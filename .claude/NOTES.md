@@ -187,7 +187,7 @@ Orden sugerido (de menos a más dependencias): globos informativos → notificac
 - Límite duro = no negociable; límite blando = negociable o con condiciones. Fuentes: Wikipedia «Limits (BDSM)»; The Conversation (relationship boundaries).
 - Los no negociables pueden cambiar con el tiempo (Simply Psychology «Non-negotiables in relationships»); el acuerdo de una pareja puede volverse parte de los límites propios.
 - Reddit: no se encontró contenido útil (solo una pregunta). Las páginas de yvex.de no son fiables (auto-generadas).
-- Conclusión aplicada: principios → límites y no negociables («nace de»); no negociables → límites; límites y no negociables condicionan negociables. Idea opcional: sugerencias de enlaces por IA.
+- Conclusión aplicada: principios → límites y no negociables («nace de»); no negociables → límites; límites y no negociables condicionan negociables. Sugerencias de enlaces por IA: hechas el 2026-12-25 dentro de la revisión (ver PROGRESS); los enlaces existentes no se envían a Groq.
 
 ## Probar migraciones en local (2026-12-23)
 

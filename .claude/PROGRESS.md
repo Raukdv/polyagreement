@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-25 — Enlaces sugeridos por la IA
+
+- Pedido del usuario (opción elegida): que la revisión con IA proponga enlaces entre acuerdos y se acepten o descarten uno por uno. Sin migración: las sugerencias van dentro del resultado de la revisión (`space_reviews.result.links`), con la misma cuota (5 cada 24 h).
+- Prompt v4 (`src/lib/ai/review.ts`): además de los problemas, hasta 12 enlaces `origin` (nace de), `conditions` (condiciona a) o `related`, con un motivo corto; solo conexiones claras, nunca entre duplicados o contradicciones. Guía de categorías según NOTES.md → «Enlaces entre acuerdos».
+- **Privacidad:** a Groq se sigue enviando solo título, detalles y categoría (lo que dicen la página de revisión y la política). Los enlaces que ya existen no se envían: las sugerencias repetidas se quitan después, en el servidor.
+- Validación: solo ids enviados, nunca el mismo acuerdo, cada par una vez, sin pares ya enlazados, tipo válido, máximo 8; si la dirección va al revés según el rango de categorías (principio → no negociable → límite → negociable), se gira.
+- Página de revisión: sección «Enlaces sugeridos» con los dos acuerdos (enlaces a cada uno), la relación, el motivo, «Enlazar» (la acción `addLink` de siempre, con las reglas de RLS) y «Descartar» (guardado solo en este navegador, por revisión, con «Volver a mostrar los descartados»). Si ya están enlazados: «Enlazados». Si la persona no participa en ninguno: nota «Solo quien participa…». `canManageLinks` y `areLinked` pasan a `lib/links.ts` (los usa también la sección de enlaces de cada acuerdo).
+- Groq bloquea las conexiones desde Venezuela (403), así que el prompt real no se pudo probar en local: se probó el parseo con una respuesta simulada (válido, al revés en `origin` y `conditions`, par repetido, par ya enlazado, id desconocido, mismo acuerdo, tipo inválido) y la UI a 390 px (ruta temporal, borrada). tsc, eslint y `next build` correctos.
+- Las revisiones anteriores no tienen enlaces; al cambiar la versión del prompt aparecen como «Hubo cambios» y una nueva revisión los trae.
+
 ## 2026-12-25 — Historial y estado de los acuerdos
 
 - Pedido del usuario: historial de cada acuerdo y estado propuesto / aceptado / en revisión. Decisiones: el estado lo confirman las personas («Estoy de acuerdo»); se guarda todo; quien escribió el acuerdo puede volver a una versión anterior; los acuerdos que ya existían quedan aceptados por quienes están hoy.

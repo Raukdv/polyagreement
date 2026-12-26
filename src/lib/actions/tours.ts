@@ -3,15 +3,15 @@
 import { z } from "zod";
 import { defaultLocale, hasLocale, type Locale } from "@/i18n/config";
 import { requireUser } from "@/lib/dal";
-import { TOUR_IDS } from "@/lib/types";
+import { TOUR_KEYS } from "@/lib/types";
 
-const tourSchema = z.enum(TOUR_IDS);
+const tourSchema = z.string().refine((key) => TOUR_KEYS.includes(key));
 
 function toLocale(value: unknown): Locale {
   return hasLocale(value) ? value : defaultLocale;
 }
 
-/** A section's tutorial was finished or closed; turnOff = "don't show tutorials again". */
+/** A section's tutorial (by its key, see tourKey) was finished or closed; turnOff = "don't show tutorials again". */
 export async function markTourSeen(lang: string, tour: string, turnOff: boolean): Promise<boolean> {
   const parsed = tourSchema.safeParse(tour);
   if (!parsed.success) return false;

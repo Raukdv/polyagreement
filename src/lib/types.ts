@@ -598,8 +598,47 @@ export const TOUR_IDS = [
   "templates",
   "invitations",
   "profile",
+  "round",
+  "safeWords",
 ] as const;
 export type TourId = (typeof TOUR_IDS)[number];
+
+type TourRevision = { key: string; previous: readonly string[]; steps: readonly string[] };
+
+/**
+ * Sections whose tutorial gained steps. Whoever saw an earlier version
+ * (`previous`) gets a short "what's new" with only `steps`, once; everyone else
+ * sees the whole tutorial. The section is then stored as seen under `key`
+ * (letters only, as the database checks). For a later revision, move the
+ * current key to `previous` and pick a new one.
+ */
+export const TOUR_REVISIONS: Partial<Record<TourId, TourRevision>> = {
+  spaces: { key: "spacesTwo", previous: ["spaces"], steps: ["spacesPending"] },
+  space: { key: "spaceTwo", previous: ["space"], steps: ["spaceCategories", "spaceSafeWords", "spaceTools"] },
+  category: {
+    key: "categoryTwo",
+    previous: ["category"],
+    steps: [
+      "agreement",
+      "agreementStatus",
+      "agreementReviewDate",
+      "agreementHistory",
+      "agreementTalk",
+      "agreementLinks",
+      "categoryNew",
+    ],
+  },
+  review: { key: "reviewTwo", previous: ["review"], steps: ["reviewResults"] },
+  profile: { key: "profileTwo", previous: ["profile"], steps: ["profileAvatar", "profilePassword", "profileDelete"] },
+};
+
+/** Where a section's tutorial is stored as seen: its current revision key, or its id. */
+export function tourKey(id: TourId): string {
+  return TOUR_REVISIONS[id]?.key ?? id;
+}
+
+/** Every value that may be stored as seen. */
+export const TOUR_KEYS: string[] = [...TOUR_IDS, ...Object.values(TOUR_REVISIONS).map((r) => r.key)];
 
 /** Tutorials already seen by the signed-in person, and whether they turned them off. */
 export type TourState = { seen: string[]; off: boolean };

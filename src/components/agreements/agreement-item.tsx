@@ -220,14 +220,19 @@ export function AgreementItem({
       )}
       {!editing && (
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <AgreementStatus
-            lang={lang}
-            agreement={agreement}
-            currentUserId={currentUserId}
-            nameOf={nameOf}
-            copy={copy.history}
-          />
-          <AgreementReview lang={lang} agreement={agreement} isAuthor={isAuthor} copy={copy} />
+          {/* empty:hidden: no gap left behind when there is no status or review date. */}
+          <div data-tour="agreementStatus" className="empty:hidden">
+            <AgreementStatus
+              lang={lang}
+              agreement={agreement}
+              currentUserId={currentUserId}
+              nameOf={nameOf}
+              copy={copy.history}
+            />
+          </div>
+          <div data-tour="agreementReviewDate" className="empty:hidden">
+            <AgreementReview lang={lang} agreement={agreement} isAuthor={isAuthor} copy={copy} />
+          </div>
           <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
             {conversation && (
               <Button
@@ -235,6 +240,7 @@ export function AgreementItem({
                 variant="ghost"
                 size="xs"
                 className="text-rb-violet-800"
+                data-tour="agreementTalk"
                 aria-expanded={talkOpen}
                 onClick={() => setTalkOpen((open) => !open)}
               >
@@ -247,6 +253,7 @@ export function AgreementItem({
               variant="ghost"
               size="xs"
               className="text-muted-foreground"
+              data-tour="agreementHistory"
               aria-expanded={historyOpen}
               onClick={() => setHistoryOpen((open) => !open)}
             >

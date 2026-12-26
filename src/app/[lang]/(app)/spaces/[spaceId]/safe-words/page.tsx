@@ -13,6 +13,7 @@ import { deleteSafeWord } from "@/lib/actions/safe-words";
 import { getSession, getSpace } from "@/lib/dal";
 import { SAFE_WORDS_MAX, agreementHref, displayName } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 export default async function SafeWordsPage({ params }: PageProps<"/[lang]/spaces/[spaceId]/safe-words">) {
   const { lang, dict } = await getI18n();
@@ -21,6 +22,7 @@ export default async function SafeWordsPage({ params }: PageProps<"/[lang]/space
     <div className="flex flex-col gap-6">
       <Suspense fallback={<SafeWordsSkeleton />}>
         <SafeWordsView lang={lang} dict={dict} params={params} />
+        <SectionTour id="safeWords" steps={dict.tours.sections.safeWords} />
       </Suspense>
     </div>
   );
@@ -72,7 +74,7 @@ async function SafeWordsView({
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-label={t.title} className="flex flex-col gap-3">
+        <section aria-label={t.title} data-tour="safeWordsList" className="flex flex-col gap-3">
           {words.length === 0 ? (
             <p className="rounded-2xl border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
               {t.empty}
@@ -146,6 +148,7 @@ async function SafeWordsView({
 
         <aside
           id="new-safe-word"
+          data-tour="safeWordsNew"
           aria-labelledby="new-safe-word-title"
           className="scroll-mt-24 rounded-2xl border bg-card p-5 shadow-sm lg:sticky lg:top-20"
         >

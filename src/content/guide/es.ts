@@ -46,6 +46,7 @@ export const es: GuideContent = {
           more: [
             "Cualquier parte puede proponer un cambio, que se aplica cuando todas lo aceptan.",
             "Renegociar es normal: las circunstancias y las personas cambian. Un acuerdo que ya no sirve es una señal para hablar, no un fracaso.",
+            "En la app pueden marcar un Negociable «de prueba» hasta una fecha: al llegar, cada persona confirma si lo mantienen.",
           ],
         },
         {
@@ -94,14 +95,24 @@ export const es: GuideContent = {
           ],
         },
         {
+          title: "Quién está de acuerdo",
+          summary: "Un acuerdo entre varias personas vale cuando todas lo confirman, y vuelve a confirmarse si cambia.",
+          more: [
+            "En PolyAgreement, un acuerdo con varias personas queda «Propuesto» hasta que todas pulsan «Estoy de acuerdo»; entonces pasa a «Aceptado».",
+            "Si alguien cambia el texto, se pide confirmar otra vez: así nadie queda atado a algo que no aceptó.",
+            "El historial guarda cada cambio, quién lo hizo y cuándo, y quien lo escribió puede volver a una versión anterior.",
+          ],
+        },
+        {
           title: "Cómo escribir un buen acuerdo",
           summary: "Concreto, entendido igual por todas las personas y fácil de revisar.",
           more: [
             "Concreto: qué, quién y cuándo. «Pasar tiempo de calidad» es vago; «una cena sin teléfonos cada semana» se puede cumplir.",
             "Explícito: hablado, no supuesto. En un estudio con 566 parejas de hombres, en alrededor de 1 de cada 12 cada miembro describía un acuerdo distinto. En otro, con 434 parejas heterosexuales jóvenes, solo la mitad coincidía en tener un acuerdo explícito de monogamia (más en «La monogamia también se acuerda»).",
             "Con su motivo: anotar por qué existe ayuda a revisarlo más adelante.",
+            "Con lo que necesitas: en Negociables, No negociables y Límites puedes anotar «Qué necesito y cómo», para que se entienda qué hay detrás y cómo cumplirlo.",
             "En positivo cuando se pueda: qué van a hacer, no solo qué está prohibido.",
-            "Revisable: pongan una fecha o un recordatorio para volver a hablarlo.",
+            "Revisable: pongan una fecha de revisión en el acuerdo o un recordatorio para volver a hablarlo.",
           ],
           sources: ["hoff2010", "warren2012"],
         },
@@ -293,7 +304,8 @@ export const es: GuideContent = {
           more: [
             "El Instituto Gottman propone una reunión semanal de alrededor de una hora, con turnos para hablar y para escuchar.",
             "En entornos no monógamos es popular el RADAR de Multiamory: una revisión mensual que repasa lo acordado la vez anterior, fija los temas, los habla, acuerda acciones y termina reconectando.",
-            "En PolyAgreement puedes activar un recordatorio para revisar los acuerdos de cada espacio.",
+            "En PolyAgreement puedes activar un recordatorio, poner fecha de revisión a un acuerdo y hacer un «repaso de acuerdos»: cada persona marca si cada acuerdo sigue sirviendo, hay que hablarlo o ya no aplica.",
+            "Cuando toca hablar de un acuerdo (hay una propuesta abierta o llegó su fecha), la IA puede proponerte preguntas para preparar la conversación.",
           ],
           sources: ["gottmanSotu", "radar"],
         },
@@ -329,6 +341,18 @@ export const es: GuideContent = {
             "Un acuerdo nunca obliga a nada: si cambias de opinión, dilo y vuelvan a negociarlo.",
           ],
           sources: ["ppConsent"],
+        },
+        {
+          title: "Palabras de seguridad",
+          summary: "Una palabra o frase acordada para pausar o parar algo en el momento, sin tener que dar explicaciones.",
+          example: "«Amarillo»: vamos más despacio. «Rojo»: paramos y lo hablamos después, con calma.",
+          more: [
+            "Conviene que sea fácil de recordar y que no salga en una conversación normal, para que nadie dude de qué significa.",
+            "Un sistema muy usado es el semáforo: rojo para parar, amarillo para ir más despacio o revisar, verde para seguir.",
+            "No son solo para la intimidad: también sirven para pausar una discusión que se está desbordando.",
+            "Al oírla, se para sin discutir ni pedir explicaciones; después se habla de qué pasó. Usarla es una forma de ejercer el consentimiento, que se puede retirar en cualquier momento.",
+            "En PolyAgreement pueden guardar las palabras de seguridad del espacio y enlazarlas a los acuerdos en los que aplican.",
+          ],
         },
         {
           title: "Salud sexual",

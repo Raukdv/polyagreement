@@ -23,6 +23,7 @@ export function SafeWordsCard({ lang, spaceId, safeWords, copy }: Props) {
 
   return (
     <article
+      data-tour="spaceSafeWords"
       className={cn(
         "group relative flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm transition md:col-span-2",
         "hover:-translate-y-0.5 hover:shadow-md has-[.stretched-link:focus-visible]:ring-3 has-[.stretched-link:focus-visible]:ring-ring/50",

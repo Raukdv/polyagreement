@@ -1360,6 +1360,8 @@ export const en: Dictionary = {
       progress: "{{current}} of {{total}}",
       close: "Close the tutorial",
       dontShow: "Don't show tutorials again",
+      whatsNewTitle: "What's new in this section",
+      whatsNewText: "We only show you what's new. The (?) button at the top replays the whole tutorial.",
     },
     settings: {
       title: "Tutorials",
@@ -1384,6 +1386,10 @@ export const en: Dictionary = {
         spacesInvites: {
           title: "Invitations",
           text: "When someone invites you to their space, you'll see it here and in the bell. Nobody joins a space without accepting.",
+        },
+        spacesPending: {
+          title: "Waiting for you",
+          text: "What waits for your answer across your spaces: agreements to confirm, proposals to vote on, review dates, open check-ins and new notes.",
         },
         spacesList: {
           title: "Your spaces",
@@ -1427,15 +1433,19 @@ export const en: Dictionary = {
         },
         spaceSearch: {
           title: "Search and filter",
-          text: "Find an agreement by its words (also in details and notes), by person, by status or by value. Clear the search to get the categories back.",
+          text: "Find an agreement by its words (also in details, “What I need and how” and notes), by person, by status (for example, “I need to confirm” or “To review”) or by value. Clear the search to get the categories back.",
         },
         spaceCategories: {
           title: "The 4 categories",
-          text: "Principles (the values of the whole space), Negotiables (changed by proposal), Non-negotiables and Boundaries. Open one to read and create agreements.",
+          text: "Principles (the values of the whole space), Negotiables (changed by proposal), Non-negotiables and Boundaries. Open one to read and create agreements. The colored badges tell you what's on you: agreements to confirm, to review or proposals to vote on.",
+        },
+        spaceSafeWords: {
+          title: "Safe words",
+          text: "Words or phrases you agree on to pause or stop something in time. Add them here and link them from Negotiables, Non-negotiables and Boundaries.",
         },
         spaceTools: {
           title: "Tools",
-          text: "Negotiated (the history of accepted changes), Values, Relationship map, Links between agreements, AI review and Templates.",
+          text: "Negotiated (the history of accepted changes), Agreement check-in (go over together whether each agreement still works), Values, Relationship map, Links between agreements, AI review and Templates.",
         },
         spacePeople: {
           title: "People",
@@ -1465,7 +1475,23 @@ export const en: Dictionary = {
         },
         agreement: {
           title: "An agreement",
-          text: "Title and details. Whoever wrote it can edit it (pencil) or delete it.",
+          text: "Title and details; on Negotiables, Non-negotiables and Boundaries, also “What I need and how”. Long texts open with “Show more”. Whoever wrote it can edit it (pencil) or delete it.",
+        },
+        agreementStatus: {
+          title: "Status",
+          text: "“Proposed” until everyone involved presses “I agree”; then it is “Accepted”. If the text changes, everyone confirms again. “In review” means a change proposal is open.",
+        },
+        agreementReviewDate: {
+          title: "Review date",
+          text: "Whoever wrote it can set a date to look at it again and, on Negotiables, mark it as a trial. On that date a notice arrives and everyone confirms again.",
+        },
+        agreementHistory: {
+          title: "History",
+          text: "Every change to the agreement: who did what and when, with before and after. Whoever wrote it can go back to an earlier version.",
+        },
+        agreementTalk: {
+          title: "Prepare the conversation",
+          text: "When a proposal is open or the review date arrived, the AI suggests questions to talk it over. Only you see them.",
         },
         agreementNegotiation: {
           title: "Propose a change",
@@ -1485,7 +1511,7 @@ export const en: Dictionary = {
         },
         agreementLinks: {
           title: "Links",
-          text: "Relate this agreement to others: “comes from”, “conditions”…",
+          text: "Relate this agreement to others (“comes from”, “conditions”…) and, on Negotiables, Non-negotiables and Boundaries, to the space's safe words (you can pick several at once).",
         },
         agreementNotes: {
           title: "Notes",
@@ -1493,7 +1519,7 @@ export const en: Dictionary = {
         },
         categoryNew: {
           title: "New agreement",
-          text: "Write a clear title and, if needed, the details. Depending on the category, you also pick the people involved and who sees it.",
+          text: "Write a clear title and, if needed, the details and “What I need and how”. Depending on the category, you also pick the people involved, who sees it and a review date (or a trial, on Negotiables).",
         },
       },
       negotiated: {
@@ -1605,7 +1631,7 @@ export const en: Dictionary = {
         },
         reviewResults: {
           title: "Results",
-          text: "Suggestions grouped by type. On some you can press “Fix this agreement” and then “Apply”.",
+          text: "Suggestions grouped by type. On some you can press “Fix this agreement” and then “Apply”. Under “Suggested links”, the AI proposes connections between agreements: “Link” or “Dismiss”.",
         },
       },
       templates: {
@@ -1651,11 +1677,55 @@ export const en: Dictionary = {
         },
         profilePassword: {
           title: "Password",
-          text: "Change your password whenever you like.",
+          text: "Change your password whenever you like. If you signed in with Google, create one here to also sign in with your email.",
         },
         profileTours: {
           title: "Tutorials",
           text: "Turn every tutorial back on, or turn them off.",
+        },
+        profileDelete: {
+          title: "Delete your account",
+          text: "Deletes your account and everything you wrote. Before that, it explains what happens to your spaces and asks you to confirm.",
+        },
+      },
+      round: {
+        intro: {
+          title: "Agreement check-in",
+          text: "Each person goes over the agreements they are in, one by one, and says whether they still work. Nothing changes on its own: the summary shows what to talk about.",
+        },
+        roundStart: {
+          title: "Start a check-in",
+          text: "Anyone in the space can start one, and the others get a notice. There is one open check-in at a time.",
+        },
+        roundStatus: {
+          title: "Open check-in",
+          text: "Who started it and when. It ends by itself when everyone answers; the person who started it or the space's creator can also close it.",
+        },
+        roundStepper: {
+          title: "Your answers",
+          text: "Your agreements, one at a time: “Still works”, “Needs a talk” or “No longer applies”, with a comment if you like.",
+        },
+        roundSummary: {
+          title: "Summary",
+          text: "Everyone's answers, with names, grouped by agreement, with shortcuts to propose a change or edit.",
+        },
+        roundPast: {
+          title: "Past check-ins",
+          text: "Closed check-ins are kept so you can compare.",
+        },
+      },
+      safeWords: {
+        intro: {
+          title: "Safe words",
+          text: "Short words or phrases the space agrees on to pause or stop something in time, without having to explain.",
+        },
+        safeWordsList: {
+          title: "The space's words",
+          text: "Each one with what it means, who added it and which agreements use it. Whoever wrote it edits it; whoever wrote it or the space's creator can delete it.",
+        },
+        safeWordsNew: {
+          title: "Add one",
+          text: "Anyone in the space can add one (up to 20). Then link it from “Links” on a Negotiable, Non-negotiable or Boundary.",
         },
       },
     },

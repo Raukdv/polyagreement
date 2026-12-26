@@ -6,7 +6,7 @@ import { CircleHelp } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { markTourSeen, setToursEnabled } from "@/lib/actions/tours";
-import type { TourId, TourState } from "@/lib/types";
+import { TOUR_REVISIONS, tourKey, type TourId, type TourState } from "@/lib/types";
 
 /** One step's copy. Keys starting with "intro" or "done" are not tied to an element. */
 export type TourStep = { title: string; text: string };
@@ -20,6 +20,8 @@ export type TourUiCopy = {
   progress: string;
   close: string;
   dontShow: string;
+  whatsNewTitle: string;
+  whatsNewText: string;
 };
 
 type Section = { id: TourId; steps: TourSteps };
@@ -48,17 +50,33 @@ function isFloating(key: string) {
   return key.startsWith("intro") || key.startsWith("done");
 }
 
-/** Steps whose element is on screen now; the rest are skipped (empty lists, other roles). */
+/** The step for one element, if it is on screen now (empty lists and other roles skip it). */
+function elementStep(key: string, copy: TourStep): DriveStep[] {
+  const element = document.querySelector(`[data-tour="${key}"]`);
+  if (!element) return [];
+  const rect = element.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return [];
+  return [{ element, popover: { title: copy.title, description: copy.text } }];
+}
+
+/** The whole tutorial of a section. */
 function buildSteps(steps: TourSteps): DriveStep[] {
-  return Object.entries(steps).flatMap(([key, copy]): DriveStep[] => {
-    const popover = { title: copy.title, description: copy.text };
-    if (isFloating(key)) return [{ popover }];
-    const element = document.querySelector(`[data-tour="${key}"]`);
-    if (!element) return [];
-    const rect = element.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return [];
-    return [{ element, popover }];
-  });
+  return Object.entries(steps).flatMap(([key, copy]): DriveStep[] =>
+    isFloating(key) ? [{ popover: { title: copy.title, description: copy.text } }] : elementStep(key, copy),
+  );
+}
+
+/** "What's new": an opening note and only the new steps; nothing if none is on screen. */
+function buildNewSteps(steps: TourSteps, keys: readonly string[], copy: TourUiCopy): DriveStep[] {
+  const found = keys.flatMap((key) => (steps[key] ? elementStep(key, steps[key]) : []));
+  if (found.length === 0) return [];
+  return [{ popover: { title: copy.whatsNewTitle, description: copy.whatsNewText } }, ...found];
+}
+
+/** What starts on its own: the whole tutorial, only what's new, or nothing. */
+function autoMode(id: TourId, seen: string[]): "full" | "new" | null {
+  if (seen.includes(tourKey(id))) return null;
+  return TOUR_REVISIONS[id]?.previous.some((key) => seen.includes(key)) ? "new" : "full";
 }
 
 export function TourProvider({ lang, copy, children }: { lang: string; copy: TourUiCopy; children: React.ReactNode }) {
@@ -80,11 +98,15 @@ export function TourProvider({ lang, copy, children }: { lang: string; copy: Tou
   }, []);
 
   const run = useCallback(
-    async (section: Section) => {
+    async (section: Section, mode: "full" | "new" = "full") => {
       driverRef.current?.destroy();
       const { driver } = await import("driver.js");
-      const steps = buildSteps(section.steps);
+      const revision = TOUR_REVISIONS[section.id];
+      const steps =
+        mode === "new" && revision ? buildNewSteps(section.steps, revision.steps, copy) : buildSteps(section.steps);
+      // Nothing new on screen yet (for example, a list still empty): try again on a later visit.
       if (steps.length === 0) return;
+      const key = tourKey(section.id);
 
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       let dontShow = false;
@@ -120,11 +142,9 @@ export function TourProvider({ lang, copy, children }: { lang: string; copy: Tou
         onDestroyed: () => {
           if (driverRef.current === instance) driverRef.current = null;
           const turnOff = dontShow;
-          setState((s) =>
-            s ? { seen: s.seen.includes(section.id) ? s.seen : [...s.seen, section.id], off: s.off || turnOff } : s,
-          );
+          setState((s) => (s ? { seen: s.seen.includes(key) ? s.seen : [...s.seen, key], off: s.off || turnOff } : s));
           // Best effort: if saving fails, it simply starts again on a later visit.
-          markTourSeen(lang, section.id, turnOff).catch(() => {});
+          markTourSeen(lang, key, turnOff).catch(() => {});
         },
       });
       driverRef.current = instance;
@@ -133,15 +153,17 @@ export function TourProvider({ lang, copy, children }: { lang: string; copy: Tou
     [copy, lang],
   );
 
-  // A section seen for the first time starts its tutorial on its own.
+  // A section seen for the first time starts its tutorial on its own; one seen
+  // in an earlier version shows only what's new.
   useEffect(() => {
     if (!state || state.off || !current) return;
-    if (state.seen.includes(current.id) || autoStarted.current.has(current.id)) return;
+    const mode = autoMode(current.id, state.seen);
+    if (!mode || autoStarted.current.has(current.id)) return;
     const section = current;
     const timer = window.setTimeout(() => {
       if (driverRef.current?.isActive()) return;
       autoStarted.current.add(section.id);
-      void run(section);
+      void run(section, mode);
     }, AUTO_START_DELAY);
     return () => window.clearTimeout(timer);
   }, [state, current, run]);

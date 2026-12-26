@@ -46,6 +46,7 @@ export const en: GuideContent = {
           more: [
             "Anyone involved can propose a change, which applies once everyone accepts it.",
             "Renegotiating is normal: circumstances and people change. An agreement that no longer works is a cue to talk, not a failure.",
+            "In the app you can mark a Negotiable as a trial until a date: when it arrives, each person confirms whether to keep it.",
           ],
         },
         {
@@ -94,14 +95,24 @@ export const en: GuideContent = {
           ],
         },
         {
+          title: "Who agrees",
+          summary: "An agreement between several people holds once all of them confirm it, and is confirmed again if it changes.",
+          more: [
+            "In PolyAgreement, an agreement with several people stays “Proposed” until all of them press “I agree”; then it becomes “Accepted”.",
+            "If someone changes the text, everyone confirms again: nobody stays bound to something they did not accept.",
+            "The history keeps every change, who made it and when, and whoever wrote the agreement can go back to an earlier version.",
+          ],
+        },
+        {
           title: "How to write a good agreement",
           summary: "Specific, understood the same way by everyone, and easy to review.",
           more: [
             "Specific: what, who and when. “Spend quality time” is vague; “one phone-free dinner a week” can be kept.",
             "Explicit: talked through, not assumed. In a study of 566 male couples, in about 1 in 12 the two partners described different agreements. In another, of 434 young heterosexual couples, only half agreed that they had an explicit monogamy agreement (more under “Monogamy is an agreement too”).",
             "With its reason: writing down why it exists makes it easier to review later.",
+            "With what you need: on Negotiables, Non-negotiables and Boundaries you can write “What I need and how”, so what's behind it and how to keep it are clear.",
             "Positive where possible: what you will do, not only what is forbidden.",
-            "Reviewable: set a date or a reminder to talk about it again.",
+            "Reviewable: set a review date on the agreement or a reminder to talk about it again.",
           ],
           sources: ["hoff2010", "warren2012"],
         },
@@ -293,7 +304,8 @@ export const en: GuideContent = {
           more: [
             "The Gottman Institute suggests a weekly meeting of about an hour, taking turns to speak and to listen.",
             "In non-monogamous circles Multiamory's RADAR is popular: a monthly check-in that reviews what you agreed last time, sets the topics, discusses them, agrees on actions and ends by reconnecting.",
-            "In PolyAgreement you can turn on a reminder to review the agreements of each space.",
+            "In PolyAgreement you can turn on a reminder, set a review date on an agreement and run an “agreement check-in”: each person marks whether each agreement still works, needs a talk or no longer applies.",
+            "When an agreement needs talking about (a proposal is open or its date arrived), the AI can suggest questions to prepare the conversation.",
           ],
           sources: ["gottmanSotu", "radar"],
         },
@@ -329,6 +341,18 @@ export const en: GuideContent = {
             "An agreement never obliges anyone: if you change your mind, say so and renegotiate.",
           ],
           sources: ["ppConsent"],
+        },
+        {
+          title: "Safe words",
+          summary: "A word or phrase you agree on to pause or stop something in the moment, without having to explain.",
+          example: "“Yellow”: let's slow down. “Red”: we stop and talk about it later, calmly.",
+          more: [
+            "Pick one that is easy to remember and doesn't come up in normal conversation, so nobody doubts what it means.",
+            "A widely used system is the traffic light: red to stop, yellow to slow down or check in, green to carry on.",
+            "They are not only for intimacy: they also help pause an argument that is getting out of hand.",
+            "When someone says it, you stop without arguing or asking for reasons, and talk about what happened afterwards. Using it is a way of exercising consent, which can be withdrawn at any time.",
+            "In PolyAgreement you can keep the space's safe words and link them to the agreements they apply to.",
+          ],
         },
         {
           title: "Sexual health",

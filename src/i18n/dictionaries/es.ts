@@ -1360,6 +1360,8 @@ export const es = {
       progress: "{{current}} de {{total}}",
       close: "Cerrar el tutorial",
       dontShow: "No mostrar más tutoriales",
+      whatsNewTitle: "Novedades en esta sección",
+      whatsNewText: "Te mostramos solo lo nuevo. El botón (?) de arriba repite el tutorial completo.",
     },
     settings: {
       title: "Tutoriales",
@@ -1384,6 +1386,10 @@ export const es = {
         spacesInvites: {
           title: "Invitaciones",
           text: "Si alguien te invita a su espacio, lo verás aquí y en la campana. Nadie entra en un espacio sin aceptar.",
+        },
+        spacesPending: {
+          title: "Pendiente para ti",
+          text: "Lo que espera tu respuesta en todos tus espacios: acuerdos por confirmar, propuestas por votar, fechas de revisión, repasos abiertos y notas nuevas.",
         },
         spacesList: {
           title: "Tus espacios",
@@ -1427,15 +1433,19 @@ export const es = {
         },
         spaceSearch: {
           title: "Buscar y filtrar",
-          text: "Encuentra un acuerdo por sus palabras (también en detalles y notas), por persona, por estado o por valor. Al borrar la búsqueda vuelven las categorías.",
+          text: "Encuentra un acuerdo por sus palabras (también en detalles, «Qué necesito y cómo» y notas), por persona, por estado (por ejemplo, «Me falta confirmar» o «Para revisar») o por valor. Al borrar la búsqueda vuelven las categorías.",
         },
         spaceCategories: {
           title: "Las 4 categorías",
-          text: "Principios (los valores de todo el espacio), Negociables (se cambian por propuesta), No negociables y Límites. Abre una para ver y crear acuerdos.",
+          text: "Principios (los valores de todo el espacio), Negociables (se cambian por propuesta), No negociables y Límites. Abre una para ver y crear acuerdos. Los avisos de color te dicen qué te toca: acuerdos por confirmar, para revisar o propuestas por votar.",
+        },
+        spaceSafeWords: {
+          title: "Palabras de seguridad",
+          text: "Palabras o frases que acuerdan para pausar o parar algo a tiempo. Agrégalas aquí y enlázalas desde los Negociables, No negociables y Límites.",
         },
         spaceTools: {
           title: "Herramientas",
-          text: "Negociados (el historial de cambios aceptados), Valores, Mapa de relaciones, Relaciones entre acuerdos, Revisión con IA y Plantillas.",
+          text: "Negociados (el historial de cambios aceptados), Repaso de acuerdos (revisan juntas si cada acuerdo sigue sirviendo), Valores, Mapa de relaciones, Relaciones entre acuerdos, Revisión con IA y Plantillas.",
         },
         spacePeople: {
           title: "Personas",
@@ -1465,7 +1475,23 @@ export const es = {
         },
         agreement: {
           title: "Un acuerdo",
-          text: "Título y detalle. Quien lo escribió puede editarlo (lápiz) o borrarlo.",
+          text: "Título y detalles; en Negociables, No negociables y Límites, también «Qué necesito y cómo». Los textos largos se abren con «Ver más». Quien lo escribió puede editarlo (lápiz) o borrarlo.",
+        },
+        agreementStatus: {
+          title: "Estado",
+          text: "«Propuesto» hasta que todas las personas involucradas pulsan «Estoy de acuerdo»; entonces queda «Aceptado». Si el texto cambia, se pide confirmar otra vez. «En revisión» indica una propuesta de cambio abierta.",
+        },
+        agreementReviewDate: {
+          title: "Fecha de revisión",
+          text: "Quien lo escribió puede poner una fecha para revisarlo y, en los Negociables, marcarlo «de prueba». Al llegar la fecha llega un aviso y se vuelve a pedir confirmación.",
+        },
+        agreementHistory: {
+          title: "Historial",
+          text: "Cada cambio del acuerdo: quién hizo qué y cuándo, con el antes y el después. Quien lo escribió puede volver a una versión anterior.",
+        },
+        agreementTalk: {
+          title: "Preparar la conversación",
+          text: "Cuando hay una propuesta abierta o llegó la fecha de revisión, la IA propone preguntas para hablarlo. Solo las ves tú.",
         },
         agreementNegotiation: {
           title: "Proponer un cambio",
@@ -1484,8 +1510,8 @@ export const es = {
           text: "Marca a qué personas externas (sin cuenta) afecta el acuerdo. Es solo informativo.",
         },
         agreementLinks: {
-          title: "Enlaces",
-          text: "Relaciona este acuerdo con otros: «nace de», «condiciona a»…",
+          title: "Relaciones",
+          text: "Relaciona este acuerdo con otros («nace de», «condiciona a»…) y, en Negociables, No negociables y Límites, con las palabras de seguridad del espacio (puedes elegir varias a la vez).",
         },
         agreementNotes: {
           title: "Notas",
@@ -1493,7 +1519,7 @@ export const es = {
         },
         categoryNew: {
           title: "Nuevo acuerdo",
-          text: "Escribe un título claro y, si hace falta, el detalle. Según la categoría, eliges también las personas involucradas y quién lo ve.",
+          text: "Escribe un título claro y, si hace falta, los detalles y «Qué necesito y cómo». Según la categoría, eliges también las personas involucradas, quién lo ve y una fecha de revisión (o «de prueba» en los Negociables).",
         },
       },
       negotiated: {
@@ -1605,7 +1631,7 @@ export const es = {
         },
         reviewResults: {
           title: "Resultados",
-          text: "Sugerencias agrupadas por tipo. En algunas puedes presionar «Corregir este acuerdo» y luego «Aplicar».",
+          text: "Sugerencias agrupadas por tipo. En algunas puedes presionar «Corregir este acuerdo» y luego «Aplicar». En «Enlaces sugeridos», la IA propone relaciones entre acuerdos: «Enlazar» o «Descartar».",
         },
       },
       templates: {
@@ -1651,11 +1677,55 @@ export const es = {
         },
         profilePassword: {
           title: "Contraseña",
-          text: "Cambia tu contraseña cuando quieras.",
+          text: "Cambia tu contraseña cuando quieras. Si entraste con Google, aquí puedes crear una para entrar también con tu correo.",
         },
         profileTours: {
           title: "Tutoriales",
           text: "Vuelve a activar todos los tutoriales o desactívalos.",
+        },
+        profileDelete: {
+          title: "Eliminar tu cuenta",
+          text: "Borra tu cuenta y todo lo que escribiste. Antes de hacerlo se te explica qué pasa con tus espacios y se pide confirmar.",
+        },
+      },
+      round: {
+        intro: {
+          title: "Repaso de acuerdos",
+          text: "Cada persona revisa, uno por uno, los acuerdos en los que participa y dice si siguen sirviendo. Nada cambia solo: el resumen muestra de qué hablar.",
+        },
+        roundStart: {
+          title: "Empezar un repaso",
+          text: "Cualquier persona del espacio puede empezarlo, y las demás reciben un aviso. Hay un repaso abierto a la vez.",
+        },
+        roundStatus: {
+          title: "Repaso abierto",
+          text: "Quién lo empezó y cuándo. Se cierra solo cuando todas responden; también lo puede cerrar quien lo empezó o quien creó el espacio.",
+        },
+        roundStepper: {
+          title: "Tus respuestas",
+          text: "Tus acuerdos, de a uno: «Sigue sirviendo», «Hay que hablarlo» o «Ya no aplica», con un comentario si quieres.",
+        },
+        roundSummary: {
+          title: "Resumen",
+          text: "Las respuestas de todas, con nombre, agrupadas por acuerdo, con atajos para proponer un cambio o editar.",
+        },
+        roundPast: {
+          title: "Repasos anteriores",
+          text: "Los repasos cerrados quedan guardados para comparar.",
+        },
+      },
+      safeWords: {
+        intro: {
+          title: "Palabras de seguridad",
+          text: "Palabras o frases cortas que el espacio acuerda para pausar o parar algo a tiempo, sin tener que dar explicaciones.",
+        },
+        safeWordsList: {
+          title: "Las palabras del espacio",
+          text: "Cada una con lo que significa, quién la agregó y en qué acuerdos se usa. Quien la escribió la edita; quien la escribió o quien creó el espacio puede borrarla.",
+        },
+        safeWordsNew: {
+          title: "Agregar una",
+          text: "Cualquier persona del espacio puede agregar una (hasta 20). Después, enlázala desde «Relaciones» en un Negociable, No negociable o Límite.",
         },
       },
     },

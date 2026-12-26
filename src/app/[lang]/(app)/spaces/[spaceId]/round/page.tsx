@@ -19,6 +19,7 @@ import {
   type SpaceRound,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { SectionTour } from "@/components/tours/tour-provider";
 
 export default async function RoundPage({ params }: PageProps<"/[lang]/spaces/[spaceId]/round">) {
   const { lang, dict } = await getI18n();
@@ -27,6 +28,7 @@ export default async function RoundPage({ params }: PageProps<"/[lang]/spaces/[s
     <div className="flex flex-col gap-6">
       <Suspense fallback={<RoundSkeleton />}>
         <RoundView lang={lang} dict={dict} params={params} />
+        <SectionTour id="round" steps={dict.tours.sections.round} />
       </Suspense>
     </div>
   );
@@ -87,7 +89,10 @@ async function RoundView({
 
       {open ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rb-teal-200 bg-rb-teal-50 px-4 py-3">
+          <div
+            data-tour="roundStatus"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rb-teal-200 bg-rb-teal-50 px-4 py-3"
+          >
             <p className="text-sm">
               {t.startedBy.replace("{name}", nameOf(open.startedBy)).replace("{date}", date.format(new Date(open.startedAt)))}
             </p>
@@ -102,21 +107,23 @@ async function RoundView({
               />
             )}
           </div>
-          <MyStep lang={lang} round={open} ordered={ordered} memberIds={memberIds} userId={userId} categoryLabels={categoryLabels} dict={dict} />
-          <section className="flex flex-col gap-3">
+          <div data-tour="roundStepper">
+            <MyStep lang={lang} round={open} ordered={ordered} memberIds={memberIds} userId={userId} categoryLabels={categoryLabels} dict={dict} />
+          </div>
+          <section data-tour="roundSummary" className="flex flex-col gap-3">
             <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{t.summarySoFar}</h2>
             <RoundSummary round={open} {...summaryProps} />
           </section>
         </>
       ) : (
-        <section className="flex flex-col items-start gap-3 rounded-2xl border bg-card p-4 shadow-sm">
+        <section data-tour="roundStart" className="flex flex-col items-start gap-3 rounded-2xl border bg-card p-4 shadow-sm">
           <p className="text-sm text-muted-foreground">{space.agreements.length === 0 ? t.emptyError : t.startHint}</p>
           <StartRoundForm lang={lang} spaceId={space.id} label={t.start} disabled={space.agreements.length === 0} />
         </section>
       )}
 
       {rounds.closed.length > 0 && (
-        <section className="flex flex-col gap-3">
+        <section data-tour="roundPast" className="flex flex-col gap-3">
           <h2 className="text-sm font-medium tracking-wide text-muted-foreground uppercase">{t.past}</h2>
           {rounds.closed.map((round, i) => (
             <details key={round.id} open={i === 0 && !open} className="group rounded-2xl border bg-card p-4 shadow-sm">

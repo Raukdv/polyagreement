@@ -38,6 +38,7 @@ export function PendingPanel({ lang, pending, copy }: { lang: Locale; pending: P
   return (
     <section
       aria-labelledby="pending-title"
+      data-tour="spacesPending"
       className="flex flex-col gap-3 rounded-2xl border border-rb-yellow-200 bg-card p-4 shadow-sm"
     >
       <header className="flex items-center gap-3">

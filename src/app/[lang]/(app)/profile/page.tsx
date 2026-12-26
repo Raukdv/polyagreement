@@ -66,7 +66,9 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         />
       </div>
       <ToursSettings copy={dict.tours.settings} error={dict.errors.generic} />
-      <DeleteAccount lang={lang} copy={dict.profile.deleteAccount} cancelLabel={dict.common.cancel} />
+      <div data-tour="profileDelete">
+        <DeleteAccount lang={lang} copy={dict.profile.deleteAccount} cancelLabel={dict.common.cancel} />
+      </div>
     </div>
   );
 }

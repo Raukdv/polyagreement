@@ -2,6 +2,24 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Fecha de revisión y acuerdos de prueba
+
+- Idea 3 de la lista nueva. Decisiones del usuario: al llegar la fecha se vuelve a pedir confirmación; aviso solo en la campana (sin correo, sin tocar la Privacidad); fecha en todas las categorías y «de prueba» solo en Negociables; la fecha la pone, cambia o quita quien escribió el acuerdo.
+- Migración `20270117000000_review_dates.sql` (pendiente de aplicar en producción):
+  - `agreements`: `review_on date`, `is_trial`, `review_pending` (este último solo lo cambia la base de datos). Índice para el trabajo diario.
+  - `guard_agreement_review` (security definer): fecha entre hoy y 2 años; cambiar la fecha quita la marca «Para revisar»; «de prueba» se apaga fuera de Negociables o sin fecha.
+  - Historial: `review_set`, `review_cleared`, `review_due`, `reviewed` (con fecha y si es prueba). Avisos: `review_set`, `review_cleared`, `review_due` a quienes ven el acuerdo (principios: todo el espacio; resto: autor + involucrados).
+  - `run_due_reviews()` en pg_cron `polyagreement-daily-reviews` (13:00 UTC): marca «Para revisar», borra las confirmaciones si hay 2+ personas (vuelve a Propuesto) y avisa. Al confirmar todas, la revisión queda hecha y se quita la fecha.
+  - `mark_agreement_reviewed()`: para principios y acuerdos de una sola persona, quien lo escribió lo marca como revisado.
+  - Probado en Postgres local: 12 comprobaciones (fechas fuera de rango, escritura directa de la marca, no autor, trabajo diario dos veces, confirmaciones, marcar, quitar fecha, permisos).
+- App:
+  - Formulario de acuerdo nuevo: «Fecha de revisión» (sin fecha, 1/3/6 meses, 1 año, otra fecha) y «Es de prueba» en Negociables.
+  - En cada acuerdo: etiqueta «Revisar el…», «De prueba hasta el…» o «Para revisar» / «Terminó la prueba»; para quien lo escribió abre un editor (guardar, quitar fecha) y, si toca, «Marcar como revisado».
+  - Tarjeta de categoría: «N para revisar» y marca en la lista. Búsqueda: filtro «Para revisar». «Pendiente para ti»: grupo «Toca revisar» (acuerdos propios sin confirmaciones). Campana e historial con fecha. PDF: línea con la fecha o «Para revisar».
+- `database.types.ts` editado a mano esta vez (columnas nuevas y `mark_agreement_reviewed`): regenerarlo con la CLI la próxima vez que haya token.
+- Producción: migración aplicada (2026-12-26). La primera aplicación dejó `guard_agreement_review` sin `security definer` (copia anterior a la corrección), lo que bloqueaba crear o editar acuerdos; se corrigió con `alter function … security definer` y se verificó (nadie había editado en ese rato). Lección: tras aplicar, comprobar siempre `prosecdef` de las funciones de trigger.
+- Verificado: tsc, eslint, `next build`; vista previa temporal a 390 y 1280 px (etiquetas, editor con «Otra fecha» min mañana / máx +729 días, opción «En 3 meses», casilla de prueba solo en Negociables). Ruta temporal borrada.
+
 ## 2026-12-26 — Búsqueda y filtros en el espacio
 
 - Idea 2 de la lista nueva (la eligió el usuario). Sin migración: filtra en el navegador lo que `getSpace` ya trae con la sesión (RLS), así que no muestra nada que la persona no pudiera ver.

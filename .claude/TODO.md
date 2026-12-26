@@ -62,6 +62,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 
 ## Ideas nuevas (propuestas 2026-12-26; el usuario eligió empezar por la 1)
 
+- [x] **PDF al día** (2026-12-26, a pedido del usuario): estado de cada acuerdo con quién confirmó y quién falta, valores y posturas en los principios, resumen por estado. Sin migración. Falta push y descargar uno real en producción.
 - [x] **Página del espacio más ordenada** (2026-12-26, a pedido del usuario): tarjetas de categoría con un solo enlace, títulos en 2 líneas, «+ Nuevo acuerdo» y aviso «N por confirmar»; herramientas compactas; recordatorio plegado; títulos de sección. Sin migración. Falta push y verlo en producción.
 
 1. [x] **«Pendiente para ti»**: panel al entrar con los acuerdos que esperan mi «Estoy de acuerdo», las propuestas que esperan mi voto y las notas nuevas. Sin migración. **Desplegado (2026-12-26, `e149d7a`)**. En producción nadie tiene pendientes hoy (4 acuerdos con 2+ personas, todos confirmados; 0 propuestas abiertas; 0 notas sin leer), así que el panel no se ve. Falta prueba del usuario con dos cuentas: editar un acuerdo compartido, agregar una nota o proponer un cambio con A y entrar con B en `/spaces`.

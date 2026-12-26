@@ -2,6 +2,15 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — PDF al día con estado, valores y posturas
+
+- Pedido del usuario: «ajusta el PDF para que vaya acorde con lo nuevo». El PDF (`src/lib/pdf/space-pdf.tsx`) no se tocaba desde la visibilidad; le faltaban el estado del historial y los valores de los principios.
+- Cada acuerdo con 2 o más personas lleva una pastilla de estado con los colores de la app (Propuesto amarillo, Aceptado verde, En revisión azul) y una línea: «2 de 3 · Confirmaron: … · Falta: …», «Confirmaron: …» o «Hay una propuesta de cambio abierta.». Principios y acuerdos de una sola persona, sin estado (igual que en la app).
+- Principios: «Valores: …» (catálogo traducido o etiqueta propia del espacio) y bloque «Posturas» con el nombre, la postura en su color (verde, amarillo o rojo) y el comentario entre comillas; «Sin postura: …» con los miembros que faltan. Solo si al menos una persona marcó postura.
+- Resumen de la portada: filas por estado (Aceptado, Propuesto, En revisión) bajo «Estado», si hay alguno.
+- Diccionario: `pdf.status`, `pdf.confirmedBy` (es/en); el resto reutiliza `history.*` y `values.*`.
+- Verificado: tsc, eslint, `next build`; PDF de prueba es/en con datos falsos (ruta temporal, ya borrada) revisado página por página.
+
 ## 2026-12-26 — Página del espacio más ordenada
 
 - Pedido del usuario (captura de la página de un espacio: «¿se puede mejorar el UI/UX?»). Aplicadas las 4 mejoras propuestas. Sin migración.

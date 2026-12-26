@@ -379,6 +379,25 @@ export const es = {
     externalsOne: "1 persona externa",
     externalsCount: "{n} personas externas",
   },
+  search: {
+    label: "Buscar en este espacio",
+    placeholder: "Buscar en títulos, detalles y notas",
+    person: "Persona",
+    personAll: "Todas las personas",
+    membersGroup: "Miembros",
+    externalsGroup: "Personas externas",
+    status: "Estado",
+    statusAll: "Todos los estados",
+    mine: "Me falta confirmar",
+    value: "Valor",
+    valueAll: "Todos los valores",
+    resultsLabel: "Resultados de la búsqueda",
+    results: "{count} acuerdos",
+    resultsOne: "1 acuerdo",
+    none: "Ningún acuerdo coincide. Prueba con otras palabras o quita algún filtro.",
+    clear: "Limpiar",
+    inNote: "En una nota",
+  },
   pending: {
     title: "Pendiente para ti",
     hint: "Lo que espera tu respuesta en tus espacios.",
@@ -1190,6 +1209,10 @@ export const es = {
         spaceHeader: {
           title: "Datos del espacio",
           text: "Nombre, tipo y etiquetas. Desde aquí se descarga el PDF con todos los acuerdos y, si creaste el espacio, se edita.",
+        },
+        spaceSearch: {
+          title: "Buscar y filtrar",
+          text: "Encuentra un acuerdo por sus palabras (también en detalles y notas), por persona, por estado o por valor. Al borrar la búsqueda vuelven las categorías.",
         },
         spaceCategories: {
           title: "Las 4 categorías",

@@ -10,7 +10,8 @@ import { confirmAgreement } from "@/lib/actions/history";
 import { agreementParties, agreementStatus, initialActionState, type Agreement } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const TONES = {
+/** Badge colour and icon of each status (also used by the space search). */
+export const STATUS_TONES = {
   proposed: { icon: Hourglass, className: "bg-rb-yellow-100 text-rb-yellow-800" },
   accepted: { icon: BadgeCheck, className: "bg-rb-green-100 text-rb-green-800" },
   review: { icon: Scale, className: "bg-rb-blue-100 text-rb-blue-800" },
@@ -43,7 +44,7 @@ export function AgreementStatus({ lang, agreement, currentUserId, nameOf, copy }
   const canConfirm = status === "proposed" && missing.includes(currentUserId);
   // The button already speaks for the current person.
   const others = missing.filter((id) => id !== currentUserId);
-  const { icon: Icon, className } = TONES[status];
+  const { icon: Icon, className } = STATUS_TONES[status];
 
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">

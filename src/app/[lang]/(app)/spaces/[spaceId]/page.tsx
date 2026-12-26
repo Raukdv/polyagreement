@@ -6,13 +6,21 @@ import { CategoryCard } from "@/components/agreements/category-card";
 import { PeopleSummary } from "@/components/people/people-summary";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
+import { SpaceSearch, type SearchItem, type SearchOption } from "@/components/spaces/space-search";
 import { SpaceTools } from "@/components/spaces/space-tools";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { getSession, getSpace, getMyReminder, getNegotiationLog } from "@/lib/dal";
-import { AGREEMENT_CATEGORIES } from "@/lib/types";
+import {
+  AGREEMENT_CATEGORIES,
+  agreementParties,
+  agreementStatus,
+  displayName,
+  type AgreementCategory,
+  type SpaceDetail,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { SectionTour } from "@/components/tours/tour-provider";
 
@@ -57,6 +65,7 @@ async function SpaceDetail({
   ]);
   if (!userId) notFound();
   const isOwner = space.owner_id === userId;
+  const search = searchData(space, userId, dict);
 
   return (
     <>
@@ -82,20 +91,32 @@ async function SpaceDetail({
             <h2 id="space-agreements" className={SECTION_TITLE}>
               {dict.spaces.sectionAgreements}
             </h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              {AGREEMENT_CATEGORIES.map((category) => (
-                <CategoryCard
-                  key={category}
-                  lang={lang}
-                  dict={dict}
-                  spaceId={space.id}
-                  kind={space.kind}
-                  category={category}
-                  agreements={space.agreements.filter((a) => a.category === category)}
-                  currentUserId={userId}
-                />
-              ))}
-            </div>
+            <SpaceSearch
+              lang={lang}
+              spaceId={space.id}
+              items={search.items}
+              members={search.members}
+              externals={search.externals}
+              values={search.values}
+              copy={dict.search}
+              statusLabels={dict.history.status}
+              categoryLabels={search.categoryLabels}
+            >
+              <div className="grid gap-4 md:grid-cols-2">
+                {AGREEMENT_CATEGORIES.map((category) => (
+                  <CategoryCard
+                    key={category}
+                    lang={lang}
+                    dict={dict}
+                    spaceId={space.id}
+                    kind={space.kind}
+                    category={category}
+                    agreements={space.agreements.filter((a) => a.category === category)}
+                    currentUserId={userId}
+                  />
+                ))}
+              </div>
+            </SpaceSearch>
           </section>
           <section aria-labelledby="space-tools" data-tour="spaceTools" className="flex flex-col gap-3">
             <h2 id="space-tools" className={SECTION_TITLE}>
@@ -126,6 +147,49 @@ async function SpaceDetail({
       </div>
     </>
   );
+}
+
+/** What the space search needs: only what the viewer can already read (RLS). */
+function searchData(space: SpaceDetail, userId: string, dict: Dictionary) {
+  const items: SearchItem[] = space.agreements.map((a) => {
+    const status = agreementStatus(a);
+    const parties = agreementParties(a);
+    return {
+      id: a.id,
+      category: a.category,
+      title: a.title,
+      description: a.description,
+      notes: a.notes.map((n) => n.body),
+      people: [...parties.map((id) => `m:${id}`), ...a.externalIds.map((id) => `x:${id}`)],
+      status,
+      needsMe: status === "proposed" && parties.includes(userId) && !a.confirmedBy.includes(userId),
+      values: a.valueTags.map((t) => (t.catalog_key ? `c:${t.catalog_key}` : `t:${t.custom_tag_id}`)),
+    };
+  });
+
+  const byLabel = (a: SearchOption, b: SearchOption) => a.label.localeCompare(b.label);
+  const members: SearchOption[] = space.members
+    .map((m) => ({ value: `m:${m.user_id}`, label: displayName(m.profile) }))
+    .sort(byLabel);
+  const externals: SearchOption[] = space.externals.map((e) => ({ value: `x:${e.id}`, label: e.name })).sort(byLabel);
+
+  // Only the values some principle uses.
+  const used = new Map<string, string>();
+  for (const a of space.agreements) {
+    for (const t of a.valueTags) {
+      const label = t.catalog_key
+        ? dict.values.catalogLabels[t.catalog_key]
+        : space.valueTags.find((v) => v.id === t.custom_tag_id)?.label;
+      if (label) used.set(t.catalog_key ? `c:${t.catalog_key}` : `t:${t.custom_tag_id}`, label);
+    }
+  }
+  const values: SearchOption[] = [...used].map(([value, label]) => ({ value, label })).sort(byLabel);
+
+  const categoryLabels = Object.fromEntries(
+    AGREEMENT_CATEGORIES.map((c) => [c, dict.agreements.categories[c].label]),
+  ) as Record<AgreementCategory, string>;
+
+  return { items, members, externals, values, categoryLabels };
 }
 
 function DetailSkeleton() {

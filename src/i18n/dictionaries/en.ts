@@ -380,6 +380,25 @@ export const en: Dictionary = {
     externalsOne: "1 external person",
     externalsCount: "{n} external people",
   },
+  search: {
+    label: "Search this space",
+    placeholder: "Search titles, details and notes",
+    person: "Person",
+    personAll: "Everyone",
+    membersGroup: "Members",
+    externalsGroup: "External people",
+    status: "Status",
+    statusAll: "Any status",
+    mine: "I need to confirm",
+    value: "Value",
+    valueAll: "Any value",
+    resultsLabel: "Search results",
+    results: "{count} agreements",
+    resultsOne: "1 agreement",
+    none: "No agreement matches. Try other words or remove a filter.",
+    clear: "Clear",
+    inNote: "In a note",
+  },
   pending: {
     title: "Waiting for you",
     hint: "What needs your answer in your spaces.",
@@ -1191,6 +1210,10 @@ export const en: Dictionary = {
         spaceHeader: {
           title: "Space details",
           text: "Name, type and tags. Download the PDF with every agreement from here and, if you created the space, edit it.",
+        },
+        spaceSearch: {
+          title: "Search and filter",
+          text: "Find an agreement by its words (also in details and notes), by person, by status or by value. Clear the search to get the categories back.",
         },
         spaceCategories: {
           title: "The 4 categories",

@@ -27,6 +27,7 @@ export const TEMPLATES = {
     items: {
       honesty: "base",
       respect: "base",
+      exclusivity: "negotiable",
       qualityTime: "negotiable",
       planChanges: "negotiable",
       review: "negotiable",
@@ -47,6 +48,7 @@ export const TEMPLATES = {
       notice: "negotiable",
       sharedCircles: "negotiable",
       checkIn: "negotiable",
+      repair: "negotiable",
       protection: "non_negotiable",
       informed: "non_negotiable",
       insecurity: "boundary",
@@ -73,6 +75,7 @@ export const TEMPLATES = {
       time: "negotiable",
       metamorContact: "negotiable",
       monthly: "negotiable",
+      repair: "negotiable",
       sexualHealth: "non_negotiable",
       noVeto: "non_negotiable",
       jealousy: "boundary",
@@ -99,6 +102,7 @@ export const TEMPLATES = {
     items: {
       earlyNews: "base",
       ideas: "base",
+      expectations: "base",
       replies: "negotiable",
       weekly: "negotiable",
       availability: "negotiable",
@@ -114,6 +118,7 @@ export const TEMPLATES = {
     items: {
       numbers: "base",
       project: "base",
+      expectations: "base",
       roles: "negotiable",
       dedication: "negotiable",
       decisions: "negotiable",
@@ -130,6 +135,7 @@ export const TEMPLATES = {
     items: {
       clarity: "base",
       time: "base",
+      expectations: "base",
       scope: "negotiable",
       revisions: "negotiable",
       channel: "negotiable",

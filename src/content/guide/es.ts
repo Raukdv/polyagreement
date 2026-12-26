@@ -98,12 +98,12 @@ export const es: GuideContent = {
           summary: "Concreto, entendido igual por todas las personas y fácil de revisar.",
           more: [
             "Concreto: qué, quién y cuándo. «Pasar tiempo de calidad» es vago; «una cena sin teléfonos cada semana» se puede cumplir.",
-            "Explícito: hablado, no supuesto. En un estudio con 566 parejas de hombres, en alrededor de 1 de cada 12 cada miembro describía un acuerdo distinto.",
+            "Explícito: hablado, no supuesto. En un estudio con 566 parejas de hombres, en alrededor de 1 de cada 12 cada miembro describía un acuerdo distinto. En otro, con 434 parejas heterosexuales jóvenes, solo la mitad coincidía en tener un acuerdo explícito de monogamia (más en «La monogamia también se acuerda»).",
             "Con su motivo: anotar por qué existe ayuda a revisarlo más adelante.",
             "En positivo cuando se pueda: qué van a hacer, no solo qué está prohibido.",
             "Revisable: pongan una fecha o un recordatorio para volver a hablarlo.",
           ],
-          sources: ["hoff2010"],
+          sources: ["hoff2010", "warren2012"],
         },
         {
           title: "La monogamia también se acuerda",
@@ -212,9 +212,10 @@ export const es: GuideContent = {
           summary: "La investigación no encuentra que la monogamia sea, en promedio, más satisfactoria.",
           more: [
             "Un metaanálisis de 2025 (35 estudios, unas 24 500 personas, sobre todo de países occidentales) no encontró diferencias significativas en la satisfacción con la relación ni en la satisfacción sexual entre personas monógamas y no monógamas consensuadas.",
+            "Un estudio en Canadá con 3463 personas de distintas orientaciones sexuales comparó relaciones monógamas, abiertas y poliamorosas: la calidad y la equidad de la relación eran altas en general y no variaban según el tipo de acuerdo.",
             "Son promedios: lo que funciona depende de cada persona y de cómo se cuiden los acuerdos.",
           ],
-          sources: ["anderson2025"],
+          sources: ["anderson2025", "seguin2017"],
         },
         {
           title: "Estilos frecuentes",
@@ -335,9 +336,10 @@ export const es: GuideContent = {
           more: [
             "Los CDC de EE. UU. recomiendan a las personas sexualmente activas hacerse pruebas de ITS al menos una vez al año, y con más frecuencia (por ejemplo, cada 3 a 6 meses) si hay varias parejas. La frecuencia adecuada depende de cada caso: consúltalo con un profesional de la salud.",
             "Un estudio encontró que las personas en relaciones abiertas acordadas usaban más protección y se hacían más pruebas que quienes eran infieles en relaciones monógamas: hablarlo abiertamente ayuda a cuidarse.",
+            "En un estudio con 434 parejas heterosexuales jóvenes con mayor riesgo de ITS, las que más hablaban de cómo cuidar su salud tenían más a menudo un acuerdo explícito de monogamia y se hacían más la prueba del VIH.",
             "Acuerden qué compartir: resultados, métodos de protección y cuándo avisar a las demás parejas.",
           ],
-          sources: ["cdcTesting", "conley2012"],
+          sources: ["cdcTesting", "conley2012", "warren2012"],
         },
         {
           title: "Privacidad de terceras personas",

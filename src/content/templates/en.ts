@@ -22,6 +22,10 @@ export const en: TemplateTexts = {
           title: "We look after how we talk to each other",
           details: "We can disagree without being disrespectful.",
         },
+        exclusivity: {
+          title: "We talk about what's exclusive between us",
+          details: "Sex, feelings, what happens online. And if one of us is attracted to someone, we can talk about it without guilt.",
+        },
         qualityTime: {
           title: "Quality time every week",
           details: "At least one plan together each week, phones away. Adjust how often to your pace.",
@@ -80,6 +84,10 @@ export const en: TemplateTexts = {
           title: "We talk every month about how we feel",
           details: "A short chat to adjust whatever's needed before things build up.",
         },
+        repair: {
+          title: "If we break an agreement, we say so early and review it",
+          details: "In our own words, without waiting for it to come out. Then we check whether the agreement still works for us.",
+        },
         protection: {
           title: "Protection with new partners, always",
           details: "Until we've talked it through and been tested. More under \"Sexual health\" in the guide.",
@@ -121,6 +129,10 @@ export const en: TemplateTexts = {
         monthly: {
           title: "Monthly meeting",
           details: "To go over agreements, schedules and how everyone is doing.",
+        },
+        repair: {
+          title: "If we break an agreement, we say so early and review it",
+          details: "We tell the people it affects, in our own words. Then we check whether the agreement still works for us.",
         },
         sexualHealth: {
           title: "Sexual health: agreed protection and testing",
@@ -182,6 +194,10 @@ export const en: TemplateTexts = {
           title: "Ideas get debated; people get respected",
           details: "You can disagree with a proposal without dismissing the person who made it.",
         },
+        expectations: {
+          title: "We say what we expect, even if it seems obvious",
+          details: "At the start and whenever something changes: what goes unsaid, everyone pictures differently.",
+        },
         replies: {
           title: "We reply to messages within 24 working hours",
           details: "For anything urgent we call or use the agreed channel.",
@@ -219,6 +235,10 @@ export const en: TemplateTexts = {
         project: {
           title: "We decide for the project, not to be right",
           details: "When we disagree, we come back to what the project needs.",
+        },
+        expectations: {
+          title: "We say what we expect, even if it seems obvious",
+          details: "At the start and whenever something changes: what each partner expects from the others and from the project.",
         },
         roles: {
           title: "Roles and responsibilities",
@@ -261,6 +281,10 @@ export const en: TemplateTexts = {
         time: {
           title: "We respect each other's time",
           details: "Meetings with an agenda and replies within the agreed time.",
+        },
+        expectations: {
+          title: "We say what we expect, even if it seems obvious",
+          details: "Beyond the scope: how we communicate, how involved each side is and what a good result looks like.",
         },
         scope: {
           title: "Scope of work",

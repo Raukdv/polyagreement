@@ -98,12 +98,12 @@ export const en: GuideContent = {
           summary: "Specific, understood the same way by everyone, and easy to review.",
           more: [
             "Specific: what, who and when. “Spend quality time” is vague; “one phone-free dinner a week” can be kept.",
-            "Explicit: talked through, not assumed. In a study of 566 male couples, in about 1 in 12 the two partners described different agreements.",
+            "Explicit: talked through, not assumed. In a study of 566 male couples, in about 1 in 12 the two partners described different agreements. In another, of 434 young heterosexual couples, only half agreed that they had an explicit monogamy agreement (more under “Monogamy is an agreement too”).",
             "With its reason: writing down why it exists makes it easier to review later.",
             "Positive where possible: what you will do, not only what is forbidden.",
             "Reviewable: set a date or a reminder to talk about it again.",
           ],
-          sources: ["hoff2010"],
+          sources: ["hoff2010", "warren2012"],
         },
         {
           title: "Monogamy is an agreement too",
@@ -212,9 +212,10 @@ export const en: GuideContent = {
           summary: "Research does not find monogamy to be more satisfying on average.",
           more: [
             "A 2025 meta-analysis (35 studies, about 24,500 people, mostly in Western countries) found no significant differences in relationship or sexual satisfaction between monogamous and consensually non-monogamous people.",
+            "A Canadian study of 3,463 people of different sexual orientations compared monogamous, open and polyamorous relationships: relationship quality and equity were high overall and did not differ by type of agreement.",
             "These are averages: what works depends on each person and on how the agreements are looked after.",
           ],
-          sources: ["anderson2025"],
+          sources: ["anderson2025", "seguin2017"],
         },
         {
           title: "Common styles",
@@ -335,9 +336,10 @@ export const en: GuideContent = {
           more: [
             "The U.S. CDC recommends that sexually active people get tested for STIs at least once a year, and more often (for example, every 3 to 6 months) with multiple partners. The right schedule depends on your situation: ask a health professional.",
             "One study found that people in agreed-upon open relationships used more protection and got tested more than people cheating in monogamous relationships: talking openly helps people take care.",
+            "In a study of 434 young heterosexual couples at higher risk of STIs, the couples who talked more about protecting their health were more likely to have an explicit monogamy agreement and to get tested for HIV.",
             "Agree on what to share: results, protection methods and when to let other partners know.",
           ],
-          sources: ["cdcTesting", "conley2012"],
+          sources: ["cdcTesting", "conley2012", "warren2012"],
         },
         {
           title: "Third parties' privacy",

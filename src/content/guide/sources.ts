@@ -50,6 +50,12 @@ export const GUIDE_SOURCES = [
     url: "https://doi.org/10.1080/00224499.2025.2462988",
   },
   {
+    key: "seguin2017",
+    label:
+      "Séguin, L. J., Blais, M., Goyer, M.-F., Adam, B. D., Lavoie, F., Rodrigue, C., & Magontier, C. (2017). Examining relationship quality across three types of relationship agreements. Sexualities, 20(1–2), 86–104.",
+    url: "https://doi.org/10.1177/1363460716649337",
+  },
+  {
     key: "nordgren",
     label: "Nordgren, A. (2006). The short instructional manifesto for relationship anarchy.",
     url: "https://theanarchistlibrary.org/library/andie-nordgren-the-short-instructional-manifesto-for-relationship-anarchy",

@@ -22,6 +22,10 @@ export const es: TemplateTexts = {
           title: "Cuidamos cómo nos hablamos",
           details: "Podemos estar en desacuerdo sin faltarnos al respeto.",
         },
+        exclusivity: {
+          title: "Hablamos de qué es exclusivo entre nosotros",
+          details: "Lo sexual, lo afectivo, lo que pasa en línea. Y si alguien nos atrae, lo podemos hablar sin culpa.",
+        },
         qualityTime: {
           title: "Tiempo de calidad cada semana",
           details: "Al menos un plan juntos por semana, sin teléfonos. Ajusten la frecuencia a su ritmo.",
@@ -80,6 +84,10 @@ export const es: TemplateTexts = {
           title: "Hablamos cada mes de cómo nos sentimos",
           details: "Una charla breve para ajustar lo que haga falta antes de que algo se acumule.",
         },
+        repair: {
+          title: "Si rompemos un acuerdo, lo contamos pronto y lo revisamos",
+          details: "En primera persona y sin esperar a que se descubra. Luego vemos si el acuerdo sigue sirviendo.",
+        },
         protection: {
           title: "Protección con parejas nuevas, siempre",
           details: "Hasta hablarlo y hacernos pruebas. Más en «Salud sexual», en la guía.",
@@ -121,6 +129,10 @@ export const es: TemplateTexts = {
         monthly: {
           title: "Reunión mensual",
           details: "Para repasar acuerdos, agenda y cómo está cada persona.",
+        },
+        repair: {
+          title: "Si rompemos un acuerdo, lo contamos pronto y lo revisamos",
+          details: "A las personas a quienes afecta, en primera persona. Luego vemos si el acuerdo sigue sirviendo.",
         },
         sexualHealth: {
           title: "Salud sexual: protección y pruebas acordadas",
@@ -182,6 +194,10 @@ export const es: TemplateTexts = {
           title: "Las ideas se discuten; las personas se respetan",
           details: "Se puede discrepar de una propuesta sin descalificar a quien la hizo.",
         },
+        expectations: {
+          title: "Decimos lo que esperamos, aunque parezca obvio",
+          details: "Al empezar y cuando algo cambia: lo que no se dice, cada quien lo imagina a su manera.",
+        },
         replies: {
           title: "Respondemos los mensajes en 24 horas laborables",
           details: "Para lo urgente usamos una llamada o el canal acordado.",
@@ -219,6 +235,10 @@ export const es: TemplateTexts = {
         project: {
           title: "Decidimos pensando en el proyecto, no en tener la razón",
           details: "Ante un desacuerdo, volvemos a lo que necesita el proyecto.",
+        },
+        expectations: {
+          title: "Decimos lo que esperamos, aunque parezca obvio",
+          details: "Al empezar y cuando algo cambia: qué espera cada parte de las demás y del proyecto.",
         },
         roles: {
           title: "Reparto de roles y responsabilidades",
@@ -261,6 +281,10 @@ export const es: TemplateTexts = {
         time: {
           title: "Respetamos el tiempo de ambas partes",
           details: "Reuniones con agenda y respuestas en el plazo acordado.",
+        },
+        expectations: {
+          title: "Decimos lo que esperamos, aunque parezca obvio",
+          details: "Además del alcance: cómo nos comunicamos, cuánto participa cada parte y qué es un buen resultado.",
         },
         scope: {
           title: "Alcance del trabajo",

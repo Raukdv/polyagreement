@@ -11,7 +11,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { deleteSafeWord } from "@/lib/actions/safe-words";
 import { getSession, getSpace } from "@/lib/dal";
-import { SAFE_WORDS_MAX, categorySlug, displayName } from "@/lib/types";
+import { SAFE_WORDS_MAX, agreementHref, displayName } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export default async function SafeWordsPage({ params }: PageProps<"/[lang]/spaces/[spaceId]/safe-words">) {
@@ -125,7 +125,7 @@ async function SafeWordsView({
                         usedIn.map((a) => (
                           <Link
                             key={a.id}
-                            href={`${spaceHref}/${categorySlug(a.category)}#agreement-${a.id}`}
+                            href={agreementHref(spaceHref, a.category, a.id)}
                             className="inline-flex max-w-full items-center gap-1.5 rounded-full border bg-background px-2 py-0.5 underline-offset-4 hover:underline"
                           >
                             <span className={cn("size-2 shrink-0 rounded-full", CATEGORY_META[a.category].dot)} aria-hidden />

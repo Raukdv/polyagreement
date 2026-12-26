@@ -13,6 +13,14 @@ export function categorySlug(category: AgreementCategory): string {
   return CATEGORY_SLUGS[category];
 }
 
+/**
+ * Link to one agreement from another page: its category with that agreement
+ * shown first (?focus=) and scrolled to (#agreement-…).
+ */
+export function agreementHref(spaceHref: string, category: AgreementCategory, agreementId: string): string {
+  return `${spaceHref}/${categorySlug(category)}?focus=${agreementId}#agreement-${agreementId}`;
+}
+
 export function categoryFromSlug(slug: string): AgreementCategory | null {
   return AGREEMENT_CATEGORIES.find((c) => CATEGORY_SLUGS[c] === slug) ?? null;
 }

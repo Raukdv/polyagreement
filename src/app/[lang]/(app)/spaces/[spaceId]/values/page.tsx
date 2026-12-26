@@ -12,6 +12,7 @@ import { buildValuesInput } from "@/lib/ai/review";
 import { getMyValuesReview, getSession, getSpace } from "@/lib/dal";
 import {
   REVIEWS_PER_DAY,
+  agreementHref,
   categorySlug,
   displayName,
   valueKeyOf,
@@ -181,7 +182,7 @@ async function ValuesView({
                       <tr key={principle.id} className="border-b last:border-0">
                         <th scope="row" className="max-w-64 px-4 py-2 text-left font-normal">
                           <Link
-                            href={`${principlesHref}#agreement-${principle.id}`}
+                            href={agreementHref(spaceHref, "base", principle.id)}
                             className="line-clamp-2 underline-offset-4 hover:underline"
                           >
                             {principle.title}
@@ -372,7 +373,7 @@ function ResultList({
                   return principle ? (
                     <Link
                       key={id}
-                      href={`${principlesHref}#agreement-${id}`}
+                      href={`${principlesHref}?focus=${id}#agreement-${id}`}
                       className="max-w-full truncate rounded-full bg-background/80 px-2 py-0.5 text-xs font-medium underline-offset-4 hover:underline"
                     >
                       {principle.title}

@@ -18,7 +18,7 @@ import { RAINBOW, type RainbowHue } from "@/lib/rainbow";
 import {
   REVIEW_ISSUE_TYPES,
   REVIEWS_PER_DAY,
-  categorySlug,
+  agreementHref,
   type Agreement,
   type AgreementFix,
   type ReviewFix,
@@ -75,7 +75,7 @@ async function ReviewView({
     id: agreement.id,
     title: agreement.title,
     category: agreement.category,
-    href: `${spaceHref}/${categorySlug(agreement.category)}#agreement-${agreement.id}`,
+    href: agreementHref(spaceHref, agreement.category, agreement.id),
   });
   // Suggestions whose agreements are gone (or no longer visible) are left out.
   const linkSuggestions: LinkSuggestionView[] = (review?.result.links ?? []).flatMap((suggestion) => {
@@ -209,7 +209,7 @@ async function ReviewView({
                             return (
                               <li key={id}>
                                 <Link
-                                  href={`${spaceHref}/${categorySlug(agreement.category)}#agreement-${id}`}
+                                  href={agreementHref(spaceHref, agreement.category, id)}
                                   className={cn(
                                     "inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium underline-offset-4 hover:underline",
                                     meta.chip,

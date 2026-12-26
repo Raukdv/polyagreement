@@ -8,7 +8,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { getNegotiationLog, getSession, getSpace } from "@/lib/dal";
-import { categorySlug, displayName } from "@/lib/types";
+import { agreementHref, displayName } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { SectionTour } from "@/components/tours/tour-provider";
 
@@ -80,7 +80,7 @@ async function NegotiatedView({
             <li key={entry.id} className="rounded-2xl border border-l-4 border-l-rb-green-300 bg-card p-4 shadow-sm">
               <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <Link
-                  href={`${spaceHref}/${categorySlug("negotiable")}#agreement-${entry.agreement_id}`}
+                  href={agreementHref(spaceHref, "negotiable", entry.agreement_id)}
                   className="font-medium underline-offset-4 hover:underline"
                 >
                   {entry.agreement_title}

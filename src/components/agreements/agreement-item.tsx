@@ -35,6 +35,8 @@ type Props = {
   lang: Locale;
   agreement: Agreement;
   accent: string;
+  /** Opened from another page: shown first and highlighted. */
+  focused?: boolean;
   canEdit: boolean;
   canDelete: boolean;
   members: SpaceMember[];
@@ -92,6 +94,7 @@ export function AgreementItem({
   lang,
   agreement,
   accent,
+  focused = false,
   canEdit,
   canDelete,
   members,
@@ -140,6 +143,7 @@ export function AgreementItem({
       data-tour="agreement"
       className={cn(
         "scroll-mt-24 rounded-2xl border border-l-4 bg-card p-4 shadow-sm transition-shadow target:ring-3 target:ring-ring/50",
+        focused && "ring-3 ring-ring/50",
         accent,
       )}
     >

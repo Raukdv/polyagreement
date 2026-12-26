@@ -7,6 +7,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import {
   agreementParties,
   agreementStatus,
+  agreementHref,
   categorySlug,
   type Agreement,
   type AgreementCategory,
@@ -115,7 +116,7 @@ export function CategoryCard({ lang, dict, spaceId, kind, category, agreements, 
           {preview.map((item) => (
             <li key={item.id}>
               <Link
-                href={`${href}#agreement-${item.id}`}
+                href={agreementHref(`/${lang}/spaces/${spaceId}`, category, item.id)}
                 className="-mx-1.5 flex items-start gap-2 rounded-lg px-1.5 py-1 text-sm transition hover:bg-muted"
               >
                 <span className={cn("mt-[0.45rem] size-1.5 shrink-0 rounded-full", meta.dot)} aria-hidden />

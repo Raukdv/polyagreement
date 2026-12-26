@@ -9,7 +9,7 @@ import { CATEGORY_META } from "@/components/agreements/category-meta";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { AGREEMENT_CATEGORIES, categorySlug, type AgreementCategory, type AgreementStatus } from "@/lib/types";
+import { AGREEMENT_CATEGORIES, agreementHref, categorySlug, type AgreementCategory, type AgreementStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** One agreement as the search sees it (built on the server from what the viewer may read). */
@@ -318,7 +318,7 @@ export function SpaceSearch({
                       return (
                         <li key={item.id}>
                           <Link
-                            href={`${href}#agreement-${item.id}`}
+                            href={agreementHref(`/${lang}/spaces/${spaceId}`, category, item.id)}
                             className="-mx-1.5 flex items-start gap-2 rounded-lg px-1.5 py-1.5 text-sm transition outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                           >
                             <span className={cn("mt-[0.45rem] size-1.5 shrink-0 rounded-full", meta.dot)} aria-hidden />

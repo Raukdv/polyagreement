@@ -8,7 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import {
-  categorySlug,
+  agreementHref,
   displayName,
   isNegotiable,
   roundParties,
@@ -91,7 +91,7 @@ export function RoundSummary({
             </h3>
             <ul className="flex flex-col gap-2">
               {rows.map(({ agreement, answers, missing }) => {
-                const href = `/${lang}/spaces/${agreement.space_id}/${categorySlug(agreement.category)}#agreement-${agreement.id}`;
+                const href = agreementHref(`/${lang}/spaces/${agreement.space_id}`, agreement.category, agreement.id);
                 const isAuthor = agreement.author_id === viewerId;
                 const canDelete = isAuthor || (isOwner && agreement.visibility === "space");
                 const shortcut =

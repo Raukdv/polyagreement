@@ -81,6 +81,10 @@ async function CategoryView({
     : activeExternal
       ? inCategory.filter((a) => a.externalIds.includes(activeExternal.id))
       : inCategory;
+  // Opened from another page (?focus=<id>, see agreementHref): that agreement goes first.
+  const focusId = typeof query.focus === "string" ? query.focus : null;
+  const focused = agreements.find((a) => a.id === focusId) ?? null;
+  const ordered = focused ? [focused, ...agreements.filter((a) => a !== focused)] : agreements;
   // "Prepare the conversation": only for agreements with an open proposal or a review due.
   const talkable = isReviewConfigured()
     ? agreements.flatMap((a) => {
@@ -236,7 +240,7 @@ async function CategoryView({
             </p>
           ) : (
             <ul className="flex flex-col gap-3">
-              {agreements.map((agreement) => {
+              {ordered.map((agreement) => {
                 const isAuthor = agreement.author_id === userId;
                 return (
                   <AgreementItem
@@ -244,6 +248,7 @@ async function CategoryView({
                     lang={lang}
                     agreement={agreement}
                     accent={meta.accent}
+                    focused={agreement === focused}
                     canEdit={isAuthor}
                     canDelete={isAuthor || (isOwner && agreement.visibility === "space")}
                     members={space.members}

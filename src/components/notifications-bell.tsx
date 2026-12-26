@@ -40,7 +40,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { fetchNotifications, markAllNotificationsRead, markNotificationRead } from "@/lib/actions/notifications";
 import { formatDay } from "@/lib/day";
-import { categorySlug, type AppNotification, type NotificationFeed, type NotificationType } from "@/lib/types";
+import { agreementHref, type AppNotification, type NotificationFeed, type NotificationType } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const POLL_MS = 60_000;
@@ -96,7 +96,7 @@ function hrefFor(lang: Locale, n: AppNotification): string {
   if (n.type === "round_started" || n.type === "round_closed") return `${space}/round`;
   if (n.type === "safe_word_added") return `${space}/safe-words`;
   if (!n.agreementId || !n.agreementCategory) return space;
-  return `${space}/${categorySlug(n.agreementCategory)}#agreement-${n.agreementId}`;
+  return agreementHref(space, n.agreementCategory, n.agreementId);
 }
 
 /** Review notices carry "trial:" and/or a YYYY-MM-DD date in `detail`. */

@@ -12,7 +12,7 @@ import { getI18n } from "@/i18n/server";
 import { getSession, getSpace, getSpaceRounds } from "@/lib/dal";
 import {
   AGREEMENT_CATEGORIES,
-  categorySlug,
+  agreementHref,
   displayName,
   roundParties,
   type AgreementCategory,
@@ -176,7 +176,7 @@ function MyStep({
       description: a.description,
       needs: a.needs,
       category: a.category,
-      href: `/${lang}/spaces/${a.space_id}/${categorySlug(a.category)}#agreement-${a.id}`,
+      href: agreementHref(`/${lang}/spaces/${a.space_id}`, a.category, a.id),
     }));
   if (items.length === 0) {
     return (

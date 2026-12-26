@@ -6,7 +6,7 @@ import { CATEGORY_META } from "@/components/agreements/category-meta";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { markNotificationRead } from "@/lib/actions/notifications";
-import { categorySlug, type PendingForMe, type PendingItem, type PendingNotes, type PendingRound } from "@/lib/types";
+import { agreementHref, type PendingForMe, type PendingItem, type PendingNotes, type PendingRound } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /** Rows shown per group; the rest is counted. */
@@ -15,7 +15,7 @@ const VISIBLE = 4;
 type Copy = Dictionary["pending"];
 
 function hrefFor(lang: Locale, item: PendingItem) {
-  return `/${lang}/spaces/${item.spaceId}/${categorySlug(item.category)}#agreement-${item.agreementId}`;
+  return agreementHref(`/${lang}/spaces/${item.spaceId}`, item.category, item.agreementId);
 }
 
 /**

@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { getSession, getSpace } from "@/lib/dal";
-import { categorySlug } from "@/lib/types";
+import { agreementHref } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { SectionTour } from "@/components/tours/tour-provider";
 
@@ -54,7 +54,7 @@ async function LinksView({
         ? `${a.description.slice(0, EXCERPT_MAX - 1)}…`
         : a.description
       : null,
-    href: `${spaceHref}/${categorySlug(a.category)}#agreement-${a.id}`,
+    href: agreementHref(spaceHref, a.category, a.id),
   }));
   const known = new Set(nodes.map((n) => n.id));
   const edges: LinkEdge[] = space.links

@@ -14,7 +14,7 @@ import { canManageLinks, linksOf, otherEnd, relationFrom, suggestedRelation } fr
 import {
   AGREEMENT_CATEGORIES,
   LINK_RELATIONS,
-  categorySlug,
+  agreementHref,
   initialActionState,
   takesSafeWords,
   type Agreement,
@@ -184,7 +184,7 @@ function LinkChip({
         </a>
       ) : (
         <Link
-          href={`/${lang}/spaces/${current.space_id}/${categorySlug(other.category)}${anchor}`}
+          href={agreementHref(`/${lang}/spaces/${current.space_id}`, other.category, other.id)}
           className={className}
           title={other.title}
         >

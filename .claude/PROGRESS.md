@@ -2,6 +2,17 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — «Pendiente para ti»
+
+- Idea 1 de la lista nueva (la eligió el usuario). Sin migración: usa tablas y permisos que ya existen.
+- `getPendingForMe` en `src/lib/dal.ts`: 4 consultas en paralelo (acuerdos que escribí, acuerdos donde participo, propuestas abiertas con sus votos, avisos `note_added` sin leer). Tres listas, más recientes primero:
+  - **Confirmar**: acuerdos no base con 2 o más personas (autor + participantes), sin propuesta abierta, que yo no confirmé.
+  - **Votar**: propuestas abiertas de acuerdos que veo y donde no voté (quien propone vota al proponer).
+  - **Notas nuevas**: avisos de nota sin leer, con su contador.
+- `src/components/spaces/pending-panel.tsx`: tarjeta en `/spaces` debajo de las invitaciones; se oculta si no hay nada. Hasta 4 filas por grupo y «y N más»; cada fila lleva al acuerdo (`#agreement-<id>`). Al abrir una nota, el aviso se marca leído.
+- Diccionario `pending` es/en. Tipos `PendingItem`, `PendingNotes`, `PendingForMe` en `src/lib/types.ts`.
+- Verificado: tsc, eslint, `next build`; las 4 consultas resuelven sus relaciones en PostgREST de producción (sin sesión dan 42501, no PGRST200); vista previa con datos falsos a 390 y 1280 px (ruta temporal, ya borrada).
+
 ## 2026-12-26 — Tipos de Supabase
 
 - Pedido del usuario (pendiente de la lista). Sin Docker ni CLI instalada: el usuario creó un token personal **limitado al proyecto, solo lectura y con caducidad de 7 días**, en `.env.local` (`SUPABASE_ACCESS_TOKEN`, nunca en el chat ni en el repo).

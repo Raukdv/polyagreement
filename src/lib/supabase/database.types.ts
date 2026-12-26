@@ -126,6 +126,7 @@ export type Database = {
           request_id: string | null
           restored_from: string | null
           review_on: string | null
+          safe_word_id: string | null
           seq: number
           subject_id: string | null
           title: string | null
@@ -154,6 +155,7 @@ export type Database = {
           request_id?: string | null
           restored_from?: string | null
           review_on?: string | null
+          safe_word_id?: string | null
           seq?: never
           subject_id?: string | null
           title?: string | null
@@ -181,6 +183,7 @@ export type Database = {
           request_id?: string | null
           restored_from?: string | null
           review_on?: string | null
+          safe_word_id?: string | null
           seq?: never
           subject_id?: string | null
           title?: string | null
@@ -396,6 +399,43 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agreement_safe_words: {
+        Row: {
+          agreement_id: string
+          created_at: string
+          created_by: string | null
+          safe_word_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_id: string
+          created_at?: string
+          created_by?: string | null
+          safe_word_id: string
+        }
+        Update: {
+          agreement_id?: string
+          created_at?: string
+          created_by?: string | null
+          safe_word_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agreement_safe_words_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreement_safe_words_safe_word_id_fkey"
+            columns: ["safe_word_id"]
+            isOneToOne: false
+            referencedRelation: "safe_words"
             referencedColumns: ["id"]
           },
         ]
@@ -1098,6 +1138,45 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      safe_words: {
+        Row: {
+          created_at: string
+          created_by: string
+          detail: string
+          id: string
+          space_id: string
+          updated_at: string
+          word: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          detail: string
+          id?: string
+          space_id: string
+          updated_at?: string
+          word: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          detail?: string
+          id?: string
+          space_id?: string
+          updated_at?: string
+          word?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "safe_words_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
             referencedColumns: ["id"]
           },
         ]

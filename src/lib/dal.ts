@@ -41,6 +41,7 @@ import type {
   ValuesReview,
   ProfileSettings,
   ProfileSummary,
+  SafeWord,
   SpaceDetail,
   SpaceInvitation,
   SpaceKind,
@@ -210,12 +211,14 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
                     agreement_value_tags ( id, catalog_key, custom_tag_id, created_at ),
                     principle_stances ( user_id, stance, comment, updated_at ),
                     agreement_external_people ( external_id, created_at ),
-                    agreement_confirmations ( user_id ) ),
+                    agreement_confirmations ( user_id ),
+                    agreement_safe_words ( safe_word_id, created_by ) ),
        space_value_tags ( id, label, created_by, created_at ),
        member_bonds ( user_a, user_b, types, label, name_by_a, name_by_b, updated_at ),
        external_people ( id, name, note, created_by, created_at,
                          external_bonds ( user_id, types, name, created_at ) ),
-       agreement_links ( id, from_id, to_id, kind, created_by, created_at )`,
+       agreement_links ( id, from_id, to_id, kind, created_by, created_at ),
+       safe_words ( id, word, detail, created_by, created_at )`,
     )
     .eq("id", spaceId)
     .order("created_at", { referencedTable: "space_members", ascending: true })
@@ -228,6 +231,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     .order("created_at", { referencedTable: "external_people.external_bonds", ascending: true })
     .order("created_at", { referencedTable: "agreements.agreement_external_people", ascending: true })
     .order("created_at", { referencedTable: "agreement_links", ascending: true })
+    .order("created_at", { referencedTable: "safe_words", ascending: true })
     // Only the latest request per agreement (open, or the last one closed).
     .order("created_at", { referencedTable: "agreements.negotiation_requests", ascending: false })
     .limit(1, { referencedTable: "agreements.negotiation_requests" })
@@ -287,6 +291,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     ),
     externalIds: (a.agreement_external_people ?? []).map((e) => e.external_id),
     confirmedBy: (a.agreement_confirmations ?? []).map((c) => c.user_id),
+    safeWords: (a.agreement_safe_words ?? []).map((w) => ({ safeWordId: w.safe_word_id, createdBy: w.created_by })),
     reviewOn: a.review_on,
     isTrial: a.is_trial,
     reviewPending: a.review_pending,
@@ -334,6 +339,15 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
         to_id: l.to_id,
         kind: l.kind as AgreementLinkKind,
         created_by: l.created_by,
+      }),
+    ),
+    safeWords: (space.safe_words ?? []).map(
+      (w): SafeWord => ({
+        id: w.id,
+        word: w.word,
+        detail: w.detail,
+        created_by: w.created_by,
+        created_at: w.created_at,
       }),
     ),
   };

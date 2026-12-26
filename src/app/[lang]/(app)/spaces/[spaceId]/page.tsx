@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CategoryCard } from "@/components/agreements/category-card";
 import { PeopleSummary } from "@/components/people/people-summary";
+import { SafeWordsCard } from "@/components/safe-words/safe-words-card";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
 import { SpaceSearch, type SearchItem, type SearchOption } from "@/components/spaces/space-search";
@@ -128,6 +129,7 @@ async function SpaceDetail({
                     currentUserId={userId}
                   />
                 ))}
+                <SafeWordsCard lang={lang} spaceId={space.id} safeWords={space.safeWords} copy={dict.safeWords} />
               </div>
             </SpaceSearch>
           </section>

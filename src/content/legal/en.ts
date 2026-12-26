@@ -25,7 +25,7 @@ export const en: LegalContent = {
         items: [
           "Your account: first name, last name, email, language, the avatar you choose (one of the app's animal icons) and the date you accepted these texts. Your password is kept by our sign-in provider, encrypted so that nobody can read it.",
           "If you sign in with Google: Google sends us your name, your email and your profile photo. We use the name and email to create your account; the photo stays in your account record, but the app does not show it.",
-          "What you write: spaces, agreements, notes (shared or private), values, bonds between people, links between agreements, change proposals and votes, agreement check-in answers and comments, reminders and invitations (including the invited person's email).",
+          "What you write: spaces, agreements, notes (shared or private), values, bonds between people, links between agreements, safe words, change proposals and votes, agreement check-in answers and comments, reminders and invitations (including the invited person's email).",
           "External people: the name or alias, the note and the bond you record for people who do not use the app.",
           "Technical data: the necessary cookies (session and language), our providers' technical logs (for example, IP address and browser, for security and to keep the service running) and cookieless usage statistics (pages visited, approximate country and device type, without identifying you; we strip invitation codes and identifiers from the addresses).",
         ],

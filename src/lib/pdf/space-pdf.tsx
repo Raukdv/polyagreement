@@ -163,6 +163,7 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
   const date = new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" });
   const shortDate = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeZone: "UTC" });
   const titleOf = new Map(space.agreements.map((a) => [a.id, a.title]));
+  const wordOf = new Map(space.safeWords.map((w) => [w.id, w.word]));
   const quote = (text: string) => (lang === "es" ? `«${text}»` : `“${text}”`);
   // "Comes from “A” · Conditions “B”, “C”" for one agreement.
   const linksText = (agreementId: string) =>
@@ -247,6 +248,18 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
           </View>
         ) : null}
 
+        {space.safeWords.length > 0 ? (
+          <View style={s.box}>
+            <Text style={s.boxTitle}>{fill(t.safeWords, { count: space.safeWords.length })}</Text>
+            {space.safeWords.map((word) => (
+              <Text key={word.id} style={{ fontFamily: "Helvetica-Bold", fontSize: 9.5, marginBottom: 4 }}>
+                {word.word}
+                <Text style={{ fontFamily: "Helvetica", color: MUTED }}> · {word.detail}</Text>
+              </Text>
+            ))}
+          </View>
+        ) : null}
+
         <View style={s.box}>
           <Text style={s.boxTitle}>{t.summary}</Text>
           {AGREEMENT_CATEGORIES.map((category) => (
@@ -299,6 +312,11 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
                       .map((id) => space.externals.find((e) => e.id === id)?.name)
                       .filter((name): name is string => Boolean(name))}
                     links={linksText(agreement.id)}
+                    safeWords={agreement.safeWords
+                      .map((w) => wordOf.get(w.safeWordId))
+                      .filter((word): word is string => Boolean(word))
+                      .map(quote)
+                      .join(", ")}
                     shortDate={shortDate}
                     memberIds={space.members.map((m) => m.user_id)}
                     customValues={space.valueTags}
@@ -368,6 +386,7 @@ function AgreementCard({
   nameOf,
   externalNames,
   links,
+  safeWords,
   shortDate,
   memberIds,
   customValues,
@@ -379,6 +398,8 @@ function AgreementCard({
   externalNames: string[];
   /** Its links to other agreements, already written out; empty for none. */
   links: string;
+  /** Its safe words, already written out; empty for none. */
+  safeWords: string;
   shortDate: Intl.DateTimeFormat;
   /** Space members, for "no stance yet" on principles. */
   memberIds: string[];
@@ -469,6 +490,11 @@ function AgreementCard({
       {links ? (
         <Text style={s.meta}>
           {dict.links.pdf}: {links}
+        </Text>
+      ) : null}
+      {safeWords ? (
+        <Text style={s.meta}>
+          {dict.safeWords.pickerGroup}: {safeWords}
         </Text>
       ) : null}
       {agreement.visibility === "involved" ? (

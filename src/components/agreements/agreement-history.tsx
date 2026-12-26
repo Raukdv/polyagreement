@@ -264,6 +264,9 @@ function describe(lang: Locale, event: AgreementHistoryEvent, allAgreements: Agr
     case "external_added":
     case "external_removed":
       return ev[event.kind].replace("{actor}", actor).replace("{name}", event.label ?? t.someone);
+    case "safe_word_added":
+    case "safe_word_removed":
+      return ev[event.kind].replace("{actor}", actor).replace("{word}", event.label ?? "");
     case "link_added":
     case "link_removed": {
       const related = allAgreements.find((a) => a.id === event.relatedAgreementId);

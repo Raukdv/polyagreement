@@ -102,6 +102,7 @@ async function CategoryView({
     participants: dict.participants,
     externals: dict.externals,
     links: dict.links,
+    safeWords: dict.safeWords,
     negotiation: dict.negotiation,
     values: dict.values,
     history: dict.history,
@@ -250,6 +251,7 @@ async function CategoryView({
                     externals={space.externals}
                     allAgreements={space.agreements}
                     links={space.links}
+                    safeWords={space.safeWords}
                     currentUserId={userId}
                     isOwner={isOwner}
                     conversation={conversations.get(agreement.id) ?? null}

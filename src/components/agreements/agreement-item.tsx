@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe, HandHeart, History, Lock, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Globe, HandHeart, History, Lock, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { AgreementConversation, type ConversationState } from "@/components/agreements/agreement-conversation";
 import { EditAgreementForm } from "@/components/agreements/agreement-form";
@@ -24,6 +24,7 @@ import {
   takesParticipants,
   type Agreement,
   type AgreementLink,
+  type SafeWord,
   type SpaceMember,
   type ExternalPerson,
   type SpaceValueTag,
@@ -43,6 +44,8 @@ type Props = {
   /** Every agreement of the space and their links. */
   allAgreements: Agreement[];
   links: AgreementLink[];
+  /** Safe words of the space, to show and link on every category but principles. */
+  safeWords: SafeWord[];
   currentUserId: string;
   isOwner: boolean;
   /** "Prepare the conversation" (AI), only for an open proposal or a review due. */
@@ -53,6 +56,7 @@ type Props = {
     participants: Dictionary["participants"];
     externals: Dictionary["externals"];
     links: Dictionary["links"];
+    safeWords: Dictionary["safeWords"];
     negotiation: Dictionary["negotiation"];
     values: Dictionary["values"];
     history: Dictionary["history"];
@@ -61,6 +65,28 @@ type Props = {
     common: Dictionary["common"];
   };
 };
+
+/**
+ * Negotiables, non-negotiables and limits show their texts cut at these many
+ * characters (or lines) until "Show more". Principles are always shown whole.
+ */
+const DESCRIPTION_PREVIEW = { chars: 240, lines: 4 };
+const NEEDS_PREVIEW = { chars: 120, lines: 2 };
+/** Never hide less than this: "Show more" for a few words is not worth it. */
+const PREVIEW_SLACK = 40;
+
+/** A text cut near the limit, at a space when there is one close by. */
+function preview(text: string, limit: { chars: number; lines: number }): { text: string; cut: boolean } {
+  let shown = text.split("\n").slice(0, limit.lines).join("\n");
+  if (shown.length > limit.chars) {
+    shown = shown.slice(0, limit.chars);
+    const space = shown.lastIndexOf(" ");
+    if (space > limit.chars * 0.7) shown = shown.slice(0, space);
+  }
+  shown = shown.trimEnd();
+  if (text.length - shown.length < PREVIEW_SLACK) return { text, cut: false };
+  return { text: `${shown}…`, cut: true };
+}
 
 export function AgreementItem({
   lang,
@@ -73,6 +99,7 @@ export function AgreementItem({
   externals,
   allAgreements,
   links,
+  safeWords,
   currentUserId,
   isOwner,
   conversation,
@@ -81,6 +108,7 @@ export function AgreementItem({
   const [editing, setEditing] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [talkOpen, setTalkOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const isAuthor = agreement.author_id === currentUserId;
   const isParticipant = agreement.participants.some((p) => p.user_id === currentUserId);
   const wholeSpace = agreement.visibility === "space";
@@ -92,6 +120,19 @@ export function AgreementItem({
   const negotiationOpen = agreement.negotiation?.status === "open";
   const showNegotiation = isNegotiable(agreement.category) && involved;
   const nameOf = (userId: string) => displayName(members.find((m) => m.user_id === userId)?.profile);
+  // Long texts fold until "Show more" (not on principles).
+  const folds = agreement.category !== "base";
+  const description = agreement.description
+    ? folds && !expanded
+      ? preview(agreement.description, DESCRIPTION_PREVIEW)
+      : { text: agreement.description, cut: false }
+    : null;
+  const needs = agreement.needs
+    ? folds && !expanded
+      ? preview(agreement.needs, NEEDS_PREVIEW)
+      : { text: agreement.needs, cut: false }
+    : null;
+  const canFold = folds && (expanded || Boolean(description?.cut || needs?.cut));
 
   return (
     <li
@@ -108,21 +149,34 @@ export function AgreementItem({
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
             <h3 className="font-medium text-pretty break-words">{agreement.title}</h3>
-            {agreement.description && (
+            {description && (
               <p className="mt-1.5 max-w-prose text-sm leading-relaxed whitespace-pre-line text-muted-foreground break-words">
-                {agreement.description}
+                {description.text}
               </p>
             )}
-            {agreement.needs && (
+            {needs && (
               <div className="mt-3 max-w-prose rounded-lg bg-muted/60 px-3 py-2">
                 <p className="flex items-center gap-1.5 text-xs font-medium">
                   <HandHeart className="size-3.5 text-muted-foreground" aria-hidden />
                   {copy.agreements.needsField}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed whitespace-pre-line text-muted-foreground break-words">
-                  {agreement.needs}
+                  {needs.text}
                 </p>
               </div>
+            )}
+            {canFold && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                className="mt-1.5 -ml-2 text-muted-foreground"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((open) => !open)}
+              >
+                {expanded ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
+                {expanded ? copy.agreements.showLess : copy.agreements.showMore}
+              </Button>
             )}
             {!takesParticipants(agreement.category) && (
               <p className="mt-2 text-xs text-muted-foreground">
@@ -274,6 +328,7 @@ export function AgreementItem({
           agreement={agreement}
           agreements={allAgreements}
           links={links}
+          safeWords={safeWords}
           currentUserId={currentUserId}
           isOwner={isOwner}
           copy={copy}

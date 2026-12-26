@@ -304,6 +304,27 @@ export function takesNeeds(category: AgreementCategory): boolean {
   return category !== "base";
 }
 
+/** Safe words can be linked to negotiables, non-negotiables and limits (not principles). */
+export function takesSafeWords(category: AgreementCategory): boolean {
+  return category !== "base";
+}
+
+export const SAFE_WORD_MAX = 60;
+export const SAFE_WORD_DETAIL_MAX = 300;
+export const SAFE_WORDS_MAX = 20;
+
+/** A safe word of a space: the word and a short detail. */
+export type SafeWord = {
+  id: string;
+  word: string;
+  detail: string;
+  created_by: string;
+  created_at: string;
+};
+
+/** A safe word linked to an agreement. */
+export type AgreementSafeWord = { safeWordId: string; createdBy: string | null };
+
 /** Who sees an agreement: the whole space, or only its author and participants. */
 export const AGREEMENT_VISIBILITIES = ["space", "involved"] as const;
 export type AgreementVisibility = (typeof AGREEMENT_VISIBILITIES)[number];
@@ -434,6 +455,8 @@ export type Agreement = {
   externalIds: string[];
   /** Who confirmed the current text (author + people involved; cleared when it changes). */
   confirmedBy: string[];
+  /** Safe words linked to it (not on principles). */
+  safeWords: AgreementSafeWord[];
   /** Review date (YYYY-MM-DD), set by the author. */
   reviewOn: string | null;
   /** Negotiables only: on trial until the review date. */
@@ -488,6 +511,8 @@ export const HISTORY_KINDS = [
   "review_cleared",
   "review_due",
   "reviewed",
+  "safe_word_added",
+  "safe_word_removed",
 ] as const;
 export type AgreementHistoryKind = (typeof HISTORY_KINDS)[number];
 
@@ -530,6 +555,7 @@ export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount">
   bonds: MemberBond[];
   externals: ExternalPerson[];
   links: AgreementLink[];
+  safeWords: SafeWord[];
 };
 
 /** Result returned by every Server Action used with useActionState. */
@@ -599,6 +625,7 @@ export const NOTIFICATION_TYPES = [
   "review_due",
   "round_started",
   "round_closed",
+  "safe_word_added",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

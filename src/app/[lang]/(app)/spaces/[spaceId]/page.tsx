@@ -12,12 +12,13 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { getSession, getSpace, getMyReminder, getNegotiationLog } from "@/lib/dal";
+import { getSession, getSpace, getMyReminder, getNegotiationLog, getSpaceRounds } from "@/lib/dal";
 import {
   AGREEMENT_CATEGORIES,
   agreementParties,
   agreementStatus,
   displayName,
+  roundParties,
   type AgreementCategory,
   type SpaceDetail,
 } from "@/lib/types";
@@ -57,13 +58,25 @@ async function SpaceDetail({
   params: Promise<{ spaceId: string }>;
 }) {
   const { spaceId } = await params;
-  const [space, { userId }, negotiated, reminder] = await Promise.all([
+  const [space, { userId }, negotiated, reminder, rounds] = await Promise.all([
     getSpace(lang, spaceId),
     getSession(),
     getNegotiationLog(lang, spaceId),
     getMyReminder(lang, spaceId),
+    getSpaceRounds(lang, spaceId),
   ]);
   if (!userId) notFound();
+  // Open check-in: the viewer's agreements still without an answer.
+  const memberIds = space.members.map((m) => m.user_id);
+  const round = rounds.open
+    ? {
+        left: space.agreements.filter(
+          (a) =>
+            roundParties(a, memberIds).includes(userId) &&
+            !rounds.open!.answers.some((x) => x.agreementId === a.id && x.userId === userId),
+        ).length,
+      }
+    : null;
   const isOwner = space.owner_id === userId;
   const search = searchData(space, userId, dict);
 
@@ -127,6 +140,7 @@ async function SpaceDetail({
               spaceId={space.id}
               negotiatedCount={negotiated.length}
               linksCount={space.links.length}
+              round={round}
               dict={dict}
             />
           </section>

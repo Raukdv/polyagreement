@@ -1,4 +1,4 @@
-import { Compass, History, LayoutTemplate, Network, Sparkles, Waypoints, type LucideIcon } from "lucide-react";
+import { ClipboardList, Compass, History, LayoutTemplate, Network, Sparkles, Waypoints, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -13,11 +13,14 @@ type Tool = {
   title: string;
   hint: string;
   count?: number;
+  /** Full row with its description shown (the check-in), and an optional status chip. */
+  wide?: boolean;
+  status?: { label: string; tone: string };
 };
 
 /**
- * Compact links to the space tools (negotiated, values, map, links, AI
- * review, templates). Each one's description is the tooltip and is read
+ * Compact links to the space tools: the check-in as a full row on top, then
+ * negotiated, values, map, links, AI review and templates. Each one's description is the tooltip and is read
  * by screen readers; the tour explains them on first visit.
  */
 export function SpaceTools({
@@ -25,15 +28,35 @@ export function SpaceTools({
   spaceId,
   negotiatedCount,
   linksCount,
+  round,
   dict,
 }: {
   lang: Locale;
   spaceId: string;
   negotiatedCount: number;
   linksCount: number;
+  /** Open check-in: how many agreements the viewer still has to answer. */
+  round: { left: number } | null;
   dict: Dictionary;
 }) {
   const tools: Tool[] = [
+    {
+      path: "round",
+      icon: ClipboardList,
+      chip: "bg-rb-teal-100 text-rb-teal-800",
+      hover: "hover:border-rb-teal-300",
+      title: dict.round.title,
+      hint: dict.round.cardHint,
+      wide: true,
+      status: round
+        ? round.left > 0
+          ? {
+              label: round.left === 1 ? dict.round.bannerLeftOne : dict.round.bannerLeft.replace("{count}", String(round.left)),
+              tone: "bg-rb-orange-100 text-rb-orange-800",
+            }
+          : { label: dict.round.bannerDone, tone: "bg-rb-teal-100 text-rb-teal-800" }
+        : undefined,
+    },
     {
       path: "negotiated",
       icon: History,
@@ -91,7 +114,7 @@ export function SpaceTools({
       {tools.map((tool) => {
         const Icon = tool.icon;
         return (
-          <li key={tool.path} className="flex">
+          <li key={tool.path} className={cn("flex", tool.wide && "col-span-2 sm:col-span-3")}>
             <Link
               href={`/${lang}/spaces/${spaceId}/${tool.path}`}
               title={tool.hint}
@@ -105,8 +128,17 @@ export function SpaceTools({
               </span>
               <span className="min-w-0 flex-1 text-sm leading-snug font-medium">
                 {tool.title}
-                <span className="sr-only">: {tool.hint}</span>
+                {tool.wide ? (
+                  <span className="block text-xs font-normal text-muted-foreground">{tool.hint}</span>
+                ) : (
+                  <span className="sr-only">: {tool.hint}</span>
+                )}
               </span>
+              {tool.status && (
+                <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-xs font-medium", tool.status.tone)}>
+                  {tool.status.label}
+                </span>
+              )}
               {tool.count !== undefined && tool.count > 0 && (
                 <span className="shrink-0 rounded-full bg-muted px-1.5 py-px text-xs text-muted-foreground tabular-nums">
                   {tool.count}

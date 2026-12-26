@@ -581,6 +581,8 @@ export const NOTIFICATION_TYPES = [
   "review_set",
   "review_cleared",
   "review_due",
+  "round_started",
+  "round_closed",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -623,7 +625,11 @@ export type PendingForMe = {
   notes: PendingNotes[];
   /** Principles and single-person agreements of the person whose review date arrived. */
   review: PendingItem[];
+  /** Spaces with an open round where the person still has agreements to answer. */
+  rounds: PendingRound[];
 };
+
+export type PendingRound = { spaceId: string; spaceName: string; left: number; at: string };
 
 export type NotificationFeed = {
   unread: number;
@@ -733,6 +739,42 @@ export type ValuesComparison = {
   principles: number;
   stances: number;
 };
+
+/* ---------- Guided review of a space ("Repaso de acuerdos") ---------- */
+
+export const ROUND_ANSWERS = ["works", "talk", "obsolete"] as const;
+export type RoundAnswerValue = (typeof ROUND_ANSWERS)[number];
+
+/** Longest comment on an answer (the database checks it too). */
+export const ROUND_COMMENT_MAX = 300;
+
+export type RoundAnswer = {
+  agreementId: string;
+  userId: string;
+  answer: RoundAnswerValue;
+  comment: string | null;
+  answeredAt: string;
+};
+
+export type SpaceRound = {
+  id: string;
+  startedBy: string | null;
+  startedAt: string;
+  closedAt: string | null;
+  closedBy: string | null;
+  closeReason: "manual" | "complete" | null;
+  /** Only the answers on agreements the viewer can see (RLS). */
+  answers: RoundAnswer[];
+};
+
+/** Who answers an agreement in a round: every member for principles, else the author and people involved. */
+export function roundParties(
+  agreement: Pick<Agreement, "category" | "author_id" | "participants">,
+  memberIds: string[],
+): string[] {
+  if (agreement.category === "base") return memberIds;
+  return agreementParties(agreement).filter((id) => memberIds.includes(id));
+}
 
 /** AI questions to prepare the conversation about one agreement. Only the person who asked sees them. */
 export type ConversationMode = "proposal" | "review" | "trial_ended";

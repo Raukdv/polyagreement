@@ -7,6 +7,9 @@ import { needsConsent } from "@/lib/consent";
 import { createClient } from "@/lib/supabase/server";
 import type {
   ConversationPrep,
+  PendingRound,
+  RoundAnswerValue,
+  SpaceRound,
   Agreement,
   AgreementCategory,
   AgreementHistoryEvent,
@@ -45,7 +48,7 @@ import type {
   SpaceSummary,
   TourState,
 } from "@/lib/types";
-import { displayName, reviewedByAuthor } from "@/lib/types";
+import { displayName, reviewedByAuthor, ROUND_ANSWERS } from "@/lib/types";
 
 /**
  * Data Access Layer. Every read goes through the signed-in user's Supabase
@@ -585,7 +588,7 @@ type PendingAgreementRow = {
  */
 export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe> => {
   const { supabase, userId } = await requireUser(lang);
-  const [authored, involved, proposals, notes, toReview] = await Promise.all([
+  const [authored, involved, proposals, notes, toReview, openRounds] = await Promise.all([
     supabase.from("agreements").select(PENDING_AGREEMENT).eq("author_id", userId).neq("category", "base"),
     supabase.from("agreement_participants").select(`agreements ( ${PENDING_AGREEMENT} )`).eq("user_id", userId),
     supabase
@@ -604,6 +607,8 @@ export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe>
       .select("id, title, category, space_id, author_id, review_on, spaces ( name ), agreement_participants ( user_id )")
       .eq("author_id", userId)
       .eq("review_pending", true),
+    // Open rounds of the person's spaces (RLS: members only).
+    supabase.from("space_rounds").select("id, space_id, started_at, spaces ( name )").is("closed_at", null),
   ]);
 
   const rows = new Map<string, PendingAgreementRow>();
@@ -672,14 +677,99 @@ export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe>
     });
   }
 
+  // Rounds: the person answers principles and the agreements they are in.
+  const rounds: PendingRound[] = [];
+  const open = openRounds.data ?? [];
+  if (open.length > 0) {
+    const [bases, mine] = await Promise.all([
+      supabase
+        .from("agreements")
+        .select("id, space_id")
+        .eq("category", "base")
+        .in(
+          "space_id",
+          open.map((r) => r.space_id),
+        ),
+      supabase
+        .from("round_answers")
+        .select("round_id, agreement_id")
+        .eq("user_id", userId)
+        .in(
+          "round_id",
+          open.map((r) => r.id),
+        ),
+    ]);
+    for (const round of open) {
+      if (!round.spaces) continue;
+      const ids = new Set([...rows.values()].filter((a) => a.space_id === round.space_id).map((a) => a.id));
+      for (const base of bases.data ?? []) if (base.space_id === round.space_id) ids.add(base.id);
+      const answered = new Set((mine.data ?? []).filter((x) => x.round_id === round.id).map((x) => x.agreement_id));
+      const left = [...ids].filter((id) => !answered.has(id)).length;
+      if (left > 0) rounds.push({ spaceId: round.space_id, spaceName: round.spaces.name, left, at: round.started_at });
+    }
+  }
+
   const newest = (a: PendingItem, b: PendingItem) => b.at.localeCompare(a.at);
   return {
     confirm: confirm.sort(newest),
     vote: vote.sort(newest),
     notes: pendingNotes,
     review: review.sort(newest),
+    rounds,
   };
 });
+
+/**
+ * Rounds of a space: the open one (if any) and the latest closed ones, with
+ * the answers the viewer may see (RLS hides answers on hidden agreements).
+ */
+export const getSpaceRounds = cache(
+  async (lang: Locale, spaceId: string): Promise<{ open: SpaceRound | null; closed: SpaceRound[] }> => {
+    if (!z.uuid().safeParse(spaceId).success) notFound();
+    const { supabase } = await requireUser(lang);
+    const { data: rounds, error } = await supabase
+      .from("space_rounds")
+      .select("id, started_by, started_at, closed_at, closed_by, close_reason")
+      .eq("space_id", spaceId)
+      .order("started_at", { ascending: false })
+      .limit(6);
+    if (error) throw new Error(error.message);
+    const list = rounds ?? [];
+    const { data: answers, error: answersError } = list.length
+      ? await supabase
+          .from("round_answers")
+          .select("round_id, agreement_id, user_id, answer, comment, answered_at")
+          .in(
+            "round_id",
+            list.map((r) => r.id),
+          )
+      : { data: [], error: null };
+    if (answersError) throw new Error(answersError.message);
+
+    const toRound = (row: (typeof list)[number]): SpaceRound => ({
+      id: row.id,
+      startedBy: row.started_by,
+      startedAt: row.started_at,
+      closedAt: row.closed_at,
+      closedBy: row.closed_by,
+      closeReason: row.close_reason === "manual" || row.close_reason === "complete" ? row.close_reason : null,
+      answers: (answers ?? [])
+        .filter((a) => a.round_id === row.id && (ROUND_ANSWERS as readonly string[]).includes(a.answer))
+        .map((a) => ({
+          agreementId: a.agreement_id,
+          userId: a.user_id,
+          answer: a.answer as RoundAnswerValue,
+          comment: a.comment,
+          answeredAt: a.answered_at,
+        })),
+    });
+    const openRow = list.find((r) => r.closed_at === null);
+    return {
+      open: openRow ? toRound(openRow) : null,
+      closed: list.filter((r) => r.closed_at !== null).slice(0, 5).map(toRound),
+    };
+  },
+);
 
 // ---------------------------------------------------------------------------
 // Invitations

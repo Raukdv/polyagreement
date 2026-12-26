@@ -1031,6 +1031,56 @@ export type Database = {
         }
         Relationships: []
       }
+      round_answers: {
+        Row: {
+          agreement_id: string
+          answer: string
+          answered_at: string
+          comment: string | null
+          round_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_id: string
+          answer: string
+          answered_at?: string
+          comment?: string | null
+          round_id: string
+          user_id: string
+        }
+        Update: {
+          agreement_id?: string
+          answer?: string
+          answered_at?: string
+          comment?: string | null
+          round_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "round_answers_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_answers_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "space_rounds"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "round_answers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       space_invitations: {
         Row: {
           created_at: string
@@ -1236,6 +1286,59 @@ export type Database = {
           },
         ]
       }
+      space_rounds: {
+        Row: {
+          close_reason: string | null
+          closed_at: string | null
+          closed_by: string | null
+          id: string
+          space_id: string
+          started_at: string
+          started_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          id?: string
+          space_id: string
+          started_at?: string
+          started_by?: string | null
+        }
+        Update: {
+          close_reason?: string | null
+          closed_at?: string | null
+          closed_by?: string | null
+          id?: string
+          space_id?: string
+          started_at?: string
+          started_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_rounds_closed_by_fkey"
+            columns: ["closed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_rounds_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_rounds_started_by_fkey"
+            columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       space_value_tags: {
         Row: {
           created_at: string
@@ -1362,6 +1465,15 @@ export type Database = {
       }
       agreement_parties: { Args: { p_agreement_id: string }; Returns: string[] }
       bond_types_ok: { Args: { p_types: string[] }; Returns: boolean }
+      answer_space_round: {
+        Args: {
+          p_agreement_id: string
+          p_answer: string
+          p_comment?: string
+          p_round_id: string
+        }
+        Returns: boolean
+      }
       can_add_agreement_people: {
         Args: { p_agreement_id: string }
         Returns: boolean
@@ -1376,6 +1488,7 @@ export type Database = {
         Args: { p_invitation_id: string }
         Returns: string
       }
+      close_space_round: { Args: { p_round_id: string }; Returns: undefined }
       confirm_agreement: { Args: { p_agreement_id: string }; Returns: boolean }
       create_space_invite_link: { Args: { p_space_id: string }; Returns: Json }
       delete_my_account: {
@@ -1503,6 +1616,7 @@ export type Database = {
       settle_negotiation: { Args: { p_request_id: string }; Returns: string }
       shares_space_with: { Args: { p_user_id: string }; Returns: boolean }
       space_reviews_left: { Args: Record<PropertyKey, never>; Returns: number }
+      start_space_round: { Args: { p_space_id: string }; Returns: string }
       start_space_review: {
         Args: {
           p_content_hash: string

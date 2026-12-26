@@ -7,6 +7,8 @@ import {
   CalendarClock,
   CalendarPlus,
   CalendarX,
+  ClipboardCheck,
+  ClipboardList,
   CircleCheck,
   CircleX,
   Handshake,
@@ -69,6 +71,8 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   review_set: { icon: CalendarPlus, tone: "bg-rb-violet-100 text-rb-violet-800" },
   review_cleared: { icon: CalendarX, tone: "bg-muted text-muted-foreground" },
   review_due: { icon: CalendarClock, tone: "bg-rb-orange-100 text-rb-orange-800" },
+  round_started: { icon: ClipboardList, tone: "bg-rb-teal-100 text-rb-teal-800" },
+  round_closed: { icon: ClipboardCheck, tone: "bg-rb-green-100 text-rb-green-800" },
 };
 
 type Copy = Dictionary["notifications"];
@@ -80,10 +84,13 @@ const SPACE_IN_TEXT = new Set<NotificationType>([
   "invitation_accepted",
   "invitation_declined",
   "space_transferred",
+  "round_started",
+  "round_closed",
 ]);
 
 function hrefFor(lang: Locale, n: AppNotification): string {
   const space = `/${lang}/spaces/${n.spaceId}`;
+  if (n.type === "round_started" || n.type === "round_closed") return `${space}/round`;
   if (!n.agreementId || !n.agreementCategory) return space;
   return `${space}/${categorySlug(n.agreementCategory)}#agreement-${n.agreementId}`;
 }

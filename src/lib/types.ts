@@ -734,6 +734,29 @@ export type ValuesComparison = {
   stances: number;
 };
 
+/** AI questions to prepare the conversation about one agreement. Only the person who asked sees them. */
+export type ConversationMode = "proposal" | "review" | "trial_ended";
+
+export type ConversationPrepResult = {
+  agreementId: string;
+  mode: ConversationMode;
+  summary: string;
+  questions: string[];
+};
+
+export type ConversationPrep = {
+  content_hash: string;
+  created_at: string;
+  result: ConversationPrepResult;
+};
+
+/** An agreement is talked over with AI help only while a proposal is open or its review date arrived. */
+export function conversationMode(agreement: Pick<Agreement, "negotiation" | "reviewPending" | "isTrial">): ConversationMode | null {
+  if (agreement.negotiation?.status === "open") return "proposal";
+  if (agreement.reviewPending) return agreement.isTrial ? "trial_ended" : "review";
+  return null;
+}
+
 export type ValuesReview = {
   id: string;
   content_hash: string;

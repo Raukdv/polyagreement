@@ -11,8 +11,16 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { getSession, getSpace } from "@/lib/dal";
-import { AGREEMENT_CATEGORIES, categoryFromSlug, categorySlug, valueKeyOf, type Agreement } from "@/lib/types";
+import { buildConversationInput, isReviewConfigured } from "@/lib/ai/review";
+import { getMyConversationPreps, getSession, getSpace } from "@/lib/dal";
+import {
+  AGREEMENT_CATEGORIES,
+  categoryFromSlug,
+  categorySlug,
+  conversationMode,
+  valueKeyOf,
+  type Agreement,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { SectionTour } from "@/components/tours/tour-provider";
 
@@ -73,6 +81,21 @@ async function CategoryView({
     : activeExternal
       ? inCategory.filter((a) => a.externalIds.includes(activeExternal.id))
       : inCategory;
+  // "Prepare the conversation": only for agreements with an open proposal or a review due.
+  const talkable = isReviewConfigured()
+    ? agreements.flatMap((a) => {
+        const mode = conversationMode(a);
+        return mode ? [{ agreement: a, mode }] : [];
+      })
+    : [];
+  const myPreps = talkable.length > 0 ? await getMyConversationPreps(lang, space.id) : null;
+  const conversations = new Map(
+    talkable.map(({ agreement, mode }) => {
+      const prep = myPreps?.preps.get(agreement.id) ?? null;
+      const hash = buildConversationInput(agreement, mode, space.agreements, space.links, lang).hash;
+      return [agreement.id, { mode, prep, current: prep?.content_hash === hash, left: myPreps?.left ?? 0 }];
+    }),
+  );
   const itemCopy = {
     agreements: dict.agreements,
     notes: dict.notes,
@@ -83,6 +106,7 @@ async function CategoryView({
     values: dict.values,
     history: dict.history,
     reviewDate: dict.reviewDate,
+    conversation: dict.conversation,
     common: dict.common,
   };
   const spaceHref = `/${lang}/spaces/${space.id}`;
@@ -228,6 +252,7 @@ async function CategoryView({
                     links={space.links}
                     currentUserId={userId}
                     isOwner={isOwner}
+                    conversation={conversations.get(agreement.id) ?? null}
                     copy={itemCopy}
                   />
                 );

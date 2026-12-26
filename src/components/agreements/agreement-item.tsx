@@ -1,7 +1,8 @@
 "use client";
 
-import { Globe, History, Lock, Pencil, Trash2 } from "lucide-react";
+import { Globe, History, Lock, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { AgreementConversation, type ConversationState } from "@/components/agreements/agreement-conversation";
 import { EditAgreementForm } from "@/components/agreements/agreement-form";
 import { AgreementNegotiation } from "@/components/agreements/agreement-negotiation";
 import { AgreementNotes } from "@/components/agreements/agreement-notes";
@@ -44,6 +45,8 @@ type Props = {
   links: AgreementLink[];
   currentUserId: string;
   isOwner: boolean;
+  /** "Prepare the conversation" (AI), only for an open proposal or a review due. */
+  conversation: ConversationState | null;
   copy: {
     agreements: Dictionary["agreements"];
     notes: Dictionary["notes"];
@@ -54,6 +57,7 @@ type Props = {
     values: Dictionary["values"];
     history: Dictionary["history"];
     reviewDate: Dictionary["reviewDate"];
+    conversation: Dictionary["conversation"];
     common: Dictionary["common"];
   };
 };
@@ -71,10 +75,12 @@ export function AgreementItem({
   links,
   currentUserId,
   isOwner,
+  conversation,
   copy,
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [talkOpen, setTalkOpen] = useState(false);
   const isAuthor = agreement.author_id === currentUserId;
   const isParticipant = agreement.participants.some((p) => p.user_id === currentUserId);
   const wholeSpace = agreement.visibility === "space";
@@ -153,18 +159,42 @@ export function AgreementItem({
             copy={copy.history}
           />
           <AgreementReview lang={lang} agreement={agreement} isAuthor={isAuthor} copy={copy} />
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            className="ml-auto text-muted-foreground"
-            aria-expanded={historyOpen}
-            onClick={() => setHistoryOpen((open) => !open)}
-          >
-            <History aria-hidden />
-            {historyOpen ? copy.history.close : copy.history.open}
-          </Button>
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
+            {conversation && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="xs"
+                className="text-rb-violet-800"
+                aria-expanded={talkOpen}
+                onClick={() => setTalkOpen((open) => !open)}
+              >
+                <Sparkles aria-hidden />
+                {talkOpen ? copy.conversation.close : copy.conversation.open}
+              </Button>
+            )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              className="text-muted-foreground"
+              aria-expanded={historyOpen}
+              onClick={() => setHistoryOpen((open) => !open)}
+            >
+              <History aria-hidden />
+              {historyOpen ? copy.history.close : copy.history.open}
+            </Button>
+          </div>
         </div>
+      )}
+      {conversation && talkOpen && !editing && (
+        <AgreementConversation
+          lang={lang}
+          spaceId={agreement.space_id}
+          agreementId={agreement.id}
+          state={conversation}
+          copy={copy.conversation}
+        />
       )}
       {historyOpen && !editing && (
         <AgreementHistory

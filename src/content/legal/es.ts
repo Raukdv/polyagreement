@@ -2,7 +2,7 @@ import type { LegalContent } from "./types";
 
 export const es: LegalContent = {
   updatedLabel: "Última actualización",
-  updated: "24 de diciembre de 2026",
+  updated: "26 de diciembre de 2026",
   tocLabel: "En esta página",
   linkLabels: { privacy: "Política de privacidad", terms: "Términos de uso", guide: "Guía" },
   privacy: {
@@ -44,7 +44,7 @@ export const es: LegalContent = {
         items: [
           "Para que la app funcione: tu cuenta, tus espacios y acuerdos, los avisos y los correos que la app necesita enviar (confirmar tu cuenta, recuperar la contraseña, cambiar el correo y los recordatorios que actives). Es necesario para darte el servicio.",
           "Para guardar los datos íntimos o de salud que escribas: con tu consentimiento explícito.",
-          "Para la revisión con IA: solo cuando alguien del espacio la pide. Ver «Revisión con IA» más abajo.",
+          "Para las funciones con IA (revisar los acuerdos, comparar valores y preparar una conversación): solo cuando alguien del espacio las usa. Ver «Funciones con IA» más abajo.",
           "Para mantener la app segura y saber qué páginas se usan, con estadísticas agregadas: es nuestro interés legítimo en que el servicio funcione bien.",
         ],
         after: [
@@ -56,16 +56,16 @@ export const es: LegalContent = {
         title: "Quién más ve tus datos",
         items: [
           "Las personas de tus espacios, según la visibilidad de cada acuerdo. Tus notas privadas solo las ves tú. Las personas externas no ven nada: no usan la app.",
-          "Nuestros proveedores, solo en la medida necesaria para prestar el servicio: Supabase (base de datos e inicio de sesión), Vercel (alojamiento y estadísticas sin cookies), Resend (envío de correos), Groq (revisión con IA, solo cuando se pide) y Google (si eliges entrar con Google).",
+          "Nuestros proveedores, solo en la medida necesaria para prestar el servicio: Supabase (base de datos e inicio de sesión), Vercel (alojamiento y estadísticas sin cookies), Resend (envío de correos), Groq (funciones con IA, solo cuando se usan) y Google (si eliges entrar con Google).",
           "El responsable, cuando haga falta mantener la base de datos o resolver un problema que pidas. No lee tu contenido fuera de esos casos.",
           "Las autoridades, solo si la ley lo exige.",
         ],
       },
       {
         id: "ia",
-        title: "Revisión con IA",
+        title: "Funciones con IA",
         paragraphs: [
-          "Si alguien del espacio pide la revisión con IA, el título, la categoría y los detalles de los acuerdos que esa persona puede ver se envían a Groq para generar sugerencias. No enviamos nombres de cuenta ni correos, pero el texto de los acuerdos lleva lo que hayan escrito en él. El resultado se guarda en el espacio y se borra a los 90 días. Si no usas la revisión con IA, nada se envía a Groq.",
+          "Si alguien del espacio usa una función con IA (revisar los acuerdos, comparar valores o preparar una conversación), el título, la categoría y los detalles de los acuerdos que esa persona puede ver (y, si hay una propuesta de cambio, el texto propuesto) se envían a Groq para generar sugerencias. En «Comparar valores» también se envían la postura de cada persona sobre los principios y su comentario, sin nombres (cada persona va como A, B, C…). No enviamos nombres de cuenta ni correos, pero los textos llevan lo que hayan escrito en ellos. El resultado solo lo ve quien lo pidió y se borra a los 90 días. Si nadie del espacio usa estas funciones, nada de ese espacio se envía a Groq.",
         ],
       },
       {
@@ -80,7 +80,7 @@ export const es: LegalContent = {
         title: "Cuánto tiempo los guardamos",
         items: [
           "Mientras tengas tu cuenta. Si la eliminas desde Perfil, se borra en ese momento de la base de datos, junto con lo que escribiste.",
-          "Los avisos se borran solos: los leídos a los 30 días y los demás a los 90. Las revisiones con IA se borran a los 90 días.",
+          "Los avisos se borran solos: los leídos a los 30 días y los demás a los 90. Los resultados de las funciones con IA se borran a los 90 días.",
           "Las invitaciones vencen a los 7 días.",
           "Los proveedores pueden conservar copias de seguridad o registros técnicos por un tiempo limitado, según sus propias políticas.",
         ],
@@ -196,9 +196,9 @@ export const es: LegalContent = {
       },
       {
         id: "ia",
-        title: "Revisión con IA",
+        title: "Funciones con IA",
         paragraphs: [
-          "La revisión con IA es automática y puede equivocarse. Úsala como sugerencia, no como consejo profesional.",
+          "Las funciones con IA son automáticas y pueden equivocarse. Úsalas como sugerencia, no como consejo profesional.",
         ],
       },
       {

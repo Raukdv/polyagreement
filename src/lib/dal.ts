@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { needsConsent } from "@/lib/consent";
 import { createClient } from "@/lib/supabase/server";
 import type {
+  ConversationPrep,
   Agreement,
   AgreementCategory,
   AgreementHistoryEvent,
@@ -457,6 +458,40 @@ export async function getMyValuesReview(
   if (error) throw new Error(error.message);
   if (leftError) throw new Error(leftError.message);
   return { review: data, left: typeof left === "number" ? left : 0 };
+}
+
+/**
+ * The signed-in person's latest "prepare the conversation" questions per
+ * agreement of a space (newest first wins), and how many AI requests they
+ * have left today.
+ */
+export async function getMyConversationPreps(
+  lang: Locale,
+  spaceId: string,
+): Promise<{ preps: Map<string, ConversationPrep>; left: number }> {
+  if (!z.uuid().safeParse(spaceId).success) notFound();
+  const { supabase, userId } = await requireUser(lang);
+  const [{ data, error }, { data: left, error: leftError }] = await Promise.all([
+    supabase
+      .from("space_reviews")
+      .select("content_hash, created_at, result")
+      .eq("space_id", spaceId)
+      .eq("user_id", userId)
+      .eq("kind", "conversation")
+      .eq("status", "done")
+      .order("created_at", { ascending: false })
+      .limit(100)
+      .overrideTypes<ConversationPrep[], { merge: false }>(),
+    supabase.rpc("space_reviews_left"),
+  ]);
+  if (error) throw new Error(error.message);
+  if (leftError) throw new Error(leftError.message);
+  const preps = new Map<string, ConversationPrep>();
+  for (const row of data ?? []) {
+    const id = row.result?.agreementId;
+    if (id && !preps.has(id)) preps.set(id, row);
+  }
+  return { preps, left: typeof left === "number" ? left : 0 };
 }
 
 const NOTIFICATIONS_LIMIT = 20;

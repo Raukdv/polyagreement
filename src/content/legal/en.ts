@@ -2,7 +2,7 @@ import type { LegalContent } from "./types";
 
 export const en: LegalContent = {
   updatedLabel: "Last updated",
-  updated: "December 24, 2026",
+  updated: "December 26, 2026",
   tocLabel: "On this page",
   linkLabels: { privacy: "Privacy policy", terms: "Terms of use", guide: "Guide" },
   privacy: {
@@ -44,7 +44,7 @@ export const en: LegalContent = {
         items: [
           "To make the app work: your account, your spaces and agreements, notifications and the emails the app needs to send (confirming your account, resetting your password, changing your email and the reminders you turn on). This is needed to provide the service.",
           "To keep any intimate or health information you write: with your explicit consent.",
-          "For the AI review: only when someone in the space asks for it. See “AI review” below.",
+          "For the AI features (reviewing agreements, comparing values and preparing a conversation): only when someone in the space uses them. See “AI features” below.",
           "To keep the app secure and learn which pages are used, with aggregate statistics: our legitimate interest in the service working well.",
         ],
         after: [
@@ -56,16 +56,16 @@ export const en: LegalContent = {
         title: "Who else sees your data",
         items: [
           "The people in your spaces, according to each agreement's visibility. Only you see your private notes. External people see nothing: they do not use the app.",
-          "Our providers, only as far as needed to provide the service: Supabase (database and sign-in), Vercel (hosting and cookieless statistics), Resend (sending email), Groq (AI review, only when asked for) and Google (if you choose to sign in with Google).",
+          "Our providers, only as far as needed to provide the service: Supabase (database and sign-in), Vercel (hosting and cookieless statistics), Resend (sending email), Groq (AI features, only when used) and Google (if you choose to sign in with Google).",
           "The person responsible, when the database needs maintenance or to solve a problem you ask about. He does not read your content outside those cases.",
           "Authorities, only if the law requires it.",
         ],
       },
       {
         id: "ai",
-        title: "AI review",
+        title: "AI features",
         paragraphs: [
-          "If someone in the space asks for the AI review, the title, category and details of the agreements that person can see are sent to Groq to generate suggestions. We do not send account names or emails, but the agreement text carries whatever was written in it. The result is kept in the space and deleted after 90 days. If you do not use the AI review, nothing is sent to Groq.",
+          "If someone in the space uses an AI feature (reviewing agreements, comparing values or preparing a conversation), the title, category and details of the agreements that person can see (and, if a change is proposed, the proposed text) are sent to Groq to generate suggestions. “Compare values” also sends each person's stance on the principles and their comment, without names (each person goes as A, B, C…). We do not send account names or emails, but the texts carry whatever was written in them. Only the person who asked sees the result, and it is deleted after 90 days. If nobody in the space uses these features, nothing from that space is sent to Groq.",
         ],
       },
       {
@@ -80,7 +80,7 @@ export const en: LegalContent = {
         title: "How long we keep it",
         items: [
           "As long as you have your account. If you delete it from Profile, it is removed from the database right away, together with what you wrote.",
-          "Notifications delete themselves: read ones after 30 days and the rest after 90. AI reviews are deleted after 90 days.",
+          "Notifications delete themselves: read ones after 30 days and the rest after 90. AI results are deleted after 90 days.",
           "Invitations expire after 7 days.",
           "Providers may keep backups or technical logs for a limited time, under their own policies.",
         ],
@@ -196,9 +196,9 @@ export const en: LegalContent = {
       },
       {
         id: "ai",
-        title: "AI review",
+        title: "AI features",
         paragraphs: [
-          "The AI review is automatic and can be wrong. Use it as a suggestion, not as professional advice.",
+          "The AI features are automatic and can be wrong. Use them as suggestions, not as professional advice.",
         ],
       },
       {

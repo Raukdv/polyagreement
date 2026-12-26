@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { z } from "zod";
 import {
   buildAgreementFixInput,
+  buildConversationInput,
   buildReviewInput,
   buildValuesInput,
   isReviewConfigured,
@@ -11,12 +12,13 @@ import {
   ReviewError,
   reviewModel,
   runAgreementFix,
+  runConversationPrep,
   runReview,
   runValuesComparison,
 } from "@/lib/ai/review";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getSpace, requireUser } from "@/lib/dal";
-import type { ActionState, AgreementFix, ReviewFix, ReviewResult } from "@/lib/types";
+import { conversationMode, type ActionState, type AgreementFix, type ReviewFix, type ReviewResult } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
 
 type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
@@ -28,7 +30,7 @@ type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
 async function reserve(
   supabase: Supabase,
   dict: Dictionary,
-  args: { spaceId: string; hash: string; lang: string; kind: "space" | "agreement" | "values" },
+  args: { spaceId: string; hash: string; lang: string; kind: "space" | "agreement" | "values" | "conversation" },
 ): Promise<{ id: string } | { error: ActionState }> {
   const { data, error } = await supabase.rpc("start_space_review", {
     p_space_id: args.spaceId,
@@ -290,6 +292,62 @@ export async function compareValues(_prev: ActionState, formData: FormData): Pro
     if (error || saved !== true) return fail(dict.errors.generic);
     refresh();
     return ok(t.aiDone);
+  } catch (error) {
+    return release(supabase, dict, reserved.id, error);
+  }
+}
+
+const conversationSchema = z.object({ spaceId: z.uuid(), agreementId: z.uuid() });
+
+/**
+ * "Prepare the conversation": 3–4 open questions about one agreement with an
+ * open change proposal or whose review date arrived. Same quota and caching
+ * as the review; only the person who asked sees the result.
+ */
+export async function prepareConversation(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const t = dict.conversation;
+  const parsed = conversationSchema.safeParse({
+    spaceId: str(formData, "spaceId"),
+    agreementId: str(formData, "agreementId"),
+  });
+  if (!parsed.success) return fail(dict.errors.invalid);
+  if (!isReviewConfigured()) return fail(dict.review.notConfigured);
+
+  const { supabase, userId } = await requireUser(lang);
+  // Only what the person can read (RLS): an open proposal is loaded for its parties only.
+  const space = await getSpace(lang, parsed.data.spaceId);
+  const agreement = space.agreements.find((a) => a.id === parsed.data.agreementId);
+  if (!agreement) return fail(dict.errors.notFound);
+  const mode = conversationMode(agreement);
+  if (!mode) return fail(t.notAvailable);
+
+  const input = buildConversationInput(agreement, mode, space.agreements, space.links, lang);
+
+  const { data: cached } = await supabase
+    .from("space_reviews")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("kind", "conversation")
+    .eq("status", "done")
+    .eq("content_hash", input.hash)
+    .limit(1)
+    .maybeSingle();
+  if (cached) return ok(t.unchanged);
+
+  const reserved = await reserve(supabase, dict, { spaceId: space.id, hash: input.hash, lang, kind: "conversation" });
+  if ("error" in reserved) return reserved.error;
+
+  try {
+    const result = await runConversationPrep(input, lang);
+    const { data: saved, error } = await supabase.rpc("finish_space_review", {
+      p_review_id: reserved.id,
+      p_model: reviewModel(),
+      p_result: result,
+    });
+    if (error || saved !== true) return fail(dict.errors.generic);
+    refresh();
+    return ok(t.done);
   } catch (error) {
     return release(supabase, dict, reserved.id, error);
   }

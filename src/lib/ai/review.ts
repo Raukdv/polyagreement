@@ -2,14 +2,18 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
+import { areLinked, CATEGORY_RANK } from "@/lib/links";
 import {
   AGREEMENT_CATEGORIES,
   AGREEMENT_DETAILS_MAX,
+  AGREEMENT_LINK_KINDS,
   AI_DETAILS_LIMIT,
   REVIEW_ISSUE_TYPES,
   type Agreement,
+  type AgreementLink,
   type ReviewFix,
   type ReviewIssue,
+  type ReviewLinkSuggestion,
   type ReviewResult,
   type Stance,
   type ValuesComparison,
@@ -19,15 +23,16 @@ import {
  * AI review of a space's agreements through Groq (OpenAI-compatible API).
  *
  * Privacy: only agreement titles, details and categories are sent, under
- * short ids (a1, a2…). Never names, emails, notes or real ids. Groq does not
- * train on API data and does not keep it by default.
+ * short ids (a1, a2…). Never names, emails, notes, real ids or the links that
+ * already exist (suggested links already in place are dropped afterwards).
+ * Groq does not train on API data and does not keep it by default.
  *
  * Cost: one request per review, a capped input and a capped output, so it
  * stays inside the provider's free tier (the database also caps reviews).
  */
 
 /** Bump when the prompt changes, so cached reviews are not reused. */
-const PROMPT_VERSION = 3;
+const PROMPT_VERSION = 4;
 const DEFAULT_MODEL = "openai/gpt-oss-120b";
 const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 const TIMEOUT_MS = 45_000;
@@ -40,6 +45,9 @@ const SPANISH = "neutral Latin American Spanish (tú and ustedes, never vosotros
 /** Details longer than this are sent cut in a space review (no one-click fix). */
 export const DETAILS_MAX = AI_DETAILS_LIMIT;
 const MAX_ISSUES = 20;
+/** Links shown at most; a few more are asked for, since some may already exist. */
+const MAX_LINKS = 8;
+const MAX_LINKS_ASKED = 12;
 const TITLE_MAX = 200;
 const DETAILS_LIMIT = AGREEMENT_DETAILS_MAX;
 /** A spelling fix may edit at most this share of the characters; more is a rewrite. */
@@ -144,8 +152,15 @@ Rules:
 - Write "summary", "message" and "suggestion" in ${language}.
 - "summary": one or two sentences about the overall state of the agreements.
 
+Also suggest links between items that are clearly connected, in "links":
+- "origin": item "from" grows out of item "to". For example, a boundary or a non-negotiable that comes from a principle, or a boundary that comes from a non-negotiable.
+- "conditions": item "from" sets conditions or limits on item "to". For example, a boundary or a non-negotiable that frames a negotiable.
+- "related": two items about the same topic that belong together, when neither grows out of nor conditions the other.
+- Only clear connections; when in doubt, leave it out. Never link items you reported as duplicates or contradictions.
+- At most ${MAX_LINKS_ASKED} links, each pair once. "reason": why they are connected, under 200 characters, in ${language}.
+
 Answer with a single JSON object and nothing else:
-{"summary": string, "issues": [{"type": "spelling" | "clarity" | "duplicate" | "contradiction" | "category", "ids": [string], "message": string, "suggestion": string | null, "field": "title" | "details" | null, "fixed": string | null}]}`;
+{"summary": string, "issues": [{"type": "spelling" | "clarity" | "duplicate" | "contradiction" | "category", "ids": [string], "message": string, "suggestion": string | null, "field": "title" | "details" | null, "fixed": string | null}], "links": [{"from": string, "to": string, "kind": "origin" | "conditions" | "related", "reason": string}]}`;
 }
 
 const outputSchema = z.object({
@@ -160,6 +175,19 @@ const outputSchema = z.object({
           suggestion: z.string().nullish().catch(null),
           field: z.enum(["title", "details"]).nullish().catch(null),
           fixed: z.string().nullish().catch(null),
+        })
+        .nullable()
+        .catch(null),
+    )
+    .catch([]),
+  links: z
+    .array(
+      z
+        .object({
+          from: z.string(),
+          to: z.string(),
+          kind: z.enum(AGREEMENT_LINK_KINDS),
+          reason: z.string().catch(""),
         })
         .nullable()
         .catch(null),
@@ -244,7 +272,43 @@ function toFix(
   return { field, original, text };
 }
 
-function toResult(raw: unknown, input: ReviewInput): ReviewResult {
+/**
+ * Suggested links the person could add: between two different agreements we
+ * sent, not linked already, each pair once, pointing the right way (the more
+ * fundamental agreement is the origin, or the one that conditions).
+ */
+function toLinks(
+  raw: z.infer<typeof outputSchema>["links"],
+  input: ReviewInput,
+  categories: Map<string, Agreement["category"]>,
+  existing: Pick<AgreementLink, "from_id" | "to_id">[],
+): ReviewLinkSuggestion[] {
+  const links: ReviewLinkSuggestion[] = [];
+  for (const link of raw) {
+    if (!link) continue;
+    let fromId = input.idMap.get(link.from.trim());
+    let toId = input.idMap.get(link.to.trim());
+    if (!fromId || !toId || fromId === toId) continue;
+    if (areLinked(existing, fromId, toId) || areLinked(links.map((l) => ({ from_id: l.fromId, to_id: l.toId })), fromId, toId)) {
+      continue;
+    }
+    const fromRank = CATEGORY_RANK[categories.get(fromId) ?? "negotiable"];
+    const toRank = CATEGORY_RANK[categories.get(toId) ?? "negotiable"];
+    const backwards =
+      (link.kind === "origin" && fromRank < toRank) || (link.kind === "conditions" && fromRank > toRank);
+    if (backwards) [fromId, toId] = [toId, fromId];
+    links.push({ fromId, toId, kind: link.kind, reason: clip(link.reason, 300) });
+    if (links.length >= MAX_LINKS) break;
+  }
+  return links;
+}
+
+function toResult(
+  raw: unknown,
+  input: ReviewInput,
+  agreements: Agreement[],
+  existing: Pick<AgreementLink, "from_id" | "to_id">[],
+): ReviewResult {
   const parsed = outputSchema.safeParse(raw);
   if (!parsed.success) {
     console.error("AI review: reply did not match the expected shape");
@@ -270,9 +334,11 @@ function toResult(raw: unknown, input: ReviewInput): ReviewResult {
     if (issues.length >= MAX_ISSUES) break;
   }
 
+  const categories = new Map(agreements.map((a) => [a.id, a.category]));
   return {
     summary: clip(parsed.data.summary, 600),
     issues,
+    links: toLinks(parsed.data.links, input, categories, existing),
     reviewed: input.reviewed,
     total: input.total,
   };
@@ -338,10 +404,18 @@ async function callGroq(system: string, user: string): Promise<unknown> {
   return raw;
 }
 
-/** Reviews a whole space. Throws ReviewError. */
-export async function runReview(input: ReviewInput, lang: Locale): Promise<ReviewResult> {
+/**
+ * Reviews a whole space. The existing links are only used here, to drop
+ * suggestions already in place; they are not sent. Throws ReviewError.
+ */
+export async function runReview(
+  input: ReviewInput,
+  lang: Locale,
+  agreements: Agreement[],
+  existingLinks: Pick<AgreementLink, "from_id" | "to_id">[],
+): Promise<ReviewResult> {
   const raw = await callGroq(systemPrompt(lang), JSON.stringify({ items: input.items }));
-  return toResult(raw, input);
+  return toResult(raw, input, agreements, existingLinks);
 }
 
 /* ---------- "Fix this agreement": one whole agreement ---------- */

@@ -5,6 +5,7 @@ import { CATEGORY_META } from "@/components/agreements/category-meta";
 import { TextDiff } from "@/components/agreements/text-diff";
 import { ApplyFix } from "@/components/review/apply-fix";
 import { FixAgreementButton } from "@/components/review/fix-agreement-button";
+import { LinkSuggestions, type LinkSuggestionView } from "@/components/review/link-suggestions";
 import { ReviewForm } from "@/components/review/review-form";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -12,6 +13,7 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { buildAgreementFixInput, buildReviewInput, DETAILS_MAX, normalizeText } from "@/lib/ai/review";
 import { getMyReview, getSession, getSpace } from "@/lib/dal";
+import { areLinked, canManageLinks, relationFrom } from "@/lib/links";
 import { RAINBOW, type RainbowHue } from "@/lib/rainbow";
 import {
   REVIEW_ISSUE_TYPES,
@@ -68,6 +70,30 @@ async function ReviewView({
   const byId = new Map(space.agreements.map((a) => [a.id, a]));
   const date = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
   const issues = review?.result.issues ?? [];
+  const isOwner = space.members.some((m) => m.user_id === userId && m.role === "owner");
+  const endOf = (agreement: Agreement) => ({
+    id: agreement.id,
+    title: agreement.title,
+    category: agreement.category,
+    href: `${spaceHref}/${categorySlug(agreement.category)}#agreement-${agreement.id}`,
+  });
+  // Suggestions whose agreements are gone (or no longer visible) are left out.
+  const linkSuggestions: LinkSuggestionView[] = (review?.result.links ?? []).flatMap((suggestion) => {
+    const from = byId.get(suggestion.fromId);
+    const to = byId.get(suggestion.toId);
+    if (!from || !to) return [];
+    return [
+      {
+        key: `${from.id}:${to.id}`,
+        from: endOf(from),
+        to: endOf(to),
+        relation: relationFrom({ from_id: from.id, to_id: to.id, kind: suggestion.kind }, from.id),
+        reason: suggestion.reason,
+        linked: areLinked(space.links, from.id, to.id),
+        allowed: userId ? canManageLinks(from, userId, isOwner) || canManageLinks(to, userId, isOwner) : false,
+      },
+    ];
+  });
 
   return (
     <>
@@ -237,6 +263,15 @@ async function ReviewView({
                 </section>
               );
             })
+          )}
+
+          {linkSuggestions.length > 0 && (
+            <LinkSuggestions
+              lang={lang}
+              reviewId={review.id}
+              suggestions={linkSuggestions}
+              copy={{ review: t, links: dict.links }}
+            />
           )}
 
           <p className="text-xs text-muted-foreground">{t.disclaimer}</p>

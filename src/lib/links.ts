@@ -1,4 +1,4 @@
-import type { AgreementCategory, AgreementLink, AgreementLinkKind, LinkRelation } from "@/lib/types";
+import type { Agreement, AgreementCategory, AgreementLink, AgreementLinkKind, LinkRelation } from "@/lib/types";
 
 /**
  * Links between agreements, read from one of the two. The database stores
@@ -46,7 +46,8 @@ export function linkFromRelation(
  * Principles shape the rest; non-negotiables and boundaries frame what can be
  * negotiated. Lower rank = more fundamental.
  */
-const RANK: Record<AgreementCategory, number> = { base: 0, non_negotiable: 1, boundary: 2, negotiable: 3 };
+export const CATEGORY_RANK: Record<AgreementCategory, number> = { base: 0, non_negotiable: 1, boundary: 2, negotiable: 3 };
+const RANK = CATEGORY_RANK;
 
 /** The relation offered first when linking an agreement of one category to another. */
 export function suggestedRelation(from: AgreementCategory, to: AgreementCategory): LinkRelation {
@@ -63,4 +64,26 @@ export function suggestedRelation(from: AgreementCategory, to: AgreementCategory
 /** Links of one agreement. */
 export function linksOf(links: AgreementLink[], agreementId: string): AgreementLink[] {
   return links.filter((l) => l.from_id === agreementId || l.to_id === agreementId);
+}
+
+/** Whether two agreements are already linked, in either direction. */
+export function areLinked(links: Pick<AgreementLink, "from_id" | "to_id">[], a: string, b: string): boolean {
+  return links.some((l) => (l.from_id === a && l.to_id === b) || (l.from_id === b && l.to_id === a));
+}
+
+/**
+ * UI hint only (RLS decides) for linking from or to an agreement: principles,
+ * its author, someone involved, or the space owner if the whole space sees it.
+ */
+export function canManageLinks(
+  agreement: Pick<Agreement, "category" | "visibility" | "author_id" | "participants">,
+  userId: string,
+  isOwner: boolean,
+): boolean {
+  return (
+    agreement.category === "base" ||
+    (isOwner && agreement.visibility === "space") ||
+    agreement.author_id === userId ||
+    agreement.participants.some((p) => p.user_id === userId)
+  );
 }

@@ -10,7 +10,7 @@ import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { addLink, removeLink } from "@/lib/actions/links";
-import { linksOf, otherEnd, relationFrom, suggestedRelation } from "@/lib/links";
+import { canManageLinks, linksOf, otherEnd, relationFrom, suggestedRelation } from "@/lib/links";
 import {
   AGREEMENT_CATEGORIES,
   LINK_RELATIONS,
@@ -39,15 +39,7 @@ type Props = {
   copy: Copy;
 };
 
-/** UI hint only (RLS decides): principles, author, space owner or someone involved. */
-function canLink(a: Agreement, userId: string, isOwner: boolean): boolean {
-  return (
-    a.category === "base" ||
-    (isOwner && a.visibility === "space") ||
-    a.author_id === userId ||
-    a.participants.some((p) => p.user_id === userId)
-  );
-}
+const canLink = canManageLinks;
 
 /** Links of an agreement to others of the space, grouped by relation. */
 export function AgreementLinks({ lang, agreement, agreements, links, currentUserId, isOwner, copy }: Props) {

@@ -88,7 +88,7 @@ export async function reviewSpace(_prev: ActionState, formData: FormData): Promi
   if ("error" in reserved) return reserved.error;
 
   try {
-    const result = await runReview(input, lang);
+    const result = await runReview(input, lang, space.agreements, space.links);
     const { data: saved, error } = await supabase.rpc("finish_space_review", {
       p_review_id: reserved.id,
       p_model: reviewModel(),

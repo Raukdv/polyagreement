@@ -648,9 +648,19 @@ export type ReviewIssue = {
   fix?: ReviewFix | null;
 };
 
+/** A link between two agreements proposed by the AI review (stored as from → to with a kind). */
+export type ReviewLinkSuggestion = {
+  fromId: string;
+  toId: string;
+  kind: AgreementLinkKind;
+  reason: string;
+};
+
 export type ReviewResult = {
   summary: string;
   issues: ReviewIssue[];
+  /** Missing in reviews made before link suggestions existed. */
+  links?: ReviewLinkSuggestion[];
   /** Agreements sent for review, and agreements in the space at that moment. */
   reviewed: number;
   total: number;

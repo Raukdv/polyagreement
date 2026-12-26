@@ -950,7 +950,7 @@ export const es = {
   },
   review: {
     title: "Revisión con IA",
-    hint: "Ortografía, claridad, duplicados y contradicciones entre tus acuerdos.",
+    hint: "Ortografía, claridad, duplicados y contradicciones entre tus acuerdos, y enlaces sugeridos.",
     cardHint: "Ortografía, duplicados y contradicciones",
     run: "Revisar ahora",
     rerun: "Revisar de nuevo",
@@ -989,6 +989,14 @@ export const es = {
     fixNone: "La IA no encontró nada que corregir en este acuerdo.",
     fixUnchanged: "Ya tienes la corrección de este texto.",
     removed: "Acuerdo eliminado",
+    linksTitle: "Enlaces sugeridos",
+    linksHint: "Relaciones que la IA ve entre acuerdos. Enlaza las que tengan sentido para ustedes y descarta las demás.",
+    linkAdd: "Enlazar",
+    linkDismiss: "Descartar",
+    linkDone: "Enlazados",
+    linkCannot: "Solo quien participa en uno de estos acuerdos puede enlazarlos.",
+    linksRestore: "Volver a mostrar los descartados ({count})",
+    linksAllDone: "Ya revisaste todas las sugerencias de enlaces.",
     types: {
       spelling: "Ortografía",
       clarity: "Claridad",

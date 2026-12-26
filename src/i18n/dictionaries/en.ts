@@ -951,7 +951,7 @@ export const en: Dictionary = {
   },
   review: {
     title: "AI review",
-    hint: "Spelling, clarity, duplicates and contradictions across your agreements.",
+    hint: "Spelling, clarity, duplicates and contradictions across your agreements, plus suggested links.",
     cardHint: "Spelling, duplicates and contradictions",
     run: "Review now",
     rerun: "Review again",
@@ -990,6 +990,14 @@ export const en: Dictionary = {
     fixNone: "The AI found nothing to fix in this agreement.",
     fixUnchanged: "You already have the correction for this text.",
     removed: "Deleted agreement",
+    linksTitle: "Suggested links",
+    linksHint: "Connections the AI sees between agreements. Link the ones that make sense to you and dismiss the rest.",
+    linkAdd: "Link",
+    linkDismiss: "Dismiss",
+    linkDone: "Linked",
+    linkCannot: "Only someone involved in one of these agreements can link them.",
+    linksRestore: "Show dismissed again ({count})",
+    linksAllDone: "You went through every suggested link.",
     types: {
       spelling: "Spelling",
       clarity: "Clarity",

@@ -2,6 +2,22 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Repaso de acuerdos (revisión guiada del espacio)
+
+- Idea 5 de la lista nueva. Decisiones del usuario: ronda compartida; respuestas con nombre; nada cambia solo (el resumen ofrece atajos); cualquier miembro empieza, la cierra quien la empezó o el dueño, y se cierra sola cuando todas las personas respondieron todo.
+- Migración `20270119000000_space_rounds.sql` (aplicada y verificada en producción 2026-12-26: tablas, RLS, permisos, `security definer` y código de las 7 funciones idéntico al archivo):
+  - `space_rounds` (una abierta por espacio, índice único parcial) y `round_answers` («works» / «talk» / «obsolete» + comentario opcional de hasta 300 caracteres). Solo lectura para la app; todo se escribe con funciones.
+  - `start_space_round`, `answer_space_round` (guarda o cambia la respuesta; la última cierra la ronda y avisa), `close_space_round`. Internas: `round_is_party` (principios: todos los miembros; el resto: autor y personas del acuerdo), `round_complete`, `notify_round`, `prune_space_rounds` (deja las 5 últimas cerradas, al cerrar).
+  - RLS: rondas para los miembros; cada respuesta solo para quien puede ver ese acuerdo (`can_see_agreement`).
+  - Avisos nuevos: `round_started`, `round_closed`.
+  - Probado en Postgres local: 17 comprobaciones (ronda doble, espacio vacío, no miembro, acuerdo ajeno, respuesta o comentario inválidos, cambio de respuesta, visibilidad de acuerdos «solo involucrados», cierre automático y avisos, cerrar sin permiso, límite de 5, borrado en cascada, permisos).
+- App:
+  - Página `/spaces/[id]/round` («Repaso de acuerdos»): empezar; un acuerdo a la vez con «Sigue sirviendo / Hay que hablarlo / Ya no aplica» + comentario, progreso, saltar, anterior y la lista «Tus respuestas» para cambiarlas; resumen agrupado (hablarlo, ya no aplica, sigue sirviendo, sin respuestas) con nombres, comentarios, quién falta y atajos (proponer cambio / editar / ver; eliminar para quien puede); repasos anteriores plegados.
+  - Página del espacio: el repaso es la primera herramienta, en una fila ancha con su descripción y «Te faltan N» si hay uno en curso. «Pendiente para ti»: grupo «Repaso de acuerdos». Campana: avisos que llevan a la página del repaso.
+  - Privacidad (es/en): «Lo que escribes» suma «respuestas y comentarios de los repasos de acuerdos» (aprobado por el usuario 2026-12-26; sin pedir nueva aceptación).
+- `database.types.ts` editado a mano (tablas y funciones nuevas).
+- Verificado: tsc, eslint, `next build`; vista previa temporal a 390 y 1280 px con datos de ejemplo (herramientas, pasos, lista de respuestas, cambiar respuesta, resumen). Ruta temporal borrada.
+
 ## 2026-12-26 — Preparar la conversación con IA (+ corrección de la Privacidad)
 
 - Idea 4 de la lista nueva. Decisiones del usuario: solo en acuerdos con propuesta de cambio abierta o con la fecha de revisión cumplida; las preguntas solo las ve quien las pide; se envía el texto actual y el propuesto, y solo título y categoría de los acuerdos enlazados (nunca el motivo de la propuesta, los votos, nombres ni notas).

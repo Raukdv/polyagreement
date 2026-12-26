@@ -68,11 +68,16 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 1. [x] **«Pendiente para ti»**: panel al entrar con los acuerdos que esperan mi «Estoy de acuerdo», las propuestas que esperan mi voto y las notas nuevas. Sin migración. **Desplegado (2026-12-26, `e149d7a`)**. En producción nadie tiene pendientes hoy (4 acuerdos con 2+ personas, todos confirmados; 0 propuestas abiertas; 0 notas sin leer), así que el panel no se ve. Falta prueba del usuario con dos cuentas: editar un acuerdo compartido, agregar una nota o proponer un cambio con A y entrar con B en `/spaces`.
 2. [x] **Búsqueda y filtros en el espacio**: por texto, persona, estado (Propuesto / Aceptado) o valor. Sin migración. **Desplegado (2026-12-26, `62a3b05`)**: en la página del espacio, filtros en la URL. Falta que el usuario lo pruebe con su cuenta.
 3. [x] **Fecha de revisión y acuerdos de prueba** — hecho y desplegado 2026-12-26 (`7cffb8a`); migración verificada en producción. La tarea diaria corre por primera vez el 2026-12-27 a las 13:00 UTC.
-4. [x] **Preparar la conversación con IA** — hecho 2026-12-26; migración aplicada y verificada; falta push, deploy y que el usuario pruebe la calidad de las preguntas en producción (Groq bloquea el equipo local).
-5. [ ] **Revisión guiada del espacio**: acuerdo por acuerdo, «sigue sirviendo / hay que hablarlo / ya no aplica», con resumen.
+4. [x] **Preparar la conversación con IA** — hecho y desplegado 2026-12-26 (`9a45ff6`; Privacidad y Términos publicados); falta que el usuario pruebe la calidad de las preguntas en producción (Groq bloquea el equipo local).
+5. [x] **Revisión guiada del espacio** («Repaso de acuerdos») — hecho 2026-12-26; migración aplicada y verificada, línea de la Privacidad aprobada; falta push, deploy y prueba con dos cuentas.
 6. [ ] **Descargar mis datos**: archivo con perfil, acuerdos, notas e historial propios. Sin migración.
 7. [ ] **App instalable (PWA)**: manifest, íconos, pantalla completa; primer paso hacia la APK.
 8. [ ] **Modo oscuro**: claro / oscuro / según el sistema, con la paleta arcoíris legible.
+9. [ ] **Foto de perfil** (pedido del usuario 2026-12-26, para revisar después). Tres opciones, combinables:
+   - **Íconos predefinidos** (avatares con la paleta arcoíris): sin almacenamiento ni cambios en la Privacidad. Lo más simple.
+   - **Foto de Google**: ya llega en los datos de la cuenta (`picture`), pero hoy la Privacidad dice que «la app no la muestra»; habría que cambiar ese texto y decidir si se copia (evita que el navegador pida la imagen a Google) o se enlaza.
+   - **Subir una foto liviana**: Supabase Storage (gratis hasta 1 GB); reducirla en el navegador a 256×256 WebP (unos 15–30 KB) antes de subir; bucket con RLS; borrarla al eliminar la cuenta; agregarla a la Privacidad.
+   - Dónde se vería: perfil, miembros, confirmaciones, notas, resumen del repaso.
 
 ## Opciones para la siguiente tanda (anotadas 2026-12-23)
 

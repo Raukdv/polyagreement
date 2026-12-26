@@ -23,7 +23,7 @@ export const en: LegalContent = {
         id: "data",
         title: "What data we keep",
         items: [
-          "Your account: first name, last name, email, language and the date you accepted these texts. Your password is kept by our sign-in provider, encrypted so that nobody can read it.",
+          "Your account: first name, last name, email, language, the avatar you choose (one of the app's animal icons) and the date you accepted these texts. Your password is kept by our sign-in provider, encrypted so that nobody can read it.",
           "If you sign in with Google: Google sends us your name, your email and your profile photo. We use the name and email to create your account; the photo stays in your account record, but the app does not show it.",
           "What you write: spaces, agreements, notes (shared or private), values, bonds between people, links between agreements, change proposals and votes, agreement check-in answers and comments, reminders and invitations (including the invited person's email).",
           "External people: the name or alias, the note and the bond you record for people who do not use the app.",

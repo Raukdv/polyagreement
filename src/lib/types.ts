@@ -256,9 +256,12 @@ export type ProfileSummary = {
   first_name: string | null;
   last_name: string | null;
   email: string | null;
+  /** Chosen avatar ("cat:teal"); null or missing = derived from the user id. */
+  avatar?: string | null;
 };
 
 export type ProfileSettings = ProfileSummary & {
+  id: string;
   preferred_language: "es" | "en";
   /** New email waiting for confirmation, if any. */
   pending_email: string | null;

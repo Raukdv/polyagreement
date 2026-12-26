@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { AvatarPicker } from "@/components/profile/avatar-picker";
 import { EmailForm } from "@/components/profile/email-form";
 import { PasswordForm } from "@/components/profile/password-form";
 import { ProfileForm } from "@/components/profile/profile-form";
@@ -31,6 +32,15 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const profile = await getProfileSettings(lang);
   return (
     <div className="flex flex-col gap-6">
+      <div data-tour="profileAvatar">
+        <AvatarPicker
+          key={profile.avatar ?? "auto"}
+          lang={lang}
+          userId={profile.id}
+          avatar={profile.avatar ?? null}
+          copy={dict.avatar}
+        />
+      </div>
       <div data-tour="profileForm">
         <ProfileForm
           lang={lang}
@@ -64,6 +74,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
 function ProfileSkeleton() {
   return (
     <div className="flex flex-col gap-6">
+      <div className="h-80 animate-pulse rounded-2xl bg-muted" />
       <div className="h-64 animate-pulse rounded-2xl bg-muted" />
       <div className="h-36 animate-pulse rounded-2xl bg-muted" />
       <div className="h-72 animate-pulse rounded-2xl bg-muted" />

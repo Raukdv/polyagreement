@@ -13,15 +13,17 @@ export function bondRowsBySpace(space: SpaceDetail, currentUserId: string, dict:
     ...space.externals.map((e) => [e.id, e.name] as [string, string]),
   ]);
   const externalIds = new Set(space.externals.map((e) => e.id));
+  const avatar = new Map(space.members.map((m) => [m.user_id, m.profile?.avatar ?? null]));
   const calls = (who: string, called: string) => dict.map.calls.replace("{who}", who).replace("{name}", called);
   const rows = new Map<string, BondRow[]>([...name.keys()].map((id) => [id, []]));
 
-  const push = (self: string, other: string, row: Omit<BondRow, "key" | "otherId" | "otherName" | "otherIsExternal" | "withMe">, id: string) =>
+  const push = (self: string, other: string, row: Omit<BondRow, "key" | "otherId" | "otherName" | "otherAvatar" | "otherIsExternal" | "withMe">, id: string) =>
     rows.get(self)?.push({
       ...row,
       key: `${id}:${self}`,
       otherId: other,
       otherName: name.get(other) ?? "",
+      otherAvatar: avatar.get(other) ?? null,
       otherIsExternal: externalIds.has(other),
       withMe: other === currentUserId,
     });

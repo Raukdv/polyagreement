@@ -4,6 +4,7 @@ import { Crown, LayoutGrid, Network, UserRound, X } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { GROUP_COLOR, type MapEdge, type MapNode } from "@/components/map/map-types";
+import { ANIMAL_ICONS } from "@/components/person-avatar";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { BOND_GROUPS, type BondGroup } from "@/lib/types";
@@ -110,6 +111,27 @@ const useNarrow = () =>
 
 function short(name: string, max = 14) {
   return name.length > max ? `${name.slice(0, max - 1)}…` : name;
+}
+
+/** A member on the map: their avatar animal in a circle of their tone. */
+function MemberNode({ x, y, r, node }: { x: number; y: number; r: number; node: MapNode }) {
+  const Icon = node.animal ? ANIMAL_ICONS[node.animal] : null;
+  const size = r * 1.05;
+  return (
+    <>
+      <circle
+        cx={x}
+        cy={y}
+        r={r}
+        fill={`var(--color-rb-${node.hue}-200)`}
+        stroke={`var(--color-rb-${node.hue}-400)`}
+        strokeWidth={node.isSelf ? 3.5 : 2}
+      />
+      {Icon && (
+        <Icon x={x - size / 2} y={y - size / 2} size={size} strokeWidth={2} color="#0a0a0a" aria-hidden />
+      )}
+    </>
+  );
 }
 
 export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edges: MapEdge[]; copy: Copy }) {
@@ -326,27 +348,8 @@ export function RelationshipMap({ nodes, edges, copy }: { nodes: MapNode[]; edge
                       {isSelected && (
                         <circle cx={p.x} cy={p.y} r={r + 5} fill="none" stroke="currentColor" strokeWidth={2} />
                       )}
-                      {node.kind === "member" ? (
-                        <>
-                          <circle
-                            cx={p.x}
-                            cy={p.y}
-                            r={r}
-                            fill={`var(--color-rb-${node.hue}-100)`}
-                            stroke={`var(--color-rb-${node.hue}-400)`}
-                            strokeWidth={node.isSelf ? 3.5 : 2}
-                          />
-                          <text
-                            x={p.x}
-                            y={p.y + 5}
-                            textAnchor="middle"
-                            fontSize={15 * Math.min(k, 1.15)}
-                            fontWeight={600}
-                            fill={`var(--color-rb-${node.hue}-800)`}
-                          >
-                            {node.name.slice(0, 1).toUpperCase()}
-                          </text>
-                        </>
+                      {node.kind === "member" && node.animal ? (
+                        <MemberNode x={p.x} y={p.y} r={r} node={node} />
                       ) : (
                         <>
                           <circle

@@ -1,10 +1,11 @@
-import { LogOut, UserRound } from "lucide-react";
+import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { NotificationsBell } from "@/components/notifications-bell";
+import { PersonAvatar } from "@/components/person-avatar";
 import { GuideLink } from "@/components/public-header";
 import { SubmitButton } from "@/components/submit-button";
 import { TourButton, TourHydrator, TourProvider } from "@/components/tours/tour-provider";
@@ -77,9 +78,9 @@ async function UserMenu({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <Link
         href={`/${lang}/profile`}
         title={dict.profile.link}
-        className="flex h-8 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground transition outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex h-8 items-center gap-1.5 rounded-lg px-1 text-sm sm:pr-2 text-muted-foreground transition outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <UserRound className="size-4" aria-hidden />
+        <PersonAvatar userId={profile.id} avatar={profile.avatar} className="size-6" />
         <span className="sr-only sm:not-sr-only sm:max-w-40 sm:truncate">{displayName(profile)}</span>
       </Link>
       <SubmitButton variant="ghost" size="icon-sm" aria-label={dict.auth.logout} title={dict.auth.logout}>

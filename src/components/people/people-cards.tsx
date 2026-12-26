@@ -1,13 +1,13 @@
 import { Crown, LogOut, Trash2, UserMinus, UserRound } from "lucide-react";
 import { ConfirmAction } from "@/components/confirm-action";
 import { BondEditor } from "@/components/spaces/bond-editor";
+import { PersonAvatar } from "@/components/person-avatar";
 import { EditExternalForm } from "@/components/spaces/external-person-forms";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { deleteExternal } from "@/lib/actions/externals";
 import { removeMember } from "@/lib/actions/spaces";
-import { RAINBOW, hueFor } from "@/lib/rainbow";
 import { displayName, type BondType, type ExternalPerson, type MemberBond, type SpaceMember } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +16,8 @@ export type BondRow = {
   key: string;
   otherId: string;
   otherName: string;
+  /** Chosen avatar of a member (null for external people or the automatic one). */
+  otherAvatar: string | null;
   otherIsExternal: boolean;
   label: string | null;
   types: BondType[];
@@ -38,7 +40,7 @@ function BondList({ rows, dict }: { rows: BondRow[]; dict: Dictionary }) {
             {row.otherIsExternal ? (
               <UserRound className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
             ) : (
-              <span aria-hidden className={cn("size-2 shrink-0 rounded-full", RAINBOW[hueFor(row.otherId)].dot)} />
+              <PersonAvatar userId={row.otherId} avatar={row.otherAvatar} className="size-4" />
             )}
             <span className="truncate">{row.otherName}</span>
             {row.withMe && <span className="shrink-0 font-normal text-primary">· {dict.members.withYou}</span>}
@@ -86,22 +88,12 @@ export function MemberCard({
   const isMemberOwner = member.role === "owner";
   const canRemove = !isMemberOwner && (isOwner || isSelf);
   const name = displayName(member.profile);
-  const hue = RAINBOW[hueFor(member.user_id)];
   const myName = myBond ? (myBond.user_a === currentUserId ? myBond.name_by_a : myBond.name_by_b) : null;
 
   return (
     <article className="flex h-full flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
       <header className="flex items-start gap-3">
-        <span
-          aria-hidden
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-full font-medium uppercase",
-            hue.chip,
-            isSelf && "ring-2 ring-ring",
-          )}
-        >
-          {name.slice(0, 1)}
-        </span>
+        <PersonAvatar userId={member.user_id} avatar={member.profile?.avatar} self={isSelf} className="size-10" />
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-medium">
             {name}

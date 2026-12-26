@@ -2,15 +2,14 @@
 
 import { Globe, Plus, UserPlus, Users, X } from "lucide-react";
 import { useActionState, useId, useState, type ReactNode } from "react";
+import { PersonAvatar } from "@/components/person-avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { addParticipant, removeParticipant } from "@/lib/actions/agreements";
-import { RAINBOW, hueFor } from "@/lib/rainbow";
 import { displayName, initialActionState, type Agreement, type SpaceMember } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 type Copy = { participants: Dictionary["participants"]; common: Dictionary["common"] };
 
@@ -58,8 +57,8 @@ export function AgreementParticipants({
       <div className="flex flex-wrap items-center gap-1.5">
         {badge}
         <Users className="size-3.5 text-muted-foreground" aria-label={copy.participants.title} />
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs">
-          <span aria-hidden className={cn("size-1.5 rounded-full", RAINBOW[hueFor(agreement.author_id)].dot)} />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-muted py-0.5 pr-2 pl-1 text-xs">
+          <PersonAvatar userId={agreement.author_id} avatar={agreement.author?.avatar} className="size-4" />
           {displayName(agreement.author)}{" "}
           <span className="text-muted-foreground">({copy.participants.author})</span>
         </span>
@@ -70,6 +69,7 @@ export function AgreementParticipants({
             agreementId={agreement.id}
             userId={p.user_id}
             name={displayName(p.profile)}
+            avatar={p.profile?.avatar ?? null}
             canRemove={canManage || p.user_id === currentUserId}
             isSelf={p.user_id === currentUserId}
             copy={copy}
@@ -107,6 +107,7 @@ function ParticipantChip({
   agreementId,
   userId,
   name,
+  avatar,
   canRemove,
   isSelf,
   copy,
@@ -115,6 +116,7 @@ function ParticipantChip({
   agreementId: string;
   userId: string;
   name: string;
+  avatar: string | null;
   canRemove: boolean;
   isSelf: boolean;
   copy: Copy;
@@ -124,8 +126,8 @@ function ParticipantChip({
   const label = isSelf ? copy.participants.leave : `${copy.participants.remove}: ${name}`;
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted py-0.5 pr-0.5 pl-2 text-xs">
-      <span aria-hidden className={cn("size-1.5 rounded-full", RAINBOW[hueFor(userId)].dot)} />
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted py-0.5 pr-0.5 pl-1 text-xs">
+      <PersonAvatar userId={userId} avatar={avatar} className="size-4" />
       {name}
       {canRemove ? (
         <form action={action} className="contents">

@@ -1,4 +1,5 @@
 import type { BondGroup, BondType } from "@/lib/types";
+import type { AvatarAnimal } from "@/lib/avatars";
 import type { RainbowHue } from "@/lib/rainbow";
 
 export type MapNode = {
@@ -6,6 +7,8 @@ export type MapNode = {
   kind: "member" | "external";
   name: string;
   hue: RainbowHue;
+  /** Members: their avatar animal. External people have none. */
+  animal: AvatarAnimal | null;
   isSelf: boolean;
   isOwner: boolean;
   note: string | null;

@@ -974,6 +974,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar: string | null
           consent_version: string | null
           consented_at: string | null
           created_at: string
@@ -986,6 +987,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar?: string | null
           consent_version?: string | null
           consented_at?: string | null
           created_at?: string
@@ -997,6 +999,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          avatar?: string | null
           consent_version?: string | null
           consented_at?: string | null
           created_at?: string

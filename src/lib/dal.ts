@@ -128,14 +128,14 @@ export const getNeedsConsent = cache(async (lang: Locale): Promise<boolean> => {
   return needsConsent(supabase, userId);
 });
 
-export async function getMyProfile(lang: Locale): Promise<ProfileSummary> {
+export async function getMyProfile(lang: Locale): Promise<ProfileSummary & { id: string }> {
   const { supabase, userId } = await requireUser(lang);
   const { data } = await supabase
     .from("profiles")
-    .select("first_name, last_name, email")
+    .select("first_name, last_name, email, avatar")
     .eq("id", userId)
     .maybeSingle();
-  return data ?? { first_name: null, last_name: null, email: null };
+  return { ...(data ?? { first_name: null, last_name: null, email: null, avatar: null }), id: userId };
 }
 
 export async function getProfileSettings(lang: Locale): Promise<ProfileSettings> {
@@ -143,7 +143,7 @@ export async function getProfileSettings(lang: Locale): Promise<ProfileSettings>
   const [{ data, error }, { data: auth }, hasPassword, recentGoogle] = await Promise.all([
     supabase
       .from("profiles")
-      .select("first_name, last_name, email, preferred_language")
+      .select("id, first_name, last_name, email, avatar, preferred_language")
       .eq("id", userId)
       .single(),
     supabase.auth.getUser(),
@@ -197,13 +197,13 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     .from("spaces")
     .select(
       `id, owner_id, name, description, kind, relationship_types, custom_relationship_types,
-       space_members!space_members_space_id_fkey ( user_id, role, created_at, profiles ( first_name, last_name, email ) ),
+       space_members!space_members_space_id_fkey ( user_id, role, created_at, profiles ( first_name, last_name, email, avatar ) ),
        agreements ( id, space_id, author_id, category, title, description, visibility, created_at, updated_at,
                     review_on, is_trial, review_pending,
-                    profiles!agreements_author_id_fkey ( first_name, last_name, email ),
-                    agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email ) ),
+                    profiles!agreements_author_id_fkey ( first_name, last_name, email, avatar ),
+                    agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email, avatar ) ),
                     agreement_notes ( id, agreement_id, author_id, body, is_private, created_at, updated_at,
-                                      profiles ( first_name, last_name, email ) ),
+                                      profiles ( first_name, last_name, email, avatar ) ),
                     negotiation_requests ( id, proposer_id, parent_id, proposed_title, proposed_description,
                                            reason, status, created_at, resolved_at,
                                            negotiation_votes ( user_id, decision, comment, created_at ) ),

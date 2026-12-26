@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { locales } from "@/i18n/config";
 import { logAuthError } from "@/lib/auth/log-error";
+import { avatarKey, parseAvatar } from "@/lib/avatars";
 import { getHasPassword, hasRecentGoogleLogin, requireUser } from "@/lib/dal";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
@@ -48,6 +49,24 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
 
   refresh();
   return ok(dict.profile.saved);
+}
+
+/** Saves the chosen avatar ("cat:teal"); an empty value goes back to the automatic one. */
+export async function updateAvatar(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const raw = str(formData, "avatar");
+  const look = raw ? parseAvatar(raw) : null;
+  if (raw && !look) return fail(dict.errors.invalid);
+
+  const { supabase, userId } = await requireUser(lang);
+  const { error } = await supabase
+    .from("profiles")
+    .update({ avatar: look ? avatarKey(look) : null })
+    .eq("id", userId);
+  if (error) return fail(dict.errors.generic);
+
+  refresh();
+  return ok(look ? dict.avatar.saved : dict.avatar.reset);
 }
 
 const emailSchema = z

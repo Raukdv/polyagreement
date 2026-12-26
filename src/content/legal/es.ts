@@ -23,7 +23,7 @@ export const es: LegalContent = {
         id: "datos",
         title: "Qué datos guardamos",
         items: [
-          "Tu cuenta: nombre, apellido, correo, idioma y la fecha en que aceptaste estos textos. La contraseña la guarda nuestro proveedor de inicio de sesión cifrada de forma que nadie puede leerla.",
+          "Tu cuenta: nombre, apellido, correo, idioma, el avatar que elijas (uno de los animalitos de la app) y la fecha en que aceptaste estos textos. La contraseña la guarda nuestro proveedor de inicio de sesión cifrada de forma que nadie puede leerla.",
           "Si entras con Google: Google nos envía tu nombre, tu correo y tu foto de perfil. Usamos el nombre y el correo para crear tu cuenta; la foto queda en el registro de tu cuenta, pero la app no la muestra.",
           "Lo que escribes: espacios, acuerdos, notas (compartidas o privadas), valores, vínculos entre personas, enlaces entre acuerdos, propuestas de cambio y votos, respuestas y comentarios de los repasos de acuerdos, recordatorios e invitaciones (incluido el correo de la persona invitada).",
           "Personas externas: el nombre o alias, la nota y el vínculo que anotes de personas que no usan la app.",

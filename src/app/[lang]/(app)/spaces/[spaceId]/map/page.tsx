@@ -9,6 +9,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { getSession, getSpace } from "@/lib/dal";
+import { personLook } from "@/lib/avatars";
 import { hueFor } from "@/lib/rainbow";
 import { BOND_GROUPS, displayName, type BondGroup, type BondType } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -50,23 +51,26 @@ async function MapView({
   const nameOf = new Map(space.members.map((m) => [m.user_id, displayName(m.profile)]));
 
   const nodes: MapNode[] = [
-    ...space.members.map(
-      (m): MapNode => ({
+    ...space.members.map((m): MapNode => {
+      const look = personLook(m.user_id, m.profile?.avatar);
+      return {
         id: m.user_id,
         kind: "member",
         name: displayName(m.profile),
-        hue: hueFor(m.user_id),
+        hue: look.hue,
+        animal: look.animal,
         isSelf: m.user_id === userId,
         isOwner: m.role === "owner",
         note: null,
-      }),
-    ),
+      };
+    }),
     ...space.externals.map(
       (e): MapNode => ({
         id: e.id,
         kind: "external",
         name: e.name,
         hue: hueFor(e.id),
+        animal: null,
         isSelf: false,
         isOwner: false,
         note: e.note,

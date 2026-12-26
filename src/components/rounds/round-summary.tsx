@@ -1,6 +1,7 @@
 import { CircleDashed } from "lucide-react";
 import Link from "next/link";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
+import { PersonAvatar } from "@/components/person-avatar";
 import { ANSWER_META } from "@/components/rounds/answer-meta";
 import { DeleteFromRound } from "@/components/rounds/round-forms";
 import { buttonVariants } from "@/components/ui/button";
@@ -50,6 +51,7 @@ export function RoundSummary({
   const memberIds = members.map((m) => m.user_id);
   const nameOf = (id: string) =>
     id === viewerId ? dict.members.you : displayName(members.find((m) => m.user_id === id)?.profile);
+  const avatarOf = (id: string) => members.find((m) => m.user_id === id)?.profile?.avatar ?? null;
 
   const groups = new Map<Group, Row[]>(GROUPS.map((g) => [g, []]));
   for (const agreement of agreements) {
@@ -111,7 +113,10 @@ export function RoundSummary({
                       <ul className="flex flex-col gap-1 pl-3.5 text-sm">
                         {answers.map((a) => (
                           <li key={a.userId} className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                            <span className="font-medium">{nameOf(a.userId)}</span>
+                            <span className="inline-flex items-center gap-1.5 self-center font-medium">
+                              <PersonAvatar userId={a.userId} avatar={avatarOf(a.userId)} className="size-4" />
+                              {nameOf(a.userId)}
+                            </span>
                             <span
                               className={cn("rounded-full px-1.5 py-px text-[0.7rem] font-medium", ANSWER_META[a.answer].chip)}
                             >

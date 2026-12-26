@@ -1,26 +1,34 @@
 import type { CSSProperties } from "react";
 import { Network } from "lucide-react";
 import { GROUP_COLOR } from "@/components/map/map-types";
+import { ANIMAL_ICONS } from "@/components/person-avatar";
+import type { AvatarAnimal } from "@/lib/avatars";
 import type { RainbowHue } from "@/lib/rainbow";
 import type { BondGroup } from "@/lib/types";
 
 /**
  * Decorative bonds map for the landing page. Made-up people, same look as the
- * real network map (coloured member circles, dashed person without account,
+ * real network map (members with their avatar animal, dashed person without account,
  * line colour by bond group). Pure SVG + CSS: nodes pop in, lines draw and
  * nodes float gently; with reduced motion it renders in its final state.
  */
 
-type Person = { id: string; name: string; x: number; y: number; hue: RainbowHue | null };
+type Person = { id: string; name: string; x: number; y: number; hue: RainbowHue | null; animal?: AvatarAnimal };
 
 const PEOPLE: Person[] = [
-  { id: "alex", name: "Alex", x: 168, y: 160, hue: "violet" },
-  { id: "sam", name: "Sam", x: 322, y: 64, hue: "blue" },
-  { id: "kai", name: "Kai", x: 70, y: 64, hue: "teal" },
-  { id: "rio", name: "Río", x: 312, y: 246, hue: "orange" },
+  { id: "alex", name: "Alex", x: 168, y: 160, hue: "violet", animal: "cat" },
+  { id: "sam", name: "Sam", x: 322, y: 64, hue: "blue", animal: "dog" },
+  { id: "kai", name: "Kai", x: 70, y: 64, hue: "teal", animal: "turtle" },
+  { id: "rio", name: "Río", x: 312, y: 246, hue: "orange", animal: "rabbit" },
   // No account (external person).
   { id: "noa", name: "Noa", x: 72, y: 252, hue: null },
 ];
+
+function HeroAnimal({ animal }: { animal: AvatarAnimal }) {
+  const Icon = ANIMAL_ICONS[animal];
+  const size = R * 1.05;
+  return <Icon x={-size / 2} y={-size / 2} size={size} strokeWidth={2} color="#0a0a0a" aria-hidden />;
+}
 
 export type HeroMapLabels = {
   partner: string;
@@ -105,17 +113,15 @@ export function HeroMap({
           {PEOPLE.map((person, i) => (
             <g key={person.id} transform={`translate(${person.x} ${person.y})`}>
               <g className="hm-node" style={delay(i * NODE_STEP, -i * 1300)}>
-                {person.hue ? (
+                {person.hue && person.animal ? (
                   <>
                     <circle
                       r={R}
-                      fill={`var(--color-rb-${person.hue}-100)`}
+                      fill={`var(--color-rb-${person.hue}-200)`}
                       stroke={`var(--color-rb-${person.hue}-400)`}
                       strokeWidth={person.id === "alex" ? 3.5 : 2}
                     />
-                    <text y={5} textAnchor="middle" fontSize={15} fontWeight={600} fill={`var(--color-rb-${person.hue}-800)`}>
-                      {person.name.slice(0, 1)}
-                    </text>
+                    <HeroAnimal animal={person.animal} />
                   </>
                 ) : (
                   <>

@@ -1,10 +1,9 @@
 import { ArrowRight, Crown, UserRound } from "lucide-react";
 import Link from "next/link";
+import { PersonAvatar } from "@/components/person-avatar";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { RAINBOW, hueFor } from "@/lib/rainbow";
 import { displayName, type SpaceDetail } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 /** Compact "People" card on the space page; everything is managed on the people page. */
 export function PeopleSummary({
@@ -45,15 +44,7 @@ export function PeopleSummary({
           const more = bond ? bond.types.length - (bond.label ? 0 : 1) : 0;
           return (
             <li key={member.user_id} className="flex items-center gap-2.5">
-              <span
-                aria-hidden
-                className={cn(
-                  "flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-medium uppercase",
-                  RAINBOW[hueFor(member.user_id)].chip,
-                )}
-              >
-                {name.slice(0, 1)}
-              </span>
+              <PersonAvatar userId={member.user_id} avatar={member.profile?.avatar} className="size-7" />
               <span className="flex min-w-0 flex-1 items-center gap-1 text-sm">
                 <span className="truncate">{name}</span>
                 {isSelf && <span className="shrink-0 text-muted-foreground">({dict.members.you})</span>}

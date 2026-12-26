@@ -3,6 +3,7 @@
 import { ChevronDown, Eye, Lock, MessageSquareText, Pencil, Trash2 } from "lucide-react";
 import { useActionState, useId, useRef, useState } from "react";
 import { ConfirmAction } from "@/components/confirm-action";
+import { PersonAvatar } from "@/components/person-avatar";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -102,7 +103,10 @@ function NoteItem({
           <div className="min-w-0 flex-1">
             <p className="text-sm whitespace-pre-line break-words">{note.body}</p>
             <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-              <span>{displayName(note.author)}</span>
+              <span className="inline-flex items-center gap-1">
+                <PersonAvatar userId={note.author_id} avatar={note.author?.avatar} className="size-4" />
+                {displayName(note.author)}
+              </span>
               <span aria-hidden>·</span>
               <time dateTime={note.created_at}>{date}</time>
               {edited && <span>({copy.notes.edited})</span>}

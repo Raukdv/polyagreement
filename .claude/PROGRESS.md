@@ -2,6 +2,13 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — El acuerdo enlazado se muestra primero
+
+- Pedido del usuario: al pulsar una relación que lleva a otra categoría, que ese acuerdo aparezca primero en la lista (no en su lugar por fecha de creación).
+- `agreementHref(spaceHref, categoría, id)` en `types.ts` arma `/<categoría>?focus=<id>#agreement-<id>`. La página de la categoría pone ese acuerdo arriba y lo resalta (mismo anillo que `:target`) mientras `?focus` siga en la dirección.
+- Se usa en todos los enlaces que llevan a un acuerdo desde otra página: relaciones a otra categoría, avisos de la campana, «Pendiente para ti», búsqueda del espacio, tarjetas de categoría, enlaces entre acuerdos, Negociados, revisión con IA, repaso de acuerdos (página y resumen), Valores y palabras de seguridad («Se usa en»). Las relaciones dentro de la misma categoría siguen siendo un ancla simple (solo bajan hasta el acuerdo).
+- Verificado: tsc, eslint y `next build`. Sin migración.
+
 ## 2026-12-26 — Palabras de seguridad
 
 - Pedido del usuario: «Palabras de seguridad» en la página del espacio, enlazables desde «Relaciones» en Negociables y No negociables (después también en Límites, decisión del usuario 2026-12-26; nunca en Principios); cada una con la palabra y un detalle corto. Decisiones: tarjeta junto a las 4 categorías + página propia; cualquier miembro agrega, edita quien la escribió, borra quien la escribió o el dueño del espacio; borrar una quita sus enlaces; PDF sí, IA no.

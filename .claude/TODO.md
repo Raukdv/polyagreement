@@ -94,7 +94,7 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 
 ## Opciones para la siguiente tanda (anotadas 2026-12-23)
 
-- [ ] Palabras de seguridad (2026-12-26): hecho en código, sin commit. Migración aplicada y verificada en producción (con Límites); Privacidad aprobada. Falta: commit y push. Luego probar con 2 cuentas: B agrega una palabra → aviso a A; A enlaza dos a la vez en un Negociable → etiquetas en «Relaciones» e historial; un Límite también las ofrece y un Principio no; B no puede editar la de A; el dueño puede borrarla.
+- [ ] Palabras de seguridad (2026-12-26): hecho en código, sin commit. Migración aplicada y verificada en producción (con Límites); Privacidad aprobada; commit `a2f7f3b`, push y deploy hechos (verificado 2026-12-26: Vercel success, rutas nuevas redirigen a login sin sesión, Privacidad es/en con el texto nuevo, la API anónima no lee las tablas). Luego probar con 2 cuentas: B agrega una palabra → aviso a A; A enlaza dos a la vez en un Negociable → etiquetas en «Relaciones» e historial; un Límite también las ofrece y un Principio no; B no puede editar la de A; el dueño puede borrarla.
 
 - [x] (hecho y desplegado 2026-12-26; textos verificados en `/es/guide` y `/en/guide` de producción) Datos de los estudios en tarjetas existentes de la Guía y acuerdos nuevos en plantillas.
 - [ ] Historial y estado de los acuerdos: hecho en código (2026-12-25). Migración aplicada y verificada; push hecho y desplegado (2026-12-26). Luego probar con 2 cuentas: B confirma → «Aceptado» y aviso a A; A edita → vuelve a «Propuesto»; A vuelve a una versión anterior.

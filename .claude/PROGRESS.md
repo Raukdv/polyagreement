@@ -2,6 +2,19 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-26 — Avatares de animalitos
+
+- Idea 9 (opción íconos), pedido del usuario: animalitos con el mismo esquema de dibujo que el ícono de la app.
+- Diseño: cuadrado redondeado (23 %, como el ícono) con fondo pastel `rb-<tono>-200`, borde negro al 6 % y el animal de Lucide en línea negra (trazo 2). 14 animales (gato, perro, conejo, panda, ardilla, pájaro, pato, tortuga, pez, caracol, camarón, insecto, gusano, rata) × 7 tonos del arcoíris.
+- Migración `20270120000000_profile_avatar.sql` (aplicada y verificada en producción 2026-12-26: columna, check idéntico al archivo, comentario, RLS y políticas sin cambios, anon sin permisos): `profiles.avatar text` con check `animal:tono` (o null). Escribe cada persona la suya con el permiso y la política `profiles_update_self` que ya existían; la ven las personas con las que comparte espacio, como el nombre. Sin imágenes ni Storage.
+- Sin elección (null): la app deriva el animal del id y el tono de `hueFor` (los colores de siempre no cambian). El tono elegido pasa a ser el color de la persona en toda la app (mapa, chips, Personas).
+- `src/lib/avatars.ts` (lista, `parseAvatar`, `avatarKey`, `personLook`), `src/components/person-avatar.tsx` (`AvatarTile`, `PersonAvatar`, `ANIMAL_ICONS`).
+- Perfil: tarjeta «Tu avatar» arriba (vista previa, 14 animales en el tono elegido, 7 colores, «Guardar avatar», «Usar el automático»); acción `updateAvatar`; paso nuevo del tour de Perfil (`profileAvatar`).
+- Se ve en: encabezado (en lugar del ícono de usuario), Personas (tarjetas, filas de vínculos y resumen del espacio), chips de personas en los acuerdos, notas, resumen del repaso, mapa (tarjetas y red) y el mapa de ejemplo de la portada. Las personas externas siguen con inicial.
+- Privacidad: «Tu cuenta» agrega «el avatar que elijas (uno de los animalitos de la app)» (es/en), aprobado por el usuario.
+- `database.types.ts` editado a mano (`profiles.avatar`).
+- Verificado: 12 pruebas en Postgres local (válidas, inválidas, mayúsculas, sufijo extra, null, solo la propia fila, la sincronización con auth no lo pisa, anon sin acceso, 98 combinaciones válidas); tsc, eslint y `next build`; vista previa temporal a 390 y 1280 px (selector, chips, mapa en tarjetas y red, portada).
+
 ## 2026-12-26 — Repaso de acuerdos (revisión guiada del espacio)
 
 - Idea 5 de la lista nueva. Decisiones del usuario: ronda compartida; respuestas con nombre; nada cambia solo (el resumen ofrece atajos); cualquier miembro empieza, la cierra quien la empezó o el dueño, y se cierra sola cuando todas las personas respondieron todo.

@@ -69,15 +69,26 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 2. [x] **Búsqueda y filtros en el espacio**: por texto, persona, estado (Propuesto / Aceptado) o valor. Sin migración. **Desplegado (2026-12-26, `62a3b05`)**: en la página del espacio, filtros en la URL. Falta que el usuario lo pruebe con su cuenta.
 3. [x] **Fecha de revisión y acuerdos de prueba** — hecho y desplegado 2026-12-26 (`7cffb8a`); migración verificada en producción. La tarea diaria corre por primera vez el 2026-12-27 a las 13:00 UTC.
 4. [x] **Preparar la conversación con IA** — hecho y desplegado 2026-12-26 (`9a45ff6`; Privacidad y Términos publicados); falta que el usuario pruebe la calidad de las preguntas en producción (Groq bloquea el equipo local).
-5. [x] **Revisión guiada del espacio** («Repaso de acuerdos») — hecho 2026-12-26; migración aplicada y verificada, línea de la Privacidad aprobada; falta push, deploy y prueba con dos cuentas.
+5. [x] **Revisión guiada del espacio** («Repaso de acuerdos») — hecho y desplegado 2026-12-26 (`a0f49a9`); migración verificada y línea de la Privacidad publicada. Falta prueba del usuario con dos cuentas.
 6. [ ] **Descargar mis datos**: archivo con perfil, acuerdos, notas e historial propios. Sin migración.
 7. [ ] **App instalable (PWA)**: manifest, íconos, pantalla completa; primer paso hacia la APK.
 8. [ ] **Modo oscuro**: claro / oscuro / según el sistema, con la paleta arcoíris legible.
 9. [ ] **Foto de perfil** (pedido del usuario 2026-12-26, para revisar después). Tres opciones, combinables:
-   - **Íconos predefinidos** (avatares con la paleta arcoíris): sin almacenamiento ni cambios en la Privacidad. Lo más simple.
+   - ✅ **Avatares de animalitos hechos** (2026-12-26, migración `20270120000000_profile_avatar.sql`; ver PROGRESS). Quedan las otras dos opciones.
+   - **Íconos predefinidos: animalitos** (pedido del usuario 2026-12-26), con el mismo esquema de dibujo que el ícono de la app: cuadrado redondeado con fondo pastel de la paleta arcoíris y el dibujo en línea negra estilo Lucide (el ícono de la app es el `handshake` de Lucide, trazo 2, puntas redondeadas). Lucide instalado trae 13 animales: gato, perro, pájaro, pez, conejo, ardilla, tortuga, caracol, rata, insecto, gusano, camarón, panda (+ pájaro de origami). Combinados con 7 tonos de la paleta. Sin almacenamiento ni cambios en la Privacidad; se guarda solo la clave elegida (por ejemplo `cat:teal`) en el perfil (migración pequeña).
    - **Foto de Google**: ya llega en los datos de la cuenta (`picture`), pero hoy la Privacidad dice que «la app no la muestra»; habría que cambiar ese texto y decidir si se copia (evita que el navegador pida la imagen a Google) o se enlaza.
    - **Subir una foto liviana**: Supabase Storage (gratis hasta 1 GB); reducirla en el navegador a 256×256 WebP (unos 15–30 KB) antes de subir; bucket con RLS; borrarla al eliminar la cuenta; agregarla a la Privacidad.
    - Dónde se vería: perfil, miembros, confirmaciones, notas, resumen del repaso.
+10. [ ] **Revisión de los tours y la Guía** (pedido del usuario 2026-12-26): que los tutoriales cubran todo lo nuevo y lo que haya quedado fuera. Lo que hoy no tiene paso:
+   - `/spaces`: panel «Pendiente para ti» (y su grupo «Repaso de acuerdos»).
+   - Espacio: fila «Repaso de acuerdos» en Herramientas (el paso `spaceTools` nombra 6 herramientas); avisos «N por confirmar» / «N para revisar» en las tarjetas; revisar el texto de `spaceSearch` (filtro «Para revisar»).
+   - Acuerdo: estado (Propuesto / Aceptado / En revisión) y «Estoy de acuerdo»; «Historial» y volver a una versión; fecha de revisión y «de prueba»; «Preparar la conversación».
+   - Formulario de acuerdo nuevo: campo «Fecha de revisión» y «Es de prueba».
+   - Página nueva sin tour: `/spaces/[id]/round` (pasos, resumen, cerrar).
+   - Revisión con IA: enlaces sugeridos; Perfil: crear contraseña (cuentas de Google) y eliminar cuenta.
+   - Perfil: el paso «Tu avatar» (`profileAvatar`) ya existe, pero quien ya vio el tour de Perfil no lo verá hasta que se versionen los tours.
+   - Guía: comprobar que las tarjetas mencionen estado y confirmaciones, historial, fecha de revisión y pruebas, repaso y preparar la conversación.
+   - Al cambiar pasos, decidir si se vuelve a mostrar el tour a quien ya lo vio (versión del tour).
 
 ## Opciones para la siguiente tanda (anotadas 2026-12-23)
 

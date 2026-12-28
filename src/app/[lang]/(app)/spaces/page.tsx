@@ -83,7 +83,7 @@ async function SpaceList({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   if (spaces.length === 0) {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card p-10 text-center">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-rainbow-soft text-foreground ring-1 ring-black/5">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-rainbow-icon text-neutral-950 ring-1 ring-black/5">
           <FolderHeart className="size-6" aria-hidden />
         </span>
         <div>

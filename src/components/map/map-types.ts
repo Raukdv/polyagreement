@@ -9,6 +9,8 @@ export type MapNode = {
   hue: RainbowHue;
   /** Members: their avatar animal. External people have none. */
   animal: AvatarAnimal | null;
+  /** Members who chose their Google photo: its path in the avatars bucket. */
+  photo: string | null;
   isSelf: boolean;
   isOwner: boolean;
   note: string | null;

@@ -7,6 +7,8 @@ import { locales } from "@/i18n/config";
 import { logAuthError } from "@/lib/auth/log-error";
 import { avatarKey, parseAvatar } from "@/lib/avatars";
 import { getHasPassword, hasRecentGoogleLogin, requireUser } from "@/lib/dal";
+import { downloadPhoto, googlePhotoSource, newPhotoPath, removePhotos } from "@/lib/photo-storage";
+import { PHOTO_BUCKET } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
@@ -67,6 +69,68 @@ export async function updateAvatar(_prev: ActionState, formData: FormData): Prom
 
   refresh();
   return ok(look ? dict.avatar.saved : dict.avatar.reset);
+}
+
+/**
+ * "Use my Google photo": copies the photo of the person's Google account,
+ * small, into their folder of the avatars bucket and shows it instead of the
+ * animal. Running it again picks up a new Google photo.
+ */
+export async function copyGooglePhoto(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const copy = dict.avatar.photo;
+  const { supabase, userId } = await requireUser(lang);
+
+  const { data: auth } = await supabase.auth.getUser();
+  const source = auth.user ? googlePhotoSource(auth.user) : null;
+  if (!source) return fail(copy.unavailable);
+  const image = await downloadPhoto(source);
+  if (!image) return fail(copy.unavailable);
+
+  const { data: profile, error: readError } = await supabase
+    .from("profiles")
+    .select("photo_path")
+    .eq("id", userId)
+    .single();
+  if (readError) return fail(dict.errors.generic);
+  const previous = profile.photo_path;
+
+  // Leftovers of an interrupted change would block the upload (2 files at most).
+  if (!(await removePhotos(supabase, userId, previous))) return fail(dict.errors.generic);
+
+  const path = newPhotoPath(userId, image.ext);
+  const bucket = supabase.storage.from(PHOTO_BUCKET);
+  const { error: uploadError } = await bucket.upload(path, image.bytes, {
+    contentType: image.type,
+    // The name never changes content: a new photo gets a new name.
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (uploadError) return fail(dict.errors.generic);
+
+  const { error } = await supabase.from("profiles").update({ photo_path: path }).eq("id", userId);
+  if (error) {
+    await bucket.remove([path]);
+    return fail(dict.errors.generic);
+  }
+  // Best effort: a leftover is cleaned up on the next change or when the account goes.
+  if (previous) await bucket.remove([previous]);
+
+  refresh();
+  return ok(copy.saved);
+}
+
+/** Back to the animal: deletes the copy of the photo. */
+export async function removePhoto(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const { supabase, userId } = await requireUser(lang);
+
+  const { error } = await supabase.from("profiles").update({ photo_path: null }).eq("id", userId);
+  if (error) return fail(dict.errors.generic);
+  if (!(await removePhotos(supabase, userId))) return fail(dict.errors.generic);
+
+  refresh();
+  return ok(dict.avatar.photo.removed);
 }
 
 const emailSchema = z
@@ -239,7 +303,12 @@ export async function deleteAccount(_prev: ActionState, formData: FormData): Pro
   const copy = dict.profile.deleteAccount;
   if (str(formData, "confirm").toUpperCase() !== copy.confirmWord) return fail(copy.mismatch);
 
-  const { supabase } = await requireUser(lang);
+  const { supabase, userId } = await requireUser(lang);
+  // Files are not in the database: delete the photo first, or it would stay behind.
+  if (!(await removePhotos(supabase, userId))) {
+    logAuthError("delete account photos", new Error("could not empty the avatars folder"));
+    return fail(dict.errors.generic);
+  }
   const { error } = await supabase.rpc("delete_my_account");
   if (error) {
     logAuthError("delete account", error);

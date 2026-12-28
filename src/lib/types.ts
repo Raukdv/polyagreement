@@ -266,6 +266,8 @@ export type ProfileSummary = {
   email: string | null;
   /** Chosen avatar ("cat:teal"); null or missing = derived from the user id. */
   avatar?: string | null;
+  /** Copy of their Google photo in the avatars bucket; shown instead of the animal when set. */
+  photo_path?: string | null;
 };
 
 export type ProfileSettings = ProfileSummary & {
@@ -277,6 +279,8 @@ export type ProfileSettings = ProfileSummary & {
   has_password: boolean;
   /** Signed in with Google in the last few minutes (needed to create a password). */
   recent_google_sign_in: boolean;
+  /** The account has a Google photo the app can copy. */
+  google_photo: boolean;
 };
 
 export type SpaceSummary = {

@@ -226,7 +226,7 @@ function SafeWordChip({
 
   return (
     <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-muted py-0.5 pr-0.5 pl-1 text-xs">
-      <span className="flex size-4 shrink-0 items-center justify-center rounded-[23%] bg-rb-teal-200 text-neutral-950" aria-hidden>
+      <span className="flex size-4 shrink-0 items-center justify-center rounded-[23%] bg-av-teal text-neutral-950" aria-hidden>
         <OctagonPause className="size-3" />
       </span>
       <Link

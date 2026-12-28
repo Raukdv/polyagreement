@@ -18,6 +18,8 @@ export type BondRow = {
   otherName: string;
   /** Chosen avatar of a member (null for external people or the automatic one). */
   otherAvatar: string | null;
+  /** Their photo, if they chose their Google photo. */
+  otherPhoto: string | null;
   otherIsExternal: boolean;
   label: string | null;
   types: BondType[];
@@ -40,7 +42,7 @@ function BondList({ rows, dict }: { rows: BondRow[]; dict: Dictionary }) {
             {row.otherIsExternal ? (
               <UserRound className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
             ) : (
-              <PersonAvatar userId={row.otherId} avatar={row.otherAvatar} className="size-4" />
+              <PersonAvatar userId={row.otherId} avatar={row.otherAvatar} photo={row.otherPhoto} className="size-4" />
             )}
             <span className="truncate">{row.otherName}</span>
             {row.withMe && <span className="shrink-0 font-normal text-primary">· {dict.members.withYou}</span>}
@@ -93,7 +95,13 @@ export function MemberCard({
   return (
     <article className="flex h-full flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
       <header className="flex items-start gap-3">
-        <PersonAvatar userId={member.user_id} avatar={member.profile?.avatar} self={isSelf} className="size-10" />
+        <PersonAvatar
+          userId={member.user_id}
+          avatar={member.profile?.avatar}
+          photo={member.profile?.photo_path}
+          self={isSelf}
+          className="size-10"
+        />
         <div className="min-w-0 flex-1">
           <h3 className="truncate font-medium">
             {name}

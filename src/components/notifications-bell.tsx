@@ -219,7 +219,7 @@ export function NotificationsBell({ lang, copy, initial }: Props) {
         {badge > 0 && (
           <span
             aria-hidden
-            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rb-red-700 px-1 text-[10px] leading-none font-semibold text-white"
+            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rb-red-700 px-1 text-[10px] leading-none font-semibold text-white dark:bg-rb-red-600 dark:text-neutral-950"
           >
             {badge > 9 ? "9+" : badge}
           </span>

@@ -2,11 +2,12 @@
 
 import { Crown, LayoutGrid, Network, UserRound, X } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import { GROUP_COLOR, type MapEdge, type MapNode } from "@/components/map/map-types";
 import { ANIMAL_ICONS } from "@/components/person-avatar";
 import { Button } from "@/components/ui/button";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import { photoUrl } from "@/lib/photos";
 import { BOND_GROUPS, type BondGroup } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -113,23 +114,43 @@ function short(name: string, max = 14) {
   return name.length > max ? `${name.slice(0, max - 1)}…` : name;
 }
 
-/** A member on the map: their avatar animal in a circle of their tone. */
+/** A member on the map: their photo or avatar animal in a circle of their tone. */
 function MemberNode({ x, y, r, node }: { x: number; y: number; r: number; node: MapNode }) {
   const Icon = node.animal ? ANIMAL_ICONS[node.animal] : null;
   const size = r * 1.05;
+  const src = photoUrl(node.photo);
+  // Safe in url(#…) whatever characters useId uses.
+  const clipId = `photo-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <>
+      <circle cx={x} cy={y} r={r} fill={`var(--color-av-${node.hue})`} />
+      {src ? (
+        <>
+          <clipPath id={clipId}>
+            <circle cx={x} cy={y} r={r} />
+          </clipPath>
+          <image
+            href={src}
+            x={x - r}
+            y={y - r}
+            width={r * 2}
+            height={r * 2}
+            preserveAspectRatio="xMidYMid slice"
+            clipPath={`url(#${clipId})`}
+          />
+        </>
+      ) : (
+        Icon && <Icon x={x - size / 2} y={y - size / 2} size={size} strokeWidth={2} color="#0a0a0a" aria-hidden />
+      )}
+      {/* The ring on top, so a photo never covers it. */}
       <circle
         cx={x}
         cy={y}
         r={r}
-        fill={`var(--color-rb-${node.hue}-200)`}
+        fill="none"
         stroke={`var(--color-rb-${node.hue}-400)`}
         strokeWidth={node.isSelf ? 3.5 : 2}
       />
-      {Icon && (
-        <Icon x={x - size / 2} y={y - size / 2} size={size} strokeWidth={2} color="#0a0a0a" aria-hidden />
-      )}
     </>
   );
 }

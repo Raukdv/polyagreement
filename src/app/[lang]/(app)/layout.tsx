@@ -8,6 +8,7 @@ import { NotificationsBell } from "@/components/notifications-bell";
 import { PersonAvatar } from "@/components/person-avatar";
 import { GuideLink } from "@/components/public-header";
 import { SubmitButton } from "@/components/submit-button";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { TourButton, TourHydrator, TourProvider } from "@/components/tours/tour-provider";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -36,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <GuideLink lang={lang} label={dict.common.guide} />
             </span>
             <LanguageSwitcher lang={lang} label={dict.common.language} />
+            <ThemeToggle copy={dict.common.theme} />
             <TourButton label={dict.tours.ui.replay} />
             <span data-tour="headerBell" className="flex">
               <Suspense fallback={<div className="size-8 animate-pulse rounded-lg bg-muted" />}>
@@ -80,7 +82,7 @@ async function UserMenu({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         title={dict.profile.link}
         className="flex h-8 items-center gap-1.5 rounded-lg px-1 text-sm sm:pr-2 text-muted-foreground transition outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <PersonAvatar userId={profile.id} avatar={profile.avatar} className="size-6" />
+        <PersonAvatar userId={profile.id} avatar={profile.avatar} photo={profile.photo_path} className="size-6" />
         <span className="sr-only sm:not-sr-only sm:max-w-40 sm:truncate">{displayName(profile)}</span>
       </Link>
       <SubmitButton variant="ghost" size="icon-sm" aria-label={dict.auth.logout} title={dict.auth.logout}>

@@ -104,7 +104,7 @@ function NoteItem({
             <p className="text-sm whitespace-pre-line break-words">{note.body}</p>
             <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1">
-                <PersonAvatar userId={note.author_id} avatar={note.author?.avatar} className="size-4" />
+                <PersonAvatar userId={note.author_id} avatar={note.author?.avatar} photo={note.author?.photo_path} className="size-4" />
                 {displayName(note.author)}
               </span>
               <span aria-hidden>·</span>

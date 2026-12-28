@@ -23,8 +23,8 @@ export const es: LegalContent = {
         id: "datos",
         title: "Qué datos guardamos",
         items: [
-          "Tu cuenta: nombre, apellido, correo, idioma, el avatar que elijas (uno de los animalitos de la app) y la fecha en que aceptaste estos textos. La contraseña la guarda nuestro proveedor de inicio de sesión cifrada de forma que nadie puede leerla.",
-          "Si entras con Google: Google nos envía tu nombre, tu correo y tu foto de perfil. Usamos el nombre y el correo para crear tu cuenta; la foto queda en el registro de tu cuenta, pero la app no la muestra.",
+          "Tu cuenta: nombre, apellido, correo, idioma, el avatar que elijas (uno de los animalitos de la app o, si lo eliges, tu foto de Google) y la fecha en que aceptaste estos textos. La contraseña la guarda nuestro proveedor de inicio de sesión cifrada de forma que nadie puede leerla.",
+          "Si entras con Google: Google nos envía tu nombre, tu correo y tu foto de perfil. Usamos el nombre y el correo para crear tu cuenta. La foto solo se usa si eliges «Usar mi foto de Google» en Perfil: entonces guardamos una copia pequeña en el almacenamiento de Supabase, con un enlace difícil de adivinar que la app solo muestra a las personas de tus espacios. Puedes quitarla cuando quieras y se borra.",
           "Lo que escribes: espacios, acuerdos, notas (compartidas o privadas), valores, vínculos entre personas, enlaces entre acuerdos, palabras de seguridad, propuestas de cambio y votos, respuestas y comentarios de los repasos de acuerdos, recordatorios e invitaciones (incluido el correo de la persona invitada).",
           "Personas externas: el nombre o alias, la nota y el vínculo que anotes de personas que no usan la app.",
           "Datos técnicos: las cookies necesarias (sesión e idioma), los registros técnicos de nuestros proveedores (por ejemplo, dirección IP y navegador, para seguridad y para que el servicio funcione) y estadísticas de uso sin cookies (páginas visitadas, país aproximado y tipo de dispositivo, sin identificarte; quitamos de las direcciones los códigos de invitación y los identificadores).",
@@ -56,7 +56,7 @@ export const es: LegalContent = {
         title: "Quién más ve tus datos",
         items: [
           "Las personas de tus espacios, según la visibilidad de cada acuerdo. Tus notas privadas solo las ves tú. Las personas externas no ven nada: no usan la app.",
-          "Nuestros proveedores, solo en la medida necesaria para prestar el servicio: Supabase (base de datos e inicio de sesión), Vercel (alojamiento y estadísticas sin cookies), Resend (envío de correos), Groq (funciones con IA, solo cuando se usan) y Google (si eliges entrar con Google).",
+          "Nuestros proveedores, solo en la medida necesaria para prestar el servicio: Supabase (base de datos, inicio de sesión y, si usas tu foto de Google, el almacenamiento de su copia), Vercel (alojamiento y estadísticas sin cookies), Resend (envío de correos), Groq (funciones con IA, solo cuando se usan) y Google (si eliges entrar con Google).",
           "El responsable, cuando haga falta mantener la base de datos o resolver un problema que pidas. No lee tu contenido fuera de esos casos.",
           "Las autoridades, solo si la ley lo exige.",
         ],
@@ -79,7 +79,7 @@ export const es: LegalContent = {
         id: "plazos",
         title: "Cuánto tiempo los guardamos",
         items: [
-          "Mientras tengas tu cuenta. Si la eliminas desde Perfil, se borra en ese momento de la base de datos, junto con lo que escribiste.",
+          "Mientras tengas tu cuenta. Si la eliminas desde Perfil, se borra en ese momento de la base de datos, junto con lo que escribiste y la copia de tu foto, si la usabas.",
           "Los avisos se borran solos: los leídos a los 30 días y los demás a los 90. Los resultados de las funciones con IA se borran a los 90 días.",
           "Las invitaciones vencen a los 7 días.",
           "Los proveedores pueden conservar copias de seguridad o registros técnicos por un tiempo limitado, según sus propias políticas.",
@@ -130,7 +130,7 @@ export const es: LegalContent = {
         id: "google",
         title: "Datos que recibimos de Google",
         paragraphs: [
-          "Si entras con Google, pedimos solo los permisos básicos (openid, email y profile): tu nombre, tu correo y tu foto de perfil. Los usamos únicamente para crear tu cuenta e iniciar sesión; no los compartimos, no los vendemos, no los usamos para publicidad ni para entrenar modelos de IA. El uso y la transferencia de la información recibida de las API de Google cumplen la Política de datos de usuario de los servicios de API de Google, incluidos sus requisitos de uso limitado. Puedes quitar el acceso de PolyAgreement desde la configuración de seguridad de tu cuenta de Google.",
+          "Si entras con Google, pedimos solo los permisos básicos (openid, email y profile): tu nombre, tu correo y tu foto de perfil. Los usamos únicamente para crear tu cuenta, iniciar sesión y, si lo eliges, mostrar tu foto; no los compartimos, no los vendemos, no los usamos para publicidad ni para entrenar modelos de IA. El uso y la transferencia de la información recibida de las API de Google cumplen la Política de datos de usuario de los servicios de API de Google, incluidos sus requisitos de uso limitado. Puedes quitar el acceso de PolyAgreement desde la configuración de seguridad de tu cuenta de Google.",
         ],
       },
       {

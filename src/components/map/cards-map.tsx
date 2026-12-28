@@ -117,7 +117,12 @@ const PersonCard = memo(function PersonCard({ data }: NodeProps<CardNode>) {
     >
       <div className="flex items-center gap-2 border-b px-3 py-2" style={{ minHeight: HEADER_H - 1 }}>
         {isMember && person.animal ? (
-          <AvatarTile look={{ animal: person.animal, hue: person.hue }} self={person.isSelf} className="size-8" />
+          <AvatarTile
+            look={{ animal: person.animal, hue: person.hue }}
+            photo={person.photo}
+            self={person.isSelf}
+            className="size-8"
+          />
         ) : (
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-dashed text-muted-foreground">
             <UserRound className="size-4" aria-hidden />

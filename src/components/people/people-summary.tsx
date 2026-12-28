@@ -44,7 +44,12 @@ export function PeopleSummary({
           const more = bond ? bond.types.length - (bond.label ? 0 : 1) : 0;
           return (
             <li key={member.user_id} className="flex items-center gap-2.5">
-              <PersonAvatar userId={member.user_id} avatar={member.profile?.avatar} className="size-7" />
+              <PersonAvatar
+                userId={member.user_id}
+                avatar={member.profile?.avatar}
+                photo={member.profile?.photo_path}
+                className="size-7"
+              />
               <span className="flex min-w-0 flex-1 items-center gap-1 text-sm">
                 <span className="truncate">{name}</span>
                 {isSelf && <span className="shrink-0 text-muted-foreground">({dict.members.you})</span>}

@@ -52,6 +52,7 @@ export function RoundSummary({
   const nameOf = (id: string) =>
     id === viewerId ? dict.members.you : displayName(members.find((m) => m.user_id === id)?.profile);
   const avatarOf = (id: string) => members.find((m) => m.user_id === id)?.profile?.avatar ?? null;
+  const photoOf = (id: string) => members.find((m) => m.user_id === id)?.profile?.photo_path ?? null;
 
   const groups = new Map<Group, Row[]>(GROUPS.map((g) => [g, []]));
   for (const agreement of agreements) {
@@ -114,7 +115,7 @@ export function RoundSummary({
                         {answers.map((a) => (
                           <li key={a.userId} className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                             <span className="inline-flex items-center gap-1.5 self-center font-medium">
-                              <PersonAvatar userId={a.userId} avatar={avatarOf(a.userId)} className="size-4" />
+                              <PersonAvatar userId={a.userId} avatar={avatarOf(a.userId)} photo={photoOf(a.userId)} className="size-4" />
                               {nameOf(a.userId)}
                             </span>
                             <span

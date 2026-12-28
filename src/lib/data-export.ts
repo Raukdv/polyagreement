@@ -108,7 +108,9 @@ export async function buildDataExport(supabase: Client, userId: string, lang: Lo
     supabase.auth.getClaims(),
     supabase
       .from("profiles")
-      .select("first_name, last_name, email, avatar, preferred_language, consent_version, consented_at, created_at, updated_at")
+      .select(
+        "first_name, last_name, email, avatar, photo_path, preferred_language, consent_version, consented_at, created_at, updated_at",
+      )
       .eq("id", userId)
       .maybeSingle(),
     supabase.from("user_tours").select("seen, off").eq("user_id", userId).maybeSingle(),

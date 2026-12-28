@@ -2,6 +2,7 @@ import { BookOpen } from "lucide-react";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 
@@ -12,6 +13,7 @@ export function PublicHeader({ lang, dict }: { lang: Locale; dict: Dictionary })
       <div className="flex items-center gap-2">
         <GuideLink lang={lang} label={dict.common.guide} />
         <LanguageSwitcher lang={lang} label={dict.common.language} />
+        <ThemeToggle copy={dict.common.theme} />
       </div>
     </header>
   );

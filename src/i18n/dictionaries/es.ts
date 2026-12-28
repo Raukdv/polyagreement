@@ -5,6 +5,7 @@ export const es = {
   },
   common: {
     appName: "PolyAgreement",
+    theme: { toDark: "Activar modo oscuro", toLight: "Activar modo claro" },
     save: "Guardar cambios",
     cancel: "Cancelar",
     delete: "Eliminar",
@@ -325,6 +326,17 @@ export const es = {
     saved: "Avatar guardado.",
     useAutomatic: "Usar el automático",
     reset: "Volviste al avatar automático.",
+    photo: {
+      title: "Foto de Google",
+      hint: "Muestra la foto de tu cuenta de Google en lugar del animalito. Guardamos una copia pequeña en PolyAgreement y la ven las personas de tus espacios.",
+      activeNote: "Se ve tu foto. El color de abajo sigue siendo el tuyo en el mapa y en las listas, y en el PDF aparece tu animalito.",
+      use: "Usar mi foto de Google",
+      update: "Actualizar desde Google",
+      remove: "Quitar la foto",
+      saved: "Listo: ahora se ve tu foto de Google.",
+      removed: "Quitaste la foto: vuelve a verse tu animalito.",
+      unavailable: "No pudimos traer tu foto de Google. Entra otra vez con Google y vuelve a probar.",
+    },
     animals: {
       cat: "Gato",
       dog: "Perro",
@@ -375,6 +387,9 @@ export const es = {
     rateLimited: "Demasiados intentos. Espera unos minutos y vuelve a probar.",
     preferences: "Preferencias",
     language: "Idioma de la aplicación",
+    theme: "Tema",
+    themes: { light: "Claro", dark: "Oscuro", system: "Según el sistema" },
+    themeHint: "Se aplica al momento y se guarda en este dispositivo. También puedes cambiarlo con el sol o la luna de arriba.",
     languageHint: "También se usará en los correos que te enviemos.",
     languages: { es: "Español", en: "English" },
     saved: "Perfil actualizado",
@@ -1674,7 +1689,7 @@ export const es = {
         },
         profileAvatar: {
           title: "Tu avatar",
-          text: "Elige un animalito y un color. Se ve junto a tu nombre, y el color es el tuyo en el mapa y en las listas.",
+          text: "Elige un animalito y un color, o usa tu foto de Google si entras con Google. Se ve junto a tu nombre, y el color es el tuyo en el mapa y en las listas.",
         },
         profileForm: {
           title: "Nombre e idioma",

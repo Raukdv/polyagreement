@@ -114,9 +114,28 @@
   --color-rb-violet-800: oklch(0.38 0.1 300);
 }
 
+/*
+ * Avatar tiles keep the light pastel in both themes, like the app icon
+ * (black line on a pastel square). Usage: bg-av-teal, var(--color-av-teal).
+ */
+@theme static {
+  --color-av-red: oklch(0.905 0.068 20);
+  --color-av-orange: oklch(0.905 0.068 55);
+  --color-av-yellow: oklch(0.905 0.068 90);
+  --color-av-green: oklch(0.905 0.068 150);
+  --color-av-teal: oklch(0.905 0.068 195);
+  --color-av-blue: oklch(0.905 0.068 250);
+  --color-av-violet: oklch(0.905 0.068 300);
+}
+
 /* Rainbow strip for small brand accents (logo, header line). Never behind text. */
 @utility bg-rainbow {
   background-image: linear-gradient(90deg, var(--color-rb-red-400), var(--color-rb-orange-400), var(--color-rb-yellow-400), var(--color-rb-green-400), var(--color-rb-teal-400), var(--color-rb-blue-400), var(--color-rb-violet-400));
+}
+
+/* The app icon's tile: the light pastel gradient in both themes, with a black line on top. */
+@utility bg-rainbow-icon {
+  background-image: linear-gradient(135deg, var(--color-av-red), var(--color-av-orange), var(--color-av-yellow), var(--color-av-green), var(--color-av-teal), var(--color-av-blue), var(--color-av-violet));
 }
 
 @utility bg-rainbow-soft {
@@ -159,37 +178,101 @@
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.17 0.012 300);
+  --foreground: oklch(0.96 0.005 300);
+  --card: oklch(0.215 0.014 300);
+  --card-foreground: oklch(0.96 0.005 300);
+  --popover: oklch(0.235 0.016 300);
+  --popover-foreground: oklch(0.96 0.005 300);
+  --primary: oklch(0.74 0.13 295);
+  --primary-foreground: oklch(0.18 0.03 295);
+  --secondary: oklch(0.28 0.018 300);
+  --secondary-foreground: oklch(0.94 0.01 300);
+  --muted: oklch(0.27 0.014 300);
+  --muted-foreground: oklch(0.72 0.015 300);
+  --accent: oklch(0.29 0.02 300);
+  --accent-foreground: oklch(0.96 0.005 300);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.62 0.13 300);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.215 0.014 300);
+  --sidebar-foreground: oklch(0.96 0.005 300);
+  --sidebar-primary: oklch(0.74 0.13 295);
+  --sidebar-primary-foreground: oklch(0.18 0.03 295);
+  --sidebar-accent: oklch(0.29 0.02 300);
+  --sidebar-accent-foreground: oklch(0.96 0.005 300);
+  --sidebar-border: oklch(1 0 0 / 11%);
+  --sidebar-ring: oklch(0.62 0.13 300);
+}
+
+/*
+ * Dark theme for the rainbow palette: the scale turns around (50 dark
+ * surface … 700 light text, 800 lightest), so pairs like
+ * bg-rb-blue-100 text-rb-blue-700 stay readable without dark: variants.
+ */
+.dark {
+  --color-rb-red-50: oklch(0.22 0.025 20);
+  --color-rb-red-100: oklch(0.28 0.045 20);
+  --color-rb-red-200: oklch(0.35 0.06 20);
+  --color-rb-red-300: oklch(0.44 0.08 20);
+  --color-rb-red-400: oklch(0.66 0.12 20);
+  --color-rb-red-600: oklch(0.75 0.12 20);
+  --color-rb-red-700: oklch(0.84 0.09 20);
+  --color-rb-red-800: oklch(0.91 0.06 20);
+  --color-rb-orange-50: oklch(0.22 0.025 55);
+  --color-rb-orange-100: oklch(0.28 0.045 55);
+  --color-rb-orange-200: oklch(0.35 0.06 55);
+  --color-rb-orange-300: oklch(0.44 0.08 55);
+  --color-rb-orange-400: oklch(0.66 0.12 55);
+  --color-rb-orange-600: oklch(0.75 0.12 55);
+  --color-rb-orange-700: oklch(0.84 0.09 55);
+  --color-rb-orange-800: oklch(0.91 0.06 55);
+  --color-rb-yellow-50: oklch(0.22 0.025 90);
+  --color-rb-yellow-100: oklch(0.28 0.045 90);
+  --color-rb-yellow-200: oklch(0.35 0.06 90);
+  --color-rb-yellow-300: oklch(0.44 0.08 90);
+  --color-rb-yellow-400: oklch(0.66 0.12 90);
+  --color-rb-yellow-600: oklch(0.75 0.12 90);
+  --color-rb-yellow-700: oklch(0.84 0.09 90);
+  --color-rb-yellow-800: oklch(0.91 0.06 90);
+  --color-rb-green-50: oklch(0.22 0.025 150);
+  --color-rb-green-100: oklch(0.28 0.045 150);
+  --color-rb-green-200: oklch(0.35 0.06 150);
+  --color-rb-green-300: oklch(0.44 0.08 150);
+  --color-rb-green-400: oklch(0.66 0.12 150);
+  --color-rb-green-600: oklch(0.75 0.12 150);
+  --color-rb-green-700: oklch(0.84 0.09 150);
+  --color-rb-green-800: oklch(0.91 0.06 150);
+  --color-rb-teal-50: oklch(0.22 0.025 195);
+  --color-rb-teal-100: oklch(0.28 0.045 195);
+  --color-rb-teal-200: oklch(0.35 0.06 195);
+  --color-rb-teal-300: oklch(0.44 0.08 195);
+  --color-rb-teal-400: oklch(0.66 0.12 195);
+  --color-rb-teal-600: oklch(0.75 0.12 195);
+  --color-rb-teal-700: oklch(0.84 0.09 195);
+  --color-rb-teal-800: oklch(0.91 0.06 195);
+  --color-rb-blue-50: oklch(0.22 0.025 250);
+  --color-rb-blue-100: oklch(0.28 0.045 250);
+  --color-rb-blue-200: oklch(0.35 0.06 250);
+  --color-rb-blue-300: oklch(0.44 0.08 250);
+  --color-rb-blue-400: oklch(0.66 0.12 250);
+  --color-rb-blue-600: oklch(0.75 0.12 250);
+  --color-rb-blue-700: oklch(0.84 0.09 250);
+  --color-rb-blue-800: oklch(0.91 0.06 250);
+  --color-rb-violet-50: oklch(0.22 0.025 300);
+  --color-rb-violet-100: oklch(0.28 0.045 300);
+  --color-rb-violet-200: oklch(0.35 0.06 300);
+  --color-rb-violet-300: oklch(0.44 0.08 300);
+  --color-rb-violet-400: oklch(0.66 0.12 300);
+  --color-rb-violet-600: oklch(0.75 0.12 300);
+  --color-rb-violet-700: oklch(0.84 0.09 300);
+  --color-rb-violet-800: oklch(0.91 0.06 300);
 }
 
 @layer base {
@@ -200,7 +283,7 @@
     @apply bg-background text-foreground;
   }
   html {
-    @apply font-sans;
+    @apply bg-background font-sans;
   }
 }
 /*

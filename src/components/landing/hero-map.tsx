@@ -117,7 +117,7 @@ export function HeroMap({
                   <>
                     <circle
                       r={R}
-                      fill={`var(--color-rb-${person.hue}-200)`}
+                      fill={`var(--color-av-${person.hue})`}
                       stroke={`var(--color-rb-${person.hue}-400)`}
                       strokeWidth={person.id === "alex" ? 3.5 : 2}
                     />

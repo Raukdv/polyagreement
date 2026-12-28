@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useId } from "react";
+import { ThemeSelect } from "@/components/profile/theme-select";
 import { SubmitButton } from "@/components/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -92,6 +93,7 @@ export function ProfileForm({ lang, profile, copy }: Props) {
           </div>
           <p className="text-xs text-muted-foreground">{copy.profile.languageHint}</p>
         </fieldset>
+        <ThemeSelect copy={copy.profile} />
       </section>
 
       <SubmitButton className="h-10 w-full sm:w-fit sm:self-end">{copy.common.save}</SubmitButton>

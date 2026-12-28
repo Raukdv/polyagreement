@@ -58,7 +58,12 @@ export function AgreementParticipants({
         {badge}
         <Users className="size-3.5 text-muted-foreground" aria-label={copy.participants.title} />
         <span className="inline-flex items-center gap-1.5 rounded-full bg-muted py-0.5 pr-2 pl-1 text-xs">
-          <PersonAvatar userId={agreement.author_id} avatar={agreement.author?.avatar} className="size-4" />
+          <PersonAvatar
+            userId={agreement.author_id}
+            avatar={agreement.author?.avatar}
+            photo={agreement.author?.photo_path}
+            className="size-4"
+          />
           {displayName(agreement.author)}{" "}
           <span className="text-muted-foreground">({copy.participants.author})</span>
         </span>
@@ -70,6 +75,7 @@ export function AgreementParticipants({
             userId={p.user_id}
             name={displayName(p.profile)}
             avatar={p.profile?.avatar ?? null}
+            photo={p.profile?.photo_path ?? null}
             canRemove={canManage || p.user_id === currentUserId}
             isSelf={p.user_id === currentUserId}
             copy={copy}
@@ -108,6 +114,7 @@ function ParticipantChip({
   userId,
   name,
   avatar,
+  photo,
   canRemove,
   isSelf,
   copy,
@@ -117,6 +124,7 @@ function ParticipantChip({
   userId: string;
   name: string;
   avatar: string | null;
+  photo: string | null;
   canRemove: boolean;
   isSelf: boolean;
   copy: Copy;
@@ -127,7 +135,7 @@ function ParticipantChip({
 
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-muted py-0.5 pr-0.5 pl-1 text-xs">
-      <PersonAvatar userId={userId} avatar={avatar} className="size-4" />
+      <PersonAvatar userId={userId} avatar={avatar} photo={photo} className="size-4" />
       {name}
       {canRemove ? (
         <form action={action} className="contents">

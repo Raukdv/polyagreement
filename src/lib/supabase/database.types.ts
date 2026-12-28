@@ -1040,6 +1040,7 @@ export type Database = {
           first_name: string | null
           id: string
           last_name: string | null
+          photo_path: string | null
           preferred_language: string
           updated_at: string
         }
@@ -1053,6 +1054,7 @@ export type Database = {
           first_name?: string | null
           id: string
           last_name?: string | null
+          photo_path?: string | null
           preferred_language?: string
           updated_at?: string
         }
@@ -1065,6 +1067,7 @@ export type Database = {
           first_name?: string | null
           id?: string
           last_name?: string | null
+          photo_path?: string | null
           preferred_language?: string
           updated_at?: string
         }
@@ -1588,6 +1591,7 @@ export type Database = {
         Args: { p_invitation_id: string }
         Returns: string
       }
+      avatars_file_count: { Args: Record<PropertyKey, never>; Returns: number }
       close_space_round: { Args: { p_round_id: string }; Returns: undefined }
       confirm_agreement: { Args: { p_agreement_id: string }; Returns: boolean }
       create_space_invite_link: { Args: { p_space_id: string }; Returns: Json }

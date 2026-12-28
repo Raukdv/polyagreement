@@ -35,10 +35,12 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
     <div className="flex flex-col gap-6">
       <div data-tour="profileAvatar">
         <AvatarPicker
-          key={profile.avatar ?? "auto"}
+          key={`${profile.avatar ?? "auto"}:${profile.photo_path ?? ""}`}
           lang={lang}
           userId={profile.id}
           avatar={profile.avatar ?? null}
+          photo={profile.photo_path ?? null}
+          googlePhoto={profile.google_photo}
           copy={dict.avatar}
         />
       </div>

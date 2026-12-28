@@ -6,7 +6,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { updateAvatar } from "@/lib/actions/profile";
+import { copyGooglePhoto, removePhoto, updateAvatar } from "@/lib/actions/profile";
 import { AVATAR_ANIMALS, avatarKey, personLook, type AvatarLook } from "@/lib/avatars";
 import { RAINBOW_HUES } from "@/lib/rainbow";
 import { initialActionState } from "@/lib/types";
@@ -17,14 +17,18 @@ type Props = {
   userId: string;
   /** Saved choice, or null when the app derives it. Remount (key) when it changes. */
   avatar: string | null;
+  /** Copy of their Google photo, shown instead of the animal. */
+  photo: string | null;
+  /** The account has a Google photo the app can copy. */
+  googlePhoto: boolean;
   copy: Dictionary["avatar"];
 };
 
 const OPTION =
   "peer-checked:ring-2 peer-checked:ring-primary peer-checked:ring-offset-2 peer-checked:ring-offset-card peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50";
 
-/** Profile: pick an animal and a tone; or go back to the automatic avatar. */
-export function AvatarPicker({ lang, userId, avatar, copy }: Props) {
+/** Profile: their Google photo, or an animal and a tone; or back to the automatic avatar. */
+export function AvatarPicker({ lang, userId, avatar, photo, googlePhoto, copy }: Props) {
   const saved = personLook(userId, avatar);
   const [look, setLook] = useState<AvatarLook>(saved);
   const [state, action] = useActionState(updateAvatar, initialActionState);
@@ -34,13 +38,15 @@ export function AvatarPicker({ lang, userId, avatar, copy }: Props) {
   return (
     <section className="flex flex-col gap-4 rounded-2xl border bg-card p-5 shadow-sm">
       <div className="flex items-start gap-4">
-        <AvatarTile look={look} className="size-16" />
+        <AvatarTile look={look} photo={photo} className="size-16" />
         <div className="min-w-0 flex-1">
           <h2 className="font-medium">{copy.title}</h2>
           <p className="text-xs text-muted-foreground">{copy.hint}</p>
-          {avatar === null && <p className="mt-1 text-xs text-muted-foreground">{copy.automaticNote}</p>}
+          {avatar === null && !photo && <p className="mt-1 text-xs text-muted-foreground">{copy.automaticNote}</p>}
         </div>
       </div>
+
+      {(googlePhoto || photo) && <GooglePhoto lang={lang} active={photo !== null} canCopy={googlePhoto} copy={copy.photo} />}
 
       <form action={action} className="flex flex-col gap-4">
         <input type="hidden" name="lang" value={lang} />
@@ -108,5 +114,50 @@ export function AvatarPicker({ lang, userId, avatar, copy }: Props) {
         </div>
       </form>
     </section>
+  );
+}
+
+/** "Use my Google photo" / update it / remove it (back to the animal). */
+function GooglePhoto({
+  lang,
+  active,
+  canCopy,
+  copy,
+}: {
+  lang: Locale;
+  active: boolean;
+  canCopy: boolean;
+  copy: Dictionary["avatar"]["photo"];
+}) {
+  const [copyState, copyAction] = useActionState(copyGooglePhoto, initialActionState);
+  const [removeState, removeAction] = useActionState(removePhoto, initialActionState);
+  useActionToast(copyState);
+  useActionToast(removeState);
+
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4">
+      <div>
+        <h3 className="text-sm font-medium">{copy.title}</h3>
+        <p className="text-xs text-muted-foreground">{active ? copy.activeNote : copy.hint}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {canCopy && (
+          <form action={copyAction}>
+            <input type="hidden" name="lang" value={lang} />
+            <SubmitButton variant="outline" size="sm">
+              {active ? copy.update : copy.use}
+            </SubmitButton>
+          </form>
+        )}
+        {active && (
+          <form action={removeAction}>
+            <input type="hidden" name="lang" value={lang} />
+            <SubmitButton variant="ghost" size="sm">
+              {copy.remove}
+            </SubmitButton>
+          </form>
+        )}
+      </div>
+    </div>
   );
 }

@@ -7,6 +7,7 @@ export const en: Dictionary = {
   },
   common: {
     appName: "PolyAgreement",
+    theme: { toDark: "Turn on dark mode", toLight: "Turn on light mode" },
     save: "Save changes",
     cancel: "Cancel",
     delete: "Delete",
@@ -326,6 +327,17 @@ export const en: Dictionary = {
     saved: "Avatar saved.",
     useAutomatic: "Use the automatic one",
     reset: "Back to the automatic avatar.",
+    photo: {
+      title: "Google photo",
+      hint: "Shows the photo of your Google account instead of the animal. We keep a small copy in PolyAgreement, and people in your spaces see it.",
+      activeNote: "Your photo is showing. The color below is still yours on the map and in lists, and the PDF shows your animal.",
+      use: "Use my Google photo",
+      update: "Update from Google",
+      remove: "Remove the photo",
+      saved: "Done: your Google photo is showing now.",
+      removed: "You removed the photo: your animal is back.",
+      unavailable: "We couldn't get your Google photo. Sign in with Google again and try once more.",
+    },
     animals: {
       cat: "Cat",
       dog: "Dog",
@@ -376,6 +388,9 @@ export const en: Dictionary = {
     rateLimited: "Too many attempts. Wait a few minutes and try again.",
     preferences: "Preferences",
     language: "App language",
+    theme: "Theme",
+    themes: { light: "Light", dark: "Dark", system: "Same as the system" },
+    themeHint: "Applies right away and is saved on this device. You can also switch it with the sun or moon at the top.",
     languageHint: "Also used for the emails we send you.",
     languages: { es: "Español", en: "English" },
     saved: "Profile updated",
@@ -1674,7 +1689,7 @@ export const en: Dictionary = {
         },
         profileAvatar: {
           title: "Your avatar",
-          text: "Pick an animal and a color. It shows next to your name, and the color is yours on the map and in lists.",
+          text: "Pick an animal and a color, or use your Google photo if you sign in with Google. It shows next to your name, and the color is yours on the map and in lists.",
         },
         profileForm: {
           title: "Name and language",

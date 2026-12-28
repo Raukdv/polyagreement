@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import type { Locale } from "@/i18n/config";
 import { needsConsent } from "@/lib/consent";
+import { googlePhotoSource } from "@/lib/photo-storage";
 import { createClient } from "@/lib/supabase/server";
 import type {
   ConversationPrep,
@@ -133,10 +134,13 @@ export async function getMyProfile(lang: Locale): Promise<ProfileSummary & { id:
   const { supabase, userId } = await requireUser(lang);
   const { data } = await supabase
     .from("profiles")
-    .select("first_name, last_name, email, avatar")
+    .select("first_name, last_name, email, avatar, photo_path")
     .eq("id", userId)
     .maybeSingle();
-  return { ...(data ?? { first_name: null, last_name: null, email: null, avatar: null }), id: userId };
+  return {
+    ...(data ?? { first_name: null, last_name: null, email: null, avatar: null, photo_path: null }),
+    id: userId,
+  };
 }
 
 export async function getProfileSettings(lang: Locale): Promise<ProfileSettings> {
@@ -144,7 +148,7 @@ export async function getProfileSettings(lang: Locale): Promise<ProfileSettings>
   const [{ data, error }, { data: auth }, hasPassword, recentGoogle] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, first_name, last_name, email, avatar, preferred_language")
+      .select("id, first_name, last_name, email, avatar, photo_path, preferred_language")
       .eq("id", userId)
       .single(),
     supabase.auth.getUser(),
@@ -153,10 +157,11 @@ export async function getProfileSettings(lang: Locale): Promise<ProfileSettings>
   ]);
   if (error || !data) throw new Error(error?.message ?? "Profile not found");
   return {
-    ...(data as Omit<ProfileSettings, "pending_email" | "has_password" | "recent_google_sign_in">),
+    ...(data as Omit<ProfileSettings, "pending_email" | "has_password" | "recent_google_sign_in" | "google_photo">),
     pending_email: auth.user?.new_email ?? null,
     has_password: hasPassword,
     recent_google_sign_in: recentGoogle,
+    google_photo: auth.user ? googlePhotoSource(auth.user) !== null : false,
   };
 }
 
@@ -198,13 +203,13 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     .from("spaces")
     .select(
       `id, owner_id, name, description, kind, relationship_types, custom_relationship_types,
-       space_members!space_members_space_id_fkey ( user_id, role, created_at, profiles ( first_name, last_name, email, avatar ) ),
+       space_members!space_members_space_id_fkey ( user_id, role, created_at, profiles ( first_name, last_name, email, avatar, photo_path ) ),
        agreements ( id, space_id, author_id, category, title, description, needs, visibility, created_at, updated_at,
                     review_on, is_trial, review_pending,
-                    profiles!agreements_author_id_fkey ( first_name, last_name, email, avatar ),
-                    agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email, avatar ) ),
+                    profiles!agreements_author_id_fkey ( first_name, last_name, email, avatar, photo_path ),
+                    agreement_participants ( user_id, created_at, profiles ( first_name, last_name, email, avatar, photo_path ) ),
                     agreement_notes ( id, agreement_id, author_id, body, is_private, created_at, updated_at,
-                                      profiles ( first_name, last_name, email, avatar ) ),
+                                      profiles ( first_name, last_name, email, avatar, photo_path ) ),
                     negotiation_requests ( id, proposer_id, parent_id, proposed_title, proposed_description, proposed_needs,
                                            reason, status, created_at, resolved_at,
                                            negotiation_votes ( user_id, decision, comment, created_at ) ),

@@ -21,7 +21,7 @@ export default async function NewSpacePage() {
       </Link>
 
       <header className="flex items-start gap-4">
-        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-rainbow-soft ring-1 ring-black/5">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-rainbow-icon text-neutral-950 ring-1 ring-black/5">
           <FolderPlus className="size-6" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">

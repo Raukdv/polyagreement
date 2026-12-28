@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
+import { ServiceWorkerRegister } from "@/components/service-worker";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
@@ -11,6 +12,14 @@ import "../globals.css";
 
 const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
+// Browser and status bar color; ThemeProvider follows a theme picked in the app.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#100e14" },
+  ],
+};
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
@@ -23,7 +32,12 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   // Same-site pages get only the origin as referrer: an invitation or
   // `next` in the previous URL never travels on (pages with a token in
   // their own URL use "no-referrer").
-  return { title: dict.meta.title, description: dict.meta.description, referrer: "strict-origin" };
+  return {
+    title: dict.meta.title,
+    description: dict.meta.description,
+    referrer: "strict-origin",
+    appleWebApp: { title: dict.meta.title, statusBarStyle: "default" },
+  };
 }
 
 export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
@@ -41,6 +55,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
           <Toaster position="top-center" richColors />
         </ThemeProvider>
         <WebAnalytics />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

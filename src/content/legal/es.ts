@@ -124,6 +124,7 @@ export const es: LegalContent = {
         title: "Cookies",
         paragraphs: [
           "Solo usamos las cookies necesarias: la de tu sesión y la que recuerda tu idioma. No usamos cookies de seguimiento ni de publicidad, y las estadísticas funcionan sin cookies.",
+          "En tu dispositivo también guardamos, sin cookies, tu elección de tema (claro, oscuro o según el sistema) y una página «Sin conexión» que se muestra cuando no hay internet. No guardamos ahí tus acuerdos ni otros datos personales.",
         ],
       },
       {

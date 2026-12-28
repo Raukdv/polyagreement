@@ -124,6 +124,7 @@ export const en: LegalContent = {
         title: "Cookies",
         paragraphs: [
           "We only use the necessary cookies: your session cookie and the one that remembers your language. We do not use tracking or advertising cookies, and the statistics work without cookies.",
+          "On your device we also store, without cookies, your theme choice (light, dark or system) and an “Offline” page shown when there's no internet. We don't store your agreements or other personal data there.",
         ],
       },
       {

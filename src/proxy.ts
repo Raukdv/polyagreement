@@ -87,7 +87,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Skip Next internals, the auth callback route and static files.
-    "/((?!_next/static|_next/image|auth/callback|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
+    // Skip Next internals, the auth callback route, the PWA files and static files.
+    "/((?!_next/static|_next/image|auth/callback|favicon.ico|sw\\.js$|offline\\.html$|manifest\\.webmanifest$|\\.well-known/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|txt|xml)$).*)",
   ],
 };

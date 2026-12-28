@@ -36,7 +36,12 @@
   "fullScopeUrl": "https://poly.lngeneralservices.com/",
   "minSdkVersion": 24,
   "orientation": "default",
-  "fingerprints": [],
+  "fingerprints": [
+    {
+      "name": "release",
+      "value": "5E:87:56:9E:18:D6:D7:8F:20:5B:10:15:52:72:53:1E:E4:08:61:26:DE:6F:D4:C4:8C:65:F7:CA:C9:B6:90:9D"
+    }
+  ],
   "additionalTrustedOrigins": [],
   "retainedBundles": [],
   "protocolHandlers": [],

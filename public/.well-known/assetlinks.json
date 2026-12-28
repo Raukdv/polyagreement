@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.polyagreement",
+      "sha256_cert_fingerprints": [
+        "5E:87:56:9E:18:D6:D7:8F:20:5B:10:15:52:72:53:1E:E4:08:61:26:DE:6F:D4:C4:8C:65:F7:CA:C9:B6:90:9D"
+      ]
+    }
+  }
+]

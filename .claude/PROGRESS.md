@@ -2,6 +2,16 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-28 — PWA y preparación de la app Android
+
+- Idea 7 y app móvil. Decisiones del usuario: TWA (Bubblewrap), APK directo por ahora, página «Sin conexión», compilar en esta PC; package `app.polyagreement` (no `com.lngeneralservices…`, para no ligar la app a LN).
+- **PWA**: `src/app/manifest.ts` (`/manifest.webmanifest`: standalone, `id`/`start_url`/`scope` `/`, íconos 192, 512 y maskable 512 en `public/icons/`, generados con sharp desde `icon.svg`). `viewport.themeColor` claro `#ffffff` / oscuro `#100e14` por media query, y `ThemeColorSync` en `ThemeProvider` lo ajusta al tema elegido en la app. `appleWebApp` en los metadatos.
+- **Service worker** `public/sw.js`: solo guarda `/offline.html` (bilingüe según la cookie de idioma, con el tema del dispositivo y botón «Reintentar»; se recarga sola al volver la conexión). Ante un fallo de red en una navegación muestra esa página; no guarda páginas, datos ni respuestas. Navigation preload activado. Se registra solo en producción (`ServiceWorkerRegister`, `updateViaCache: 'none'`). Cabeceras de `/sw.js` en `next.config.ts` (sin caché, CSP `'self'`).
+- `proxy.ts`: el matcher ya no redirige `sw.js`, `offline.html`, `manifest.webmanifest` ni `/.well-known/` (antes los mandaba a `/es/...`).
+- **Android**: Bubblewrap 1.28.1, JDK 17.0.11 (Temurin x64) y Android SDK (cmdline-tools 19.0, build-tools 36.1.0, android-36, platform-tools) en `%LOCALAPPDATA%\bubblewrap-cli`, fuera del repo; descargas comprobadas con checksum. Las cmdline-tools 24 se descartaron: delegan en «Android CLI», que envía métricas de uso por defecto (se ejecutó una vez antes de notarlo; se quitó lo que instaló en `~/.android`). En el repo: `android/twa-manifest.json` (colores claro/oscuro, sin delegación de notificaciones, llave `./android.keystore` alias `polyagreement`, versión 1.0.0 / 1), `android/.gitignore` (proyecto generado, APK/AAB y llaves) y `android/README.md`; `*.keystore` y `*.jks` también en el `.gitignore` raíz.
+- Privacidad (es/en), sección «Cookies»: frase nueva sobre lo que se guarda en el dispositivo sin cookies (tema y página «Sin conexión»; ni acuerdos ni datos personales). Aprobada por el usuario. Fecha legal y `CONSENT_VERSION` sin cambios.
+- Verificado: tsc, eslint, `next build` (`/manifest.webmanifest` estático); `next start` local: manifest, `sw.js` (cabeceras), `offline.html` e íconos sin redirección, etiquetas en el `<head>`; Edge headless: el worker se activa y controla la página, la caché solo tiene `/offline.html`, sin conexión una navegación muestra la página en español y oscuro y en inglés y claro, al volver la conexión carga la página real, las redirecciones (`/es/spaces` → login) siguen bien y el color de la barra sigue al tema elegido; `bubblewrap doctor` OK y `twa-manifest.json` válido.
+
 ## 2026-12-28 — Modo oscuro y foto de Google
 
 - Ideas 8 y 9 (foto de Google). Decisiones del usuario: botón sol/luna arriba + selector en Perfil, guardado en el dispositivo; la foto se **copia** (no se enlaza) y se ve en todos lados (en el PDF sigue el animalito).

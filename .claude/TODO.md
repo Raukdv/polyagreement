@@ -72,14 +72,14 @@ Lo nuevo en lo que vamos a trabajar. Redacción aclarada; el orden no es priorid
 5. [x] **Revisión guiada del espacio** («Repaso de acuerdos») — hecho y desplegado 2026-12-26 (`a0f49a9`); migración verificada y línea de la Privacidad publicada. Falta prueba del usuario con dos cuentas.
 6. [x] **Descargar mis datos** (hecho 2026-12-26, ver PROGRESS; sin commit): JSON desde el Perfil con lo que escribió la persona, sin datos de otras. Privacidad aprobada. Falta: probar en producción la descarga con una cuenta real.
 7. [ ] **App instalable (PWA)**: manifest, íconos, pantalla completa; primer paso hacia la APK.
-8. [ ] **Modo oscuro**: claro / oscuro / según el sistema, con la paleta arcoíris legible.
-9. [ ] **Foto de perfil** (pedido del usuario 2026-12-26, para revisar después). Tres opciones, combinables:
-   - ✅ **Avatares de animalitos hechos** (2026-12-26, migración `20270120000000_profile_avatar.sql`; ver PROGRESS). Quedan las otras dos opciones.
+8. [x] **Modo oscuro** (hecho 2026-12-28, ver PROGRESS; sin commit): claro / oscuro / según el sistema, botón arriba y selector en Perfil, paleta arcoíris invertida.
+9. [ ] **Foto de perfil** (pedido del usuario 2026-12-26). Tres opciones, combinables; quedan las fotos subidas:
+   - ✅ **Avatares de animalitos hechos** (2026-12-26, migración `20270120000000_profile_avatar.sql`; ver PROGRESS).
    - **Íconos predefinidos: animalitos** (pedido del usuario 2026-12-26), con el mismo esquema de dibujo que el ícono de la app: cuadrado redondeado con fondo pastel de la paleta arcoíris y el dibujo en línea negra estilo Lucide (el ícono de la app es el `handshake` de Lucide, trazo 2, puntas redondeadas). Lucide instalado trae 13 animales: gato, perro, pájaro, pez, conejo, ardilla, tortuga, caracol, rata, insecto, gusano, camarón, panda (+ pájaro de origami). Combinados con 7 tonos de la paleta. Sin almacenamiento ni cambios en la Privacidad; se guarda solo la clave elegida (por ejemplo `cat:teal`) en el perfil (migración pequeña).
-   - **Foto de Google**: ya llega en los datos de la cuenta (`picture`), pero hoy la Privacidad dice que «la app no la muestra»; habría que cambiar ese texto y decidir si se copia (evita que el navegador pida la imagen a Google) o se enlaza.
-   - **Subir una foto liviana**: Supabase Storage (gratis hasta 1 GB); reducirla en el navegador a 256×256 WebP (unos 15–30 KB) antes de subir; bucket con RLS; borrarla al eliminar la cuenta; agregarla a la Privacidad.
+   - ✅ **Foto de Google** (hecho 2026-12-28, ver PROGRESS; sin commit): copia pequeña en el bucket `avatars`. Migración aplicada y verificada; Privacidad aprobada. Falta: probar con su cuenta de Google.
+   - **Subir una foto liviana** (pendiente; el bucket `avatars`, sus políticas y `photo_path` ya sirven): Supabase Storage (gratis hasta 1 GB); reducirla en el navegador a 256×256 WebP (unos 15–30 KB) antes de subir; bucket con RLS; borrarla al eliminar la cuenta; agregarla a la Privacidad.
    - Dónde se vería: perfil, miembros, confirmaciones, notas, resumen del repaso.
-10. [x] **Revisión de los tours y la Guía** (hecho 2026-12-26, ver PROGRESS; sin commit): pasos nuevos y reescritos, tutoriales de Repaso y Palabras de seguridad, «Novedades en esta sección» para quien ya vio una versión anterior (`TOUR_REVISIONS`), y Guía al día. Al agregar pasos en el futuro: sumarlos a `TOUR_REVISIONS` con una clave nueva (mover la actual a `previous`). Probar en producción con una cuenta que ya vio los tutoriales: Espacio y Categoría muestran solo las novedades una vez.
+10. [x] **Revisión de los tours y la Guía** (hecho 2026-12-26, ver PROGRESS; sin commit): pasos nuevos y reescritos, tutoriales de Repaso y Palabras de seguridad, «Novedades en esta sección» para quien ya vio una versión anterior (`TOUR_REVISIONS`), y Guía al día. Al agregar pasos en el futuro: sumar una revisión al final de la lista de esa sección en `TOUR_REVISIONS`, con una clave nueva. Probar en producción con una cuenta que ya vio los tutoriales: Espacio y Categoría muestran solo las novedades una vez.
 
 ## Opciones para la siguiente tanda (anotadas 2026-12-23)
 

@@ -2,6 +2,10 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-29 — Licencia del código
+
+- Pedido del usuario: permitir usar y compartir el código, pero no ganar dinero con él. Ninguna Creative Commons ni licencia de «código visible» exige permiso previo, y CC no se recomienda para software; elegida **PolyForm Noncommercial 1.0.0** (texto oficial sin cambios, comparado con el repositorio de PolyForm, más la línea `Required Notice: Copyright (c) 2026 Raúl Díaz (https://github.com/Raukdv/polyagreement)`). Permite uso, cambios y distribución con fines no comerciales (incluidas organizaciones sin fines de lucro, educativas y públicas aunque tengan financiamiento); el uso comercial pide licencia aparte por el correo de contacto. Sección «License» en el README y `license` en `package.json`/`package-lock.json` (SPDX `PolyForm-Noncommercial-1.0.0`). Aprobada por el usuario. Los Términos de la app no cambian.
+
 ## 2026-12-29 — README y ROADMAP al día
 
 - Pedido del usuario, para GitHub. `README.md` (inglés): funciones agrupadas, stack, instalación con las 35 migraciones en una tabla plegable, SMTP y plantillas de correo, secretos de Vault (`site_url`, `resend_api_key`, `email_from`, `push_secret`), Google, tabla de variables de entorno, Android, seguridad y estructura nueva. `ROADMAP.md` (español): fases 0–6 resumidas y fases nuevas 7–13 con todo lo hecho desde el 2026-12-23; avisos push y Google Play marcados en pausa.

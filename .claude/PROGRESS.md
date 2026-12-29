@@ -2,6 +2,17 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-28 — Subir una foto propia
+
+- Idea 9 (última opción de la foto de perfil). Decisiones del usuario: editor para ajustar antes de guardar (mover y acercar); frase corta en «Uso aceptable» de los Términos.
+- **Sin migración**: usa el bucket `avatars`, sus políticas (carpeta propia, máximo 2 archivos) y `profiles.photo_path` de la foto de Google.
+- `PhotoUpload` (`src/components/profile/photo-upload.tsx`): elige un archivo (JPEG, PNG, WebP, HEIC/HEIF o AVIF si el navegador lo abre; máximo 20 MB), lo decodifica con la rotación de la foto aplicada (`createImageBitmap` con `imageOrientation: "from-image"`, o `<img>` si falla) y lo reduce a 1024 px de lado corto. En un diálogo: vista cuadrada de 240 px que se arrastra (puntero, `touch-none`), rueda, flechas y teclas + y − para acercar, y un control de zoom (1× a 4×) que acerca alrededor del centro; la imagen siempre cubre el cuadrado. La vista previa y la foto guardada usan el mismo cálculo. Guarda 256×256 WebP (calidad 0,85, o 0,7 si pasa de 200 KB) o JPEG sobre blanco si el navegador no codifica WebP. El archivo original y sus metadatos (ubicación, cámara) no salen del dispositivo.
+- La acción `uploadPhoto` se llama directo (no con `useActionState`) y el toast sale de `sonner` en el cliente: la tarjeta del avatar se vuelve a montar al cambiar la foto (key) y el resultado se perdería.
+- Servidor: `uploadPhoto` en `actions/profile.ts` (primero la sesión, luego `readUploadedPhoto`: tamaño 1 B a 200 KB y tipo real por los primeros bytes; SVG u otros archivos con etiqueta de imagen se rechazan). `storePhoto` en `photo-storage.ts` reúne el guardado que antes estaba en `copyGooglePhoto` (borra restos, sube con nombre nuevo, actualiza `photo_path`, borra la anterior; si falla la actualización borra la nueva). `PHOTO_MAX_BYTES` y `PHOTO_SIZE` en `photos.ts`.
+- Perfil: el bloque «Foto de Google» pasa a «Tu foto» y se ve siempre: «Subir una foto» / «Subir otra foto», «Usar mi foto de Google» si la cuenta tiene una, y «Quitar la foto». Texto del paso `profileAvatar` del tutorial actualizado (es/en).
+- Privacidad (es/en): avatar «una foto que subas o tu foto de Google»; párrafo nuevo sobre la foto subida (recorte en el navegador, sin archivo original ni metadatos, Supabase, enlace difícil de adivinar, quitarla cuando quieras); proveedores: «si usas una foto de perfil». Términos (es/en), «Uso aceptable»: no subir como foto de perfil imágenes de otras personas sin su permiso o con contenido sexual o violento. Textos aprobados por el usuario. Fecha legal y `CONSENT_VERSION` sin cambios.
+- Verificado: tsc, eslint (sin avisos nuevos), `next build`; 19 pruebas unitarias (`readUploadedPhoto`: WebP/JPEG/PNG, SVG con etiqueta WebP, vacío, tamaño límite; `storePhoto` con cliente simulado: orden borrar restos → subir → actualizar → borrar anterior, y fallos de lectura, listado, subida y actualización sin dejar cambios); Edge headless con vista previa temporal (borrada): diálogo, arrastre, zoom con el control, flechas, foto con EXIF de rotación 6 se ve derecha, modo oscuro, y lo enviado es WebP 256×256 sin EXIF (petición interceptada, sin llegar al servidor); tarjeta del Perfil en 390 y 1280 px.
+
 ## 2026-12-28 — PWA y preparación de la app Android
 
 - Idea 7 y app móvil. Decisiones del usuario: TWA (Bubblewrap), APK directo por ahora, página «Sin conexión», compilar en esta PC; package `app.polyagreement` (no `com.lngeneralservices…`, para no ligar la app a LN).

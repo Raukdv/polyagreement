@@ -185,3 +185,9 @@ android/                   TWA configuration (generated project not committed)
 guides/                    project conventions
 .claude/                   project memory: context, progress, todo, notes
 ```
+
+## License
+
+[PolyForm Noncommercial 1.0.0](LICENSE): you may use, change and share this code for any noncommercial purpose,
+keeping the `Required Notice` line. Commercial use (for example selling it, charging for access, showing ads or
+offering it as a paid service) needs a separate license from the author: write to polyagreement.contacto@gmail.com.

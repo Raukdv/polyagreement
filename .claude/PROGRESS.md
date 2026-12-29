@@ -2,6 +2,10 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-29 — README y ROADMAP al día
+
+- Pedido del usuario, para GitHub. `README.md` (inglés): funciones agrupadas, stack, instalación con las 35 migraciones en una tabla plegable, SMTP y plantillas de correo, secretos de Vault (`site_url`, `resend_api_key`, `email_from`, `push_secret`), Google, tabla de variables de entorno, Android, seguridad y estructura nueva. `ROADMAP.md` (español): fases 0–6 resumidas y fases nuevas 7–13 con todo lo hecho desde el 2026-12-23; avisos push y Google Play marcados en pausa.
+
 ## 2026-12-28 — Avisos push
 
 - Decisiones del usuario: el aviso dice solo de qué se trata (sin nombres de personas, espacios ni acuerdos, porque se ve con la pantalla bloqueada); se envían todos los avisos nuevos de la campana (un aviso agrupado que solo sube el contador no vuelve a enviarse); tarjeta en Perfil + sugerencia descartable en la campana; APK 1.0.1 con delegación de notificaciones.
@@ -14,6 +18,7 @@ Entradas más recientes arriba.
 - Privacidad (es/en): datos del dispositivo (dirección de envío y claves; solo el tipo de aviso; se desactiva en Perfil o al cerrar sesión; se borra si el servicio dice que ya no existe), usos, proveedor «servicio de avisos del navegador o del teléfono» (recibe cada aviso cifrado, sin poder leerlo) y plazos (se borra con la cuenta). Aprobada por el usuario. Fecha legal y `CONSENT_VERSION` sin cambios.
 - Variables: `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `PUSH_WEBHOOK_SECRET` (`.env.example`); en Vault, `push_secret` con el mismo valor que `PUSH_WEBHOOK_SECRET`. Dependencias: `web-push`, `@types/web-push`.
 - Verificado: tsc, eslint (sin avisos nuevos), `next build`; Postgres local con todas las migraciones (sin secreto no llama; una llamada por sentencia; solo personas con dispositivos; sin nombres; un aviso agrupado no reenvía; prueba con detalle nulo; RLS; formatos; anon no guarda ni lee; secreto incorrecto o nulo → 0; tope de 10; un pg_net que falla no rompe `notify`; borrado en cascada); 21 pruebas unitarias (esquema, textos, destinos, conteos y olvido); punta a punta en local con claves desechables, servicio de avisos falso (https) y Supabase falso: 401/400/405, aviso descifrado con `http_ece` correcto y sin nombres, cabeceras TTL/Urgency/aes128gcm/VAPID, `forget` solo con el dispositivo 410; Edge headless con vista previa temporal (borrada): tarjeta y sugerencia con permiso «default», «granted» y «denied», es/en, claro y oscuro. Migración aplicada por el usuario y verificada en solo lectura: columnas, restricciones, índices, RLS con 2 políticas, `authenticated` solo SELECT/DELETE, las 3 funciones security definer con `search_path=""` y cuerpo idéntico al archivo, `forget` para anon y authenticated, `save` solo authenticated, la del trigger para nadie; trigger AFTER INSERT por sentencia con `new_notifications`; `site_url` de Vault = producción; `push_secret` todavía no existe; 0 filas; por la API anónima: tabla y `save_push_subscription` → 42501.
+- Desplegado (`1fc4c84`): variables en Vercel antes del build (la ruta responde 401 y no 503), `push_secret` creado por el usuario e igual a `PUSH_WEBHOOK_SECRET` (comprobado sin mostrarlo: 400 con cuerpo vacío y comparación booleana en SQL). Proyecto Android regenerado (`bubblewrap update`: versionCode 2, `POST_NOTIFICATIONS`, `DelegationService` con `SMALL_ICON`), APK 1.0.1 compilada e instalada por el usuario. Su teléfono no tiene Chrome: la app abre como pestaña de Firefox (sin TWA) y la suscripción guardada es la de Firefox (servicio de Mozilla). Sin prueba real de entrega todavía: **en pausa** por decisión del usuario (2026-12-29).
 
 ## 2026-12-28 — Subir una foto propia
 

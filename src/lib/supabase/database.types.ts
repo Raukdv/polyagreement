@@ -1073,6 +1073,34 @@ export type Database = {
         }
         Relationships: []
       }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       reminder_email_batches: {
         Row: {
           created_at: string
@@ -1592,6 +1620,8 @@ export type Database = {
         Returns: string
       }
       avatars_file_count: { Args: Record<PropertyKey, never>; Returns: number }
+      forget_push_endpoints: { Args: { p_endpoints: string[]; p_secret: string }; Returns: number }
+      save_push_subscription: { Args: { p_auth: string; p_endpoint: string; p_p256dh: string }; Returns: undefined }
       close_space_round: { Args: { p_round_id: string }; Returns: undefined }
       confirm_agreement: { Args: { p_agreement_id: string }; Returns: boolean }
       create_space_invite_link: { Args: { p_space_id: string }; Returns: Json }

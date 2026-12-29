@@ -26,6 +26,7 @@ export const en: LegalContent = {
           "Your account: first name, last name, email, language, the avatar you choose (one of the app's animal icons or, if you choose it, a photo you upload or your Google photo) and the date you accepted these texts. Your password is kept by our sign-in provider, encrypted so that nobody can read it.",
           "If you sign in with Google: Google sends us your name, your email and your profile photo. We use the name and email to create your account. The photo is only used if you choose “Use my Google photo” in Profile: we then keep a small copy in Supabase storage, under a hard-to-guess link that the app only shows to the people in your spaces. You can remove it whenever you want, and it is deleted.",
           "If you upload a photo in Profile: your browser crops it and shrinks it to a small square (256 × 256 pixels) before sending it, so we never receive the original file or its embedded data (such as location or camera). We keep that square in Supabase storage, under a hard-to-guess link that the app only shows to the people in your spaces. You can change or remove it whenever you want, and it is deleted.",
+          "If you turn on notices on a device: the delivery address your browser creates for that device and its encryption keys. They are used only to deliver your notices. Each notice only says what it's about (for example, “Someone proposes a change to an agreement”), with no names of people, spaces or agreements, because it can be seen on a locked screen. You can turn them off in Profile; they are also turned off on that device when you sign out. If the notice service tells us a device no longer exists, we delete its data.",
           "What you write: spaces, agreements, notes (shared or private), values, bonds between people, links between agreements, safe words, change proposals and votes, agreement check-in answers and comments, reminders and invitations (including the invited person's email).",
           "External people: the name or alias, the note and the bond you record for people who do not use the app.",
           "Technical data: the necessary cookies (session and language), our providers' technical logs (for example, IP address and browser, for security and to keep the service running) and cookieless usage statistics (pages visited, approximate country and device type, without identifying you; we strip invitation codes and identifiers from the addresses).",
@@ -43,7 +44,7 @@ export const en: LegalContent = {
         id: "uses",
         title: "What we use it for",
         items: [
-          "To make the app work: your account, your spaces and agreements, notifications and the emails the app needs to send (confirming your account, resetting your password, changing your email and the reminders you turn on). This is needed to provide the service.",
+          "To make the app work: your account, your spaces and agreements, notifications (in the app and, if you turn them on, on your device) and the emails the app needs to send (confirming your account, resetting your password, changing your email and the reminders you turn on). This is needed to provide the service.",
           "To keep any intimate or health information you write: with your explicit consent.",
           "For the AI features (reviewing agreements, comparing values and preparing a conversation): only when someone in the space uses them. See “AI features” below.",
           "To keep the app secure and learn which pages are used, with aggregate statistics: our legitimate interest in the service working well.",
@@ -57,7 +58,7 @@ export const en: LegalContent = {
         title: "Who else sees your data",
         items: [
           "The people in your spaces, according to each agreement's visibility. Only you see your private notes. External people see nothing: they do not use the app.",
-          "Our providers, only as far as needed to provide the service: Supabase (database, sign-in and, if you use a profile photo, storage of its copy), Vercel (hosting and cookieless statistics), Resend (sending email), Groq (AI features, only when used) and Google (if you choose to sign in with Google).",
+          "Our providers, only as far as needed to provide the service: Supabase (database, sign-in and, if you use a profile photo, storage of its copy), Vercel (hosting and cookieless statistics), Resend (sending email), Groq (AI features, only when used), Google (if you choose to sign in with Google) and the notice service of your browser or phone (for example, Google's, Apple's, Microsoft's or Mozilla's), if you turn on notices: it receives each notice encrypted, without being able to read it, and delivers it to your device.",
           "The person responsible, when the database needs maintenance or to solve a problem you ask about. He does not read your content outside those cases.",
           "Authorities, only if the law requires it.",
         ],
@@ -80,7 +81,7 @@ export const en: LegalContent = {
         id: "retention",
         title: "How long we keep it",
         items: [
-          "As long as you have your account. If you delete it from Profile, it is removed from the database right away, together with what you wrote and the copy of your photo, if you used it.",
+          "As long as you have your account. If you delete it from Profile, it is removed from the database right away, together with what you wrote, the copy of your photo, if you used it, and the devices where you turned on notices.",
           "Notifications delete themselves: read ones after 30 days and the rest after 90. AI results are deleted after 90 days.",
           "Invitations expire after 7 days.",
           "Providers may keep backups or technical logs for a limited time, under their own policies.",

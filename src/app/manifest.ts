@@ -18,6 +18,8 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      // White on transparent: the small icon of notifications (Android status bar).
+      { src: "/icons/badge-96.png", sizes: "96x96", type: "image/png", purpose: "monochrome" },
     ],
   };
 }

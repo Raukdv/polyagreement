@@ -1388,6 +1388,63 @@ export const es = {
     invitationsOne: "Tienes 1 invitación a un espacio",
     invitationsMany: "Tienes {count} invitaciones a espacios",
   },
+  push: {
+    title: "PolyAgreement",
+    // Shown on the lock screen: only the kind of notice, never names.
+    types: {
+      space_added: "Te agregaron a un espacio",
+      agreement_added: "Te agregaron a un acuerdo",
+      base_added: "Hay un principio nuevo en uno de tus espacios",
+      note_added: "Hay una nota nueva en uno de tus acuerdos",
+      negotiation_requested: "Te proponen un cambio en un acuerdo",
+      negotiation_accepted: "Se aceptó un cambio en un acuerdo",
+      negotiation_rejected: "Se rechazó una propuesta de cambio",
+      reminder: "Recordatorio: es momento de revisar acuerdos",
+      bond_updated: "Se actualizó un vínculo en uno de tus espacios",
+      agreement_linked: "Enlazaron uno de tus acuerdos con otro",
+      participant_added: "Se sumó alguien a uno de tus acuerdos",
+      participant_left: "Alguien se salió de uno de tus acuerdos",
+      participant_removed: "Te quitaron de un acuerdo",
+      agreement_updated: "Se editó uno de tus acuerdos",
+      agreement_deleted: "Se borró uno de tus acuerdos",
+      note_deleted: "Se borró una de tus notas",
+      externals_changed: "Cambió a quién afecta uno de tus acuerdos",
+      values_changed: "Cambiaron los valores de uno de tus acuerdos",
+      negotiation_withdrawn: "Se retiró una propuesta de cambio",
+      invitation_accepted: "Aceptaron una invitación a uno de tus espacios",
+      invitation_declined: "Rechazaron una invitación a uno de tus espacios",
+      agreement_accepted: "Un acuerdo quedó aceptado por todas las personas",
+      space_transferred: "Ahora gestionas un espacio",
+      review_set: "Pusieron fecha de revisión a un acuerdo",
+      review_cleared: "Quitaron la fecha de revisión de un acuerdo",
+      review_due: "Llegó la fecha de revisión de un acuerdo",
+      round_started: "Empezó un repaso de acuerdos en uno de tus espacios",
+      round_closed: "Terminó un repaso: ya está el resumen",
+      safe_word_added: "Hay una palabra de seguridad nueva en uno de tus espacios",
+    },
+    trial: {
+      review_set: "Un acuerdo quedó como de prueba",
+      review_due: "Terminó la prueba de un acuerdo",
+    },
+    device: {
+      title: "Avisos en este dispositivo",
+      hint: "Te avisamos aquí cuando pase algo en tus espacios, aunque no tengas PolyAgreement abierto. Los avisos solo dicen de qué se trata (por ejemplo, «Te proponen un cambio en un acuerdo»), sin nombres de personas, espacios ni acuerdos.",
+      on: "Activados en este dispositivo.",
+      off: "Desactivados en este dispositivo.",
+      enable: "Activar avisos",
+      disable: "Desactivar",
+      enabled: "Listo: vas a recibir avisos en este dispositivo.",
+      disabled: "Desactivaste los avisos en este dispositivo.",
+      denied: "Bloqueaste los avisos de PolyAgreement. Para activarlos, permítelos en la configuración del navegador o de la app y vuelve aquí.",
+      unsupported: "Este navegador no permite avisos. En iPhone o iPad, agrega PolyAgreement a la pantalla de inicio (Compartir → Agregar a inicio) y ábrelo desde ahí.",
+      failed: "No pudimos cambiar los avisos. Vuelve a intentarlo.",
+    },
+    prompt: {
+      text: "Recibe avisos en este dispositivo cuando pase algo en tus espacios.",
+      enable: "Activar",
+      dismiss: "Ahora no",
+    },
+  },
   tours: {
     ui: {
       replay: "Ver el tutorial de esta sección",
@@ -1442,7 +1499,7 @@ export const es = {
         },
         headerBell: {
           title: "Avisos",
-          text: "La campana te avisa de propuestas, cambios, invitaciones y respuestas en tus espacios.",
+          text: "La campana te avisa de propuestas, cambios, invitaciones y respuestas en tus espacios. Desde ella o desde Perfil puedes recibir los avisos también en este dispositivo.",
         },
       },
       spaceNew: {
@@ -1707,6 +1764,10 @@ export const es = {
         profileForm: {
           title: "Nombre e idioma",
           text: "Tu nombre es lo que ven las personas de tus espacios. El idioma es el de la aplicación y el de los correos.",
+        },
+        profilePush: {
+          title: "Avisos",
+          text: "Activa los avisos en este dispositivo para enterarte cuando pase algo en tus espacios. Solo dicen de qué se trata, sin nombres.",
         },
         profileEmail: {
           title: "Correo",

@@ -646,6 +646,7 @@ export const TOUR_REVISIONS: Partial<Record<TourId, readonly TourRevision[]>> = 
   profile: [
     { key: "profileTwo", steps: ["profileAvatar", "profilePassword", "profileDelete"] },
     { key: "profileThree", steps: ["profileData"] },
+    { key: "profileFour", steps: ["profilePush"] },
   ],
 };
 

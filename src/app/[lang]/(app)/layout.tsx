@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Brand } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { LogoutForm } from "@/components/logout-form";
 import { NotificationsBell } from "@/components/notifications-bell";
 import { PersonAvatar } from "@/components/person-avatar";
 import { GuideLink } from "@/components/public-header";
@@ -13,7 +14,6 @@ import { TourButton, TourHydrator, TourProvider } from "@/components/tours/tour-
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { logout } from "@/lib/actions/auth";
 import { consentPath } from "@/lib/consent";
 import { getMyProfile, getNeedsConsent, getNotifications, getTourState } from "@/lib/dal";
 import { displayName } from "@/lib/types";
@@ -69,14 +69,13 @@ async function TourState({ lang }: { lang: Locale }) {
 
 async function NotificationsMenu({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const feed = await getNotifications(lang);
-  return <NotificationsBell lang={lang} copy={dict.notifications} initial={feed} />;
+  return <NotificationsBell lang={lang} copy={dict.notifications} pushCopy={dict.push} initial={feed} />;
 }
 
 async function UserMenu({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const profile = await getMyProfile(lang);
   return (
-    <form action={logout} className="flex items-center gap-2">
-      <input type="hidden" name="lang" value={lang} />
+    <LogoutForm lang={lang} className="flex items-center gap-2">
       <Link
         href={`/${lang}/profile`}
         title={dict.profile.link}
@@ -88,6 +87,6 @@ async function UserMenu({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       <SubmitButton variant="ghost" size="icon-sm" aria-label={dict.auth.logout} title={dict.auth.logout}>
         <LogOut aria-hidden />
       </SubmitButton>
-    </form>
+    </LogoutForm>
   );
 }

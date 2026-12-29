@@ -35,6 +35,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
+import { PushPrompt, usePushSync } from "@/components/push/push-prompt";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -138,15 +139,16 @@ function timeAgo(lang: Locale, iso: string, now: number): string {
   return rtf.format(0, "minute");
 }
 
-type Props = { lang: Locale; copy: Copy; initial: NotificationFeed };
+type Props = { lang: Locale; copy: Copy; pushCopy: Dictionary["push"]; initial: NotificationFeed };
 
 /**
  * Bell with unread count. Server-rendered first, then refreshed every
  * minute while the tab is visible, when the tab regains focus and when the
  * list is opened. Notifications are created by the database, never here.
  */
-export function NotificationsBell({ lang, copy, initial }: Props) {
+export function NotificationsBell({ lang, copy, pushCopy, initial }: Props) {
   const router = useRouter();
+  usePushSync(lang);
   const [feed, setFeed] = useState(initial);
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState<number | null>(null);
@@ -241,6 +243,8 @@ export function NotificationsBell({ lang, copy, initial }: Props) {
             </button>
           )}
         </div>
+
+        <PushPrompt lang={lang} copy={pushCopy} />
 
         {feed.invitations > 0 && (
           <div className="border-b p-1">

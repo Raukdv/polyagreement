@@ -26,6 +26,7 @@ export const es: LegalContent = {
           "Tu cuenta: nombre, apellido, correo, idioma, el avatar que elijas (uno de los animalitos de la app o, si lo eliges, una foto que subas o tu foto de Google) y la fecha en que aceptaste estos textos. La contraseña la guarda nuestro proveedor de inicio de sesión cifrada de forma que nadie puede leerla.",
           "Si entras con Google: Google nos envía tu nombre, tu correo y tu foto de perfil. Usamos el nombre y el correo para crear tu cuenta. La foto solo se usa si eliges «Usar mi foto de Google» en Perfil: entonces guardamos una copia pequeña en el almacenamiento de Supabase, con un enlace difícil de adivinar que la app solo muestra a las personas de tus espacios. Puedes quitarla cuando quieras y se borra.",
           "Si subes una foto en Perfil: tu navegador la recorta y la reduce a un cuadrado pequeño (256 × 256 píxeles) antes de enviarla, así que no recibimos el archivo original ni sus datos internos (como la ubicación o la cámara). Guardamos ese cuadrado en el almacenamiento de Supabase, con un enlace difícil de adivinar que la app solo muestra a las personas de tus espacios. Puedes cambiarla o quitarla cuando quieras y se borra.",
+          "Si activas los avisos en un dispositivo: la dirección de envío que tu navegador crea para ese dispositivo y sus claves de cifrado. Solo sirven para hacerte llegar los avisos. Cada aviso dice solo de qué se trata (por ejemplo, «Te proponen un cambio en un acuerdo»), sin nombres de personas, espacios ni acuerdos, porque puede verse con la pantalla bloqueada. Puedes desactivarlos en Perfil; también se desactivan en ese dispositivo al cerrar sesión. Si el servicio de avisos nos indica que un dispositivo ya no existe, borramos sus datos.",
           "Lo que escribes: espacios, acuerdos, notas (compartidas o privadas), valores, vínculos entre personas, enlaces entre acuerdos, palabras de seguridad, propuestas de cambio y votos, respuestas y comentarios de los repasos de acuerdos, recordatorios e invitaciones (incluido el correo de la persona invitada).",
           "Personas externas: el nombre o alias, la nota y el vínculo que anotes de personas que no usan la app.",
           "Datos técnicos: las cookies necesarias (sesión e idioma), los registros técnicos de nuestros proveedores (por ejemplo, dirección IP y navegador, para seguridad y para que el servicio funcione) y estadísticas de uso sin cookies (páginas visitadas, país aproximado y tipo de dispositivo, sin identificarte; quitamos de las direcciones los códigos de invitación y los identificadores).",
@@ -43,7 +44,7 @@ export const es: LegalContent = {
         id: "usos",
         title: "Para qué los usamos",
         items: [
-          "Para que la app funcione: tu cuenta, tus espacios y acuerdos, los avisos y los correos que la app necesita enviar (confirmar tu cuenta, recuperar la contraseña, cambiar el correo y los recordatorios que actives). Es necesario para darte el servicio.",
+          "Para que la app funcione: tu cuenta, tus espacios y acuerdos, los avisos (en la app y, si los activas, en tu dispositivo) y los correos que la app necesita enviar (confirmar tu cuenta, recuperar la contraseña, cambiar el correo y los recordatorios que actives). Es necesario para darte el servicio.",
           "Para guardar los datos íntimos o de salud que escribas: con tu consentimiento explícito.",
           "Para las funciones con IA (revisar los acuerdos, comparar valores y preparar una conversación): solo cuando alguien del espacio las usa. Ver «Funciones con IA» más abajo.",
           "Para mantener la app segura y saber qué páginas se usan, con estadísticas agregadas: es nuestro interés legítimo en que el servicio funcione bien.",
@@ -57,7 +58,7 @@ export const es: LegalContent = {
         title: "Quién más ve tus datos",
         items: [
           "Las personas de tus espacios, según la visibilidad de cada acuerdo. Tus notas privadas solo las ves tú. Las personas externas no ven nada: no usan la app.",
-          "Nuestros proveedores, solo en la medida necesaria para prestar el servicio: Supabase (base de datos, inicio de sesión y, si usas una foto de perfil, el almacenamiento de su copia), Vercel (alojamiento y estadísticas sin cookies), Resend (envío de correos), Groq (funciones con IA, solo cuando se usan) y Google (si eliges entrar con Google).",
+          "Nuestros proveedores, solo en la medida necesaria para prestar el servicio: Supabase (base de datos, inicio de sesión y, si usas una foto de perfil, el almacenamiento de su copia), Vercel (alojamiento y estadísticas sin cookies), Resend (envío de correos), Groq (funciones con IA, solo cuando se usan), Google (si eliges entrar con Google) y el servicio de avisos de tu navegador o de tu teléfono (por ejemplo, el de Google, Apple, Microsoft o Mozilla), si activas los avisos: recibe cada aviso cifrado, sin poder leerlo, y lo entrega a tu dispositivo.",
           "El responsable, cuando haga falta mantener la base de datos o resolver un problema que pidas. No lee tu contenido fuera de esos casos.",
           "Las autoridades, solo si la ley lo exige.",
         ],
@@ -80,7 +81,7 @@ export const es: LegalContent = {
         id: "plazos",
         title: "Cuánto tiempo los guardamos",
         items: [
-          "Mientras tengas tu cuenta. Si la eliminas desde Perfil, se borra en ese momento de la base de datos, junto con lo que escribiste y la copia de tu foto, si la usabas.",
+          "Mientras tengas tu cuenta. Si la eliminas desde Perfil, se borra en ese momento de la base de datos, junto con lo que escribiste, la copia de tu foto, si la usabas, y los dispositivos en los que activaste avisos.",
           "Los avisos se borran solos: los leídos a los 30 días y los demás a los 90. Los resultados de las funciones con IA se borran a los 90 días.",
           "Las invitaciones vencen a los 7 días.",
           "Los proveedores pueden conservar copias de seguridad o registros técnicos por un tiempo limitado, según sus propias políticas.",

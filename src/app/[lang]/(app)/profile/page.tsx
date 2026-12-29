@@ -11,6 +11,7 @@ import { SectionTour } from "@/components/tours/tour-provider";
 import { ToursSettings } from "@/components/profile/tours-settings";
 import { DataExport } from "@/components/profile/data-export";
 import { DeleteAccount } from "@/components/profile/delete-account";
+import { PushSettings } from "@/components/push/push-settings";
 
 export default async function ProfilePage() {
   const { lang, dict } = await getI18n();
@@ -51,6 +52,9 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           profile={profile}
           copy={{ profile: dict.profile, auth: dict.auth, common: dict.common }}
         />
+      </div>
+      <div data-tour="profilePush">
+        <PushSettings lang={lang} copy={dict.push.device} />
       </div>
       <div data-tour="profileEmail">
         <EmailForm

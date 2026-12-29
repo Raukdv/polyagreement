@@ -1388,6 +1388,63 @@ export const en: Dictionary = {
     invitationsOne: "You have 1 invitation to a space",
     invitationsMany: "You have {count} invitations to spaces",
   },
+  push: {
+    title: "PolyAgreement",
+    // Shown on the lock screen: only the kind of notice, never names.
+    types: {
+      space_added: "You were added to a space",
+      agreement_added: "You were added to an agreement",
+      base_added: "There's a new principle in one of your spaces",
+      note_added: "There's a new note on one of your agreements",
+      negotiation_requested: "Someone proposes a change to an agreement",
+      negotiation_accepted: "A change to an agreement was accepted",
+      negotiation_rejected: "A proposed change was rejected",
+      reminder: "Reminder: it's time to review agreements",
+      bond_updated: "A bond was updated in one of your spaces",
+      agreement_linked: "One of your agreements was linked to another",
+      participant_added: "Someone joined one of your agreements",
+      participant_left: "Someone left one of your agreements",
+      participant_removed: "You were removed from an agreement",
+      agreement_updated: "One of your agreements was edited",
+      agreement_deleted: "One of your agreements was deleted",
+      note_deleted: "One of your notes was deleted",
+      externals_changed: "Who one of your agreements affects has changed",
+      values_changed: "The values of one of your agreements changed",
+      negotiation_withdrawn: "A proposed change was withdrawn",
+      invitation_accepted: "Someone accepted an invitation to one of your spaces",
+      invitation_declined: "Someone declined an invitation to one of your spaces",
+      agreement_accepted: "An agreement was accepted by everyone",
+      space_transferred: "You now manage a space",
+      review_set: "An agreement got a review date",
+      review_cleared: "An agreement's review date was removed",
+      review_due: "An agreement's review date has arrived",
+      round_started: "A review of agreements started in one of your spaces",
+      round_closed: "A review ended: the summary is ready",
+      safe_word_added: "There's a new safe word in one of your spaces",
+    },
+    trial: {
+      review_set: "An agreement is now on trial",
+      review_due: "An agreement's trial has ended",
+    },
+    device: {
+      title: "Notices on this device",
+      hint: "We let you know here when something happens in your spaces, even when PolyAgreement isn't open. Notices only say what it's about (for example, “Someone proposes a change to an agreement”), with no names of people, spaces or agreements.",
+      on: "On for this device.",
+      off: "Off for this device.",
+      enable: "Turn on notices",
+      disable: "Turn off",
+      enabled: "Done: you'll get notices on this device.",
+      disabled: "You turned off notices on this device.",
+      denied: "You blocked PolyAgreement's notices. To turn them on, allow them in your browser or app settings and come back here.",
+      unsupported: "This browser doesn't support notices. On iPhone or iPad, add PolyAgreement to your Home Screen (Share → Add to Home Screen) and open it from there.",
+      failed: "We couldn't change notices. Please try again.",
+    },
+    prompt: {
+      text: "Get notices on this device when something happens in your spaces.",
+      enable: "Turn on",
+      dismiss: "Not now",
+    },
+  },
   tours: {
     ui: {
       replay: "Show this section's tutorial",
@@ -1442,7 +1499,7 @@ export const en: Dictionary = {
         },
         headerBell: {
           title: "Notifications",
-          text: "The bell tells you about proposals, changes, invitations and answers in your spaces.",
+          text: "The bell tells you about proposals, changes, invitations and answers in your spaces. From here or from Profile you can also get them on this device.",
         },
       },
       spaceNew: {
@@ -1707,6 +1764,10 @@ export const en: Dictionary = {
         profileForm: {
           title: "Name and language",
           text: "Your name is what people in your spaces see. The language is used in the app and in emails.",
+        },
+        profilePush: {
+          title: "Notices",
+          text: "Turn on notices on this device to know when something happens in your spaces. They only say what it's about, with no names.",
         },
         profileEmail: {
           title: "Email",

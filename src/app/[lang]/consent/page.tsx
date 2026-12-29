@@ -7,7 +7,7 @@ import { PublicHeader } from "@/components/public-header";
 import { SubmitButton } from "@/components/submit-button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getI18n } from "@/i18n/server";
-import { logout } from "@/lib/actions/auth";
+import { LogoutForm } from "@/components/logout-form";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { dict } = await getI18n();
@@ -55,10 +55,9 @@ export default async function ConsentPage() {
             </h2>
             <p className="text-sm text-muted-foreground">{legal.declineHint}</p>
           </div>
-          <form action={logout}>
-            <input type="hidden" name="lang" value={lang} />
+          <LogoutForm lang={lang}>
             <SubmitButton variant="outline">{dict.auth.logout}</SubmitButton>
-          </form>
+          </LogoutForm>
           <DeleteAccount lang={lang} copy={dict.profile.deleteAccount} cancelLabel={dict.common.cancel} />
         </section>
       </main>

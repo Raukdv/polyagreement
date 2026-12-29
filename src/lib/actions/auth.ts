@@ -102,6 +102,11 @@ export async function signup(_prev: ActionState, formData: FormData): Promise<Ac
 export async function logout(formData: FormData): Promise<void> {
   const { lang } = dictFor(formData);
   const supabase = await createClient();
+  // This device's notices stop with the session (LogoutForm unsubscribed it).
+  const endpoint = str(formData, "push_endpoint");
+  if (/^https:\/\/\S+$/.test(endpoint) && endpoint.length <= 1024) {
+    await supabase.from("push_subscriptions").delete().eq("endpoint", endpoint);
+  }
   await supabase.auth.signOut();
   redirect(`/${lang}/login`);
 }

@@ -23,8 +23,9 @@ export const es: LegalContent = {
         id: "datos",
         title: "Qué datos guardamos",
         items: [
-          "Tu cuenta: nombre, apellido, correo, idioma, el avatar que elijas (uno de los animalitos de la app o, si lo eliges, tu foto de Google) y la fecha en que aceptaste estos textos. La contraseña la guarda nuestro proveedor de inicio de sesión cifrada de forma que nadie puede leerla.",
+          "Tu cuenta: nombre, apellido, correo, idioma, el avatar que elijas (uno de los animalitos de la app o, si lo eliges, una foto que subas o tu foto de Google) y la fecha en que aceptaste estos textos. La contraseña la guarda nuestro proveedor de inicio de sesión cifrada de forma que nadie puede leerla.",
           "Si entras con Google: Google nos envía tu nombre, tu correo y tu foto de perfil. Usamos el nombre y el correo para crear tu cuenta. La foto solo se usa si eliges «Usar mi foto de Google» en Perfil: entonces guardamos una copia pequeña en el almacenamiento de Supabase, con un enlace difícil de adivinar que la app solo muestra a las personas de tus espacios. Puedes quitarla cuando quieras y se borra.",
+          "Si subes una foto en Perfil: tu navegador la recorta y la reduce a un cuadrado pequeño (256 × 256 píxeles) antes de enviarla, así que no recibimos el archivo original ni sus datos internos (como la ubicación o la cámara). Guardamos ese cuadrado en el almacenamiento de Supabase, con un enlace difícil de adivinar que la app solo muestra a las personas de tus espacios. Puedes cambiarla o quitarla cuando quieras y se borra.",
           "Lo que escribes: espacios, acuerdos, notas (compartidas o privadas), valores, vínculos entre personas, enlaces entre acuerdos, palabras de seguridad, propuestas de cambio y votos, respuestas y comentarios de los repasos de acuerdos, recordatorios e invitaciones (incluido el correo de la persona invitada).",
           "Personas externas: el nombre o alias, la nota y el vínculo que anotes de personas que no usan la app.",
           "Datos técnicos: las cookies necesarias (sesión e idioma), los registros técnicos de nuestros proveedores (por ejemplo, dirección IP y navegador, para seguridad y para que el servicio funcione) y estadísticas de uso sin cookies (páginas visitadas, país aproximado y tipo de dispositivo, sin identificarte; quitamos de las direcciones los códigos de invitación y los identificadores).",
@@ -56,7 +57,7 @@ export const es: LegalContent = {
         title: "Quién más ve tus datos",
         items: [
           "Las personas de tus espacios, según la visibilidad de cada acuerdo. Tus notas privadas solo las ves tú. Las personas externas no ven nada: no usan la app.",
-          "Nuestros proveedores, solo en la medida necesaria para prestar el servicio: Supabase (base de datos, inicio de sesión y, si usas tu foto de Google, el almacenamiento de su copia), Vercel (alojamiento y estadísticas sin cookies), Resend (envío de correos), Groq (funciones con IA, solo cuando se usan) y Google (si eliges entrar con Google).",
+          "Nuestros proveedores, solo en la medida necesaria para prestar el servicio: Supabase (base de datos, inicio de sesión y, si usas una foto de perfil, el almacenamiento de su copia), Vercel (alojamiento y estadísticas sin cookies), Resend (envío de correos), Groq (funciones con IA, solo cuando se usan) y Google (si eliges entrar con Google).",
           "El responsable, cuando haga falta mantener la base de datos o resolver un problema que pidas. No lee tu contenido fuera de esos casos.",
           "Las autoridades, solo si la ley lo exige.",
         ],
@@ -192,7 +193,7 @@ export const es: LegalContent = {
         id: "uso",
         title: "Uso aceptable",
         paragraphs: [
-          "No uses PolyAgreement para acosar, amenazar, presionar o controlar a nadie, para publicar contenido ilegal, para intentar ver datos de otras personas ni para dañar o sobrecargar el servicio. Un acuerdo nunca obliga a nadie: si alguien cambia de opinión, se vuelve a hablar.",
+          "No uses PolyAgreement para acosar, amenazar, presionar o controlar a nadie, para publicar contenido ilegal, para subir como foto de perfil imágenes de otras personas sin su permiso o con contenido sexual o violento, para intentar ver datos de otras personas ni para dañar o sobrecargar el servicio. Un acuerdo nunca obliga a nadie: si alguien cambia de opinión, se vuelve a hablar.",
         ],
       },
       {

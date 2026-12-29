@@ -42,6 +42,7 @@ async function Profile({ lang, dict }: { lang: Locale; dict: Dictionary }) {
           photo={profile.photo_path ?? null}
           googlePhoto={profile.google_photo}
           copy={dict.avatar}
+          cancelLabel={dict.common.cancel}
         />
       </div>
       <div data-tour="profileForm">

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { AVATAR_TILE, AvatarTile } from "@/components/person-avatar";
+import { PhotoUpload } from "@/components/profile/photo-upload";
 import { SubmitButton } from "@/components/submit-button";
 import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
@@ -22,13 +23,14 @@ type Props = {
   /** The account has a Google photo the app can copy. */
   googlePhoto: boolean;
   copy: Dictionary["avatar"];
+  cancelLabel: string;
 };
 
 const OPTION =
   "peer-checked:ring-2 peer-checked:ring-primary peer-checked:ring-offset-2 peer-checked:ring-offset-card peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50";
 
-/** Profile: their Google photo, or an animal and a tone; or back to the automatic avatar. */
-export function AvatarPicker({ lang, userId, avatar, photo, googlePhoto, copy }: Props) {
+/** Profile: a photo (uploaded or from Google), or an animal and a tone; or back to the automatic avatar. */
+export function AvatarPicker({ lang, userId, avatar, photo, googlePhoto, copy, cancelLabel }: Props) {
   const saved = personLook(userId, avatar);
   const [look, setLook] = useState<AvatarLook>(saved);
   const [state, action] = useActionState(updateAvatar, initialActionState);
@@ -46,7 +48,7 @@ export function AvatarPicker({ lang, userId, avatar, photo, googlePhoto, copy }:
         </div>
       </div>
 
-      {(googlePhoto || photo) && <GooglePhoto lang={lang} active={photo !== null} canCopy={googlePhoto} copy={copy.photo} />}
+      <PhotoOptions lang={lang} active={photo !== null} canCopy={googlePhoto} copy={copy.photo} cancelLabel={cancelLabel} />
 
       <form action={action} className="flex flex-col gap-4">
         <input type="hidden" name="lang" value={lang} />
@@ -117,17 +119,19 @@ export function AvatarPicker({ lang, userId, avatar, photo, googlePhoto, copy }:
   );
 }
 
-/** "Use my Google photo" / update it / remove it (back to the animal). */
-function GooglePhoto({
+/** "Upload a photo", "Use my Google photo" / update it, and remove it (back to the animal). */
+function PhotoOptions({
   lang,
   active,
   canCopy,
   copy,
+  cancelLabel,
 }: {
   lang: Locale;
   active: boolean;
   canCopy: boolean;
   copy: Dictionary["avatar"]["photo"];
+  cancelLabel: string;
 }) {
   const [copyState, copyAction] = useActionState(copyGooglePhoto, initialActionState);
   const [removeState, removeAction] = useActionState(removePhoto, initialActionState);
@@ -138,9 +142,12 @@ function GooglePhoto({
     <div className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-4">
       <div>
         <h3 className="text-sm font-medium">{copy.title}</h3>
-        <p className="text-xs text-muted-foreground">{active ? copy.activeNote : copy.hint}</p>
+        <p className="text-xs text-muted-foreground">
+          {active ? copy.activeNote : canCopy ? `${copy.hint} ${copy.googleHint}` : copy.hint}
+        </p>
       </div>
       <div className="flex flex-wrap gap-2">
+        <PhotoUpload lang={lang} active={active} copy={copy} cancelLabel={cancelLabel} />
         {canCopy && (
           <form action={copyAction}>
             <input type="hidden" name="lang" value={lang} />

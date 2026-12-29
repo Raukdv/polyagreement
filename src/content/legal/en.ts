@@ -23,8 +23,9 @@ export const en: LegalContent = {
         id: "data",
         title: "What data we keep",
         items: [
-          "Your account: first name, last name, email, language, the avatar you choose (one of the app's animal icons or, if you choose it, your Google photo) and the date you accepted these texts. Your password is kept by our sign-in provider, encrypted so that nobody can read it.",
+          "Your account: first name, last name, email, language, the avatar you choose (one of the app's animal icons or, if you choose it, a photo you upload or your Google photo) and the date you accepted these texts. Your password is kept by our sign-in provider, encrypted so that nobody can read it.",
           "If you sign in with Google: Google sends us your name, your email and your profile photo. We use the name and email to create your account. The photo is only used if you choose “Use my Google photo” in Profile: we then keep a small copy in Supabase storage, under a hard-to-guess link that the app only shows to the people in your spaces. You can remove it whenever you want, and it is deleted.",
+          "If you upload a photo in Profile: your browser crops it and shrinks it to a small square (256 × 256 pixels) before sending it, so we never receive the original file or its embedded data (such as location or camera). We keep that square in Supabase storage, under a hard-to-guess link that the app only shows to the people in your spaces. You can change or remove it whenever you want, and it is deleted.",
           "What you write: spaces, agreements, notes (shared or private), values, bonds between people, links between agreements, safe words, change proposals and votes, agreement check-in answers and comments, reminders and invitations (including the invited person's email).",
           "External people: the name or alias, the note and the bond you record for people who do not use the app.",
           "Technical data: the necessary cookies (session and language), our providers' technical logs (for example, IP address and browser, for security and to keep the service running) and cookieless usage statistics (pages visited, approximate country and device type, without identifying you; we strip invitation codes and identifiers from the addresses).",
@@ -56,7 +57,7 @@ export const en: LegalContent = {
         title: "Who else sees your data",
         items: [
           "The people in your spaces, according to each agreement's visibility. Only you see your private notes. External people see nothing: they do not use the app.",
-          "Our providers, only as far as needed to provide the service: Supabase (database, sign-in and, if you use your Google photo, storage of its copy), Vercel (hosting and cookieless statistics), Resend (sending email), Groq (AI features, only when used) and Google (if you choose to sign in with Google).",
+          "Our providers, only as far as needed to provide the service: Supabase (database, sign-in and, if you use a profile photo, storage of its copy), Vercel (hosting and cookieless statistics), Resend (sending email), Groq (AI features, only when used) and Google (if you choose to sign in with Google).",
           "The person responsible, when the database needs maintenance or to solve a problem you ask about. He does not read your content outside those cases.",
           "Authorities, only if the law requires it.",
         ],
@@ -192,7 +193,7 @@ export const en: LegalContent = {
         id: "use",
         title: "Acceptable use",
         paragraphs: [
-          "Do not use PolyAgreement to harass, threaten, pressure or control anyone, to post illegal content, to try to see other people's data or to damage or overload the service. An agreement never binds anyone: if someone changes their mind, you talk again.",
+          "Do not use PolyAgreement to harass, threaten, pressure or control anyone, to post illegal content, to upload as a profile photo images of other people without their permission or with sexual or violent content, to try to see other people's data or to damage or overload the service. An agreement never binds anyone: if someone changes their mind, you talk again.",
         ],
       },
       {

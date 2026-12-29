@@ -7,8 +7,7 @@ import { locales } from "@/i18n/config";
 import { logAuthError } from "@/lib/auth/log-error";
 import { avatarKey, parseAvatar } from "@/lib/avatars";
 import { getHasPassword, hasRecentGoogleLogin, requireUser } from "@/lib/dal";
-import { downloadPhoto, googlePhotoSource, newPhotoPath, removePhotos } from "@/lib/photo-storage";
-import { PHOTO_BUCKET } from "@/lib/photos";
+import { downloadPhoto, googlePhotoSource, readUploadedPhoto, removePhotos, storePhoto } from "@/lib/photo-storage";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/types";
 import { dictFor, fail, getOrigin, ok, str } from "./shared";
@@ -86,38 +85,28 @@ export async function copyGooglePhoto(_prev: ActionState, formData: FormData): P
   if (!source) return fail(copy.unavailable);
   const image = await downloadPhoto(source);
   if (!image) return fail(copy.unavailable);
-
-  const { data: profile, error: readError } = await supabase
-    .from("profiles")
-    .select("photo_path")
-    .eq("id", userId)
-    .single();
-  if (readError) return fail(dict.errors.generic);
-  const previous = profile.photo_path;
-
-  // Leftovers of an interrupted change would block the upload (2 files at most).
-  if (!(await removePhotos(supabase, userId, previous))) return fail(dict.errors.generic);
-
-  const path = newPhotoPath(userId, image.ext);
-  const bucket = supabase.storage.from(PHOTO_BUCKET);
-  const { error: uploadError } = await bucket.upload(path, image.bytes, {
-    contentType: image.type,
-    // The name never changes content: a new photo gets a new name.
-    cacheControl: "31536000",
-    upsert: false,
-  });
-  if (uploadError) return fail(dict.errors.generic);
-
-  const { error } = await supabase.from("profiles").update({ photo_path: path }).eq("id", userId);
-  if (error) {
-    await bucket.remove([path]);
-    return fail(dict.errors.generic);
-  }
-  // Best effort: a leftover is cleaned up on the next change or when the account goes.
-  if (previous) await bucket.remove([previous]);
+  if (!(await storePhoto(supabase, userId, image))) return fail(dict.errors.generic);
 
   refresh();
   return ok(copy.saved);
+}
+
+/**
+ * Saves a photo the person picked. The browser already cropped it to a
+ * small square (see PhotoUpload); here only its size and real type are
+ * checked, as for the Google photo.
+ */
+export async function uploadPhoto(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const { lang, dict } = dictFor(formData);
+  const copy = dict.avatar.photo;
+  const { supabase, userId } = await requireUser(lang);
+
+  const image = await readUploadedPhoto(formData.get("photo"));
+  if (!image) return fail(copy.invalid);
+  if (!(await storePhoto(supabase, userId, image))) return fail(dict.errors.generic);
+
+  refresh();
+  return ok(copy.uploaded);
 }
 
 /** Back to the animal: deletes the copy of the photo. */

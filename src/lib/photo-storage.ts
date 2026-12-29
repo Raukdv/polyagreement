@@ -1,14 +1,12 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
-import { PHOTO_BUCKET } from "@/lib/photos";
+import { PHOTO_BUCKET, PHOTO_MAX_BYTES } from "@/lib/photos";
 import type { createClient } from "@/lib/supabase/server";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
 /** Google serves profile photos only from these hosts. */
 const GOOGLE_PHOTO_HOST = /^lh[3-6]\.googleusercontent\.com$/;
-/** Same limit as the bucket (bytes). */
-const MAX_BYTES = 200 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 8000;
 
 /**
@@ -35,8 +33,10 @@ export function googlePhotoSource(user: User): string | null {
   return url.toString();
 }
 
+export type StoredImage = { bytes: Uint8Array; type: string; ext: "jpg" | "png" | "webp" };
+
 /** Image type from the first bytes, so only real JPEG, PNG or WebP files are stored. */
-function sniff(bytes: Uint8Array): { type: string; ext: "jpg" | "png" | "webp" } | null {
+export function imageKind(bytes: Uint8Array): Omit<StoredImage, "bytes"> | null {
   const at = (i: number) => bytes[i];
   if (at(0) === 0xff && at(1) === 0xd8 && at(2) === 0xff) return { type: "image/jpeg", ext: "jpg" };
   if ([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((b, i) => at(i) === b)) {
@@ -56,7 +56,7 @@ export async function downloadPhoto(url: string) {
     return null;
   }
   if (!response.ok || !response.body) return null;
-  if (Number(response.headers.get("content-length") ?? 0) > MAX_BYTES) return null;
+  if (Number(response.headers.get("content-length") ?? 0) > PHOTO_MAX_BYTES) return null;
 
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -66,7 +66,7 @@ export async function downloadPhoto(url: string) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > MAX_BYTES) {
+      if (size > PHOTO_MAX_BYTES) {
         await reader.cancel();
         return null;
       }
@@ -81,13 +81,57 @@ export async function downloadPhoto(url: string) {
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  const kind = sniff(bytes);
+  const kind = imageKind(bytes);
+  return kind ? { bytes, ...kind } : null;
+}
+
+/** Checks an uploaded file: size and real image type. Null if it is not one we keep. */
+export async function readUploadedPhoto(file: FormDataEntryValue | null): Promise<StoredImage | null> {
+  if (!(file instanceof File) || file.size === 0 || file.size > PHOTO_MAX_BYTES) return null;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const kind = imageKind(bytes);
   return kind ? { bytes, ...kind } : null;
 }
 
 /** A new random name in the person's folder. */
 export function newPhotoPath(userId: string, ext: string): string {
   return `${userId}/${crypto.randomUUID().replaceAll("-", "")}.${ext}`;
+}
+
+/**
+ * Saves `image` as the person's photo under a new name and deletes the
+ * previous one. Returns false if anything failed (nothing changes then).
+ */
+export async function storePhoto(supabase: Client, userId: string, image: StoredImage): Promise<boolean> {
+  const { data: profile, error: readError } = await supabase
+    .from("profiles")
+    .select("photo_path")
+    .eq("id", userId)
+    .single();
+  if (readError) return false;
+  const previous = profile.photo_path;
+
+  // Leftovers of an interrupted change would block the upload (2 files at most).
+  if (!(await removePhotos(supabase, userId, previous))) return false;
+
+  const path = newPhotoPath(userId, image.ext);
+  const bucket = supabase.storage.from(PHOTO_BUCKET);
+  const { error: uploadError } = await bucket.upload(path, image.bytes, {
+    contentType: image.type,
+    // The name never changes content: a new photo gets a new name.
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (uploadError) return false;
+
+  const { error } = await supabase.from("profiles").update({ photo_path: path }).eq("id", userId);
+  if (error) {
+    await bucket.remove([path]);
+    return false;
+  }
+  // Best effort: a leftover is cleaned up on the next change or when the account goes.
+  if (previous) await bucket.remove([previous]);
+  return true;
 }
 
 /**

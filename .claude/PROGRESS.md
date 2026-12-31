@@ -9,9 +9,9 @@ Entradas más recientes arriba.
 - Los chips de valor y de persona externa ahora son de cliente (`src/components/agreements/filter-chip.tsx`) y conservan la búsqueda al cambiar de chip; van debajo de la barra. `?focus=` sigue igual.
 - Tutorial de categoría: paso nuevo `categorySearch` (revisión `categoryThree`, quien ya vio el tutorial ve solo lo nuevo).
 - **Vista de revisión con IA** (pedido del usuario): cada sugerencia se clasifica en pendiente, «Ya aplicadas» (el texto actual ya es el propuesto, también si se corrigió a mano o con «Corregir este acuerdo») o «Desactualizadas» (su acuerdo se borró o cambió después de la revisión: texto distinto del revisado o, sin corrección directa, `updated_at` posterior). Las dos últimas van plegadas al final. Filtros en la URL (`?category=<slug>&mine=1`): por categoría con contadores y «Solo mis acuerdos»; también filtran los enlaces sugeridos. Botón «Revisar de nuevo» junto a «Hubo cambios…». Si hay acuerdos que no entran en una revisión por el límite de texto, una lista plegable los muestra. Correcciones largas (más de 140 caracteres o con saltos de línea) se ven en dos líneas: «Antes» y «Después». Tutorial: paso `reviewFilters` (revisión `reviewThree`).
-- El aviso «Qué se envía» de la revisión decía «títulos, detalles y categorías»; desde que existe «Qué necesito y cómo» también se envía (la política de privacidad ya lo decía). Texto corregido en es/en (pendiente de aprobación del usuario).
+- El aviso «Qué se envía» de la revisión decía «títulos, detalles y categorías»; desde que existe «Qué necesito y cómo» también se envía (la política de privacidad ya lo decía). Texto corregido en es/en (aprobado por el usuario).
 - «Qué necesito y cómo» ya va a la revisión como contexto; las correcciones directas siguen siendo solo de título y detalle.
-- Verificado: `tsc`, `eslint` (sin avisos nuevos) y `next build`. Falta la prueba del usuario en el navegador.
+- Verificado: `tsc`, `eslint` (sin avisos nuevos) y `next build`; desplegado en Vercel (`1baa7e5`, `15ba0a0`). Probado por el usuario en producción: todo funciona.
 
 ## 2026-12-29 — Licencia del código
 

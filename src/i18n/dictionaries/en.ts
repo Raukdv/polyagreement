@@ -455,6 +455,7 @@ export const en: Dictionary = {
   },
   search: {
     label: "Search this space",
+    categoryLabel: "Search this category",
     placeholder: "Search titles, details and notes",
     person: "Person",
     personAll: "Everyone",
@@ -473,6 +474,7 @@ export const en: Dictionary = {
     clear: "Clear",
     inNote: "In a note",
     inNeeds: "In what I need and how",
+    inDetails: "In the details",
   },
   pending: {
     title: "Waiting for you",
@@ -1236,12 +1238,26 @@ export const en: Dictionary = {
     noneLeft: "You used your {total} reviews of the last 24 h.",
     privacyTitle: "What is sent",
     privacy:
-      "Only the titles, details and categories of the agreements are sent to Groq, an external AI provider. Never names, emails or notes. Groq does not train on this data and does not keep it by default. Only you see the result.",
+      "Only the titles, details, “What I need and how” and categories of the agreements are sent to Groq, an external AI provider. Never names, emails or notes. Groq does not train on this data and does not keep it by default. Only you see the result.",
     disclaimer: "AI can be wrong: take the suggestions as ideas, not decisions.",
     lastReview: "Last review: {date}",
     changed: "There were changes since the last review.",
     upToDate: "Up to date with the current agreements.",
     partial: "{reviewed} of {total} agreements were reviewed (text limit per review).",
+    leftOut: "{count} agreements do not fit in a review because of the text limit",
+    leftOutOne: "1 agreement does not fit in a review because of the text limit",
+    leftOutHint: "With today's agreements, these are left out of the review:",
+    filterLabel: "Filter suggestions",
+    filterAll: "All",
+    filterMine: "Only my agreements",
+    filterEmpty: "No pending suggestion matches the filter.",
+    noneOpen: "No pending suggestions left.",
+    appliedSection: "Already applied",
+    outdatedSection: "Out of date",
+    outdatedHint: "Their agreements changed or were deleted after the review. Review again to get up-to-date suggestions.",
+    removedNote: "One of these agreements no longer exists.",
+    before: "Before",
+    after: "After",
     summary: "Summary",
     clean: "No problems found.",
     neverRun: "You have not reviewed this space yet.",
@@ -1563,6 +1579,10 @@ export const en: Dictionary = {
           title: "What this category is",
           text: "Press (i) to see what it means and an example. In Negotiables, the link to Negotiated is here too.",
         },
+        categorySearch: {
+          title: "Search the category",
+          text: "Find an agreement by its words (also in details, “What I need and how” and notes), by person and, outside Principles, by status. The ones that do not match are hidden until you clear the search.",
+        },
         categoryFilters: {
           title: "Filter",
           text: "Show only the agreements with a given value, or the ones that affect an external person.",
@@ -1726,6 +1746,10 @@ export const en: Dictionary = {
         reviewResults: {
           title: "Results",
           text: "Suggestions grouped by type. On some you can press “Fix this agreement” and then “Apply”. Under “Suggested links”, the AI proposes connections between agreements: “Link” or “Dismiss”.",
+        },
+        reviewFilters: {
+          title: "Filter suggestions",
+          text: "Show only the ones of a category or of your agreements. The ones you already applied and the ones left out of date because the agreement changed are kept folded at the end.",
         },
       },
       templates: {

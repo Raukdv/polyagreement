@@ -7,17 +7,16 @@ import { PeopleSummary } from "@/components/people/people-summary";
 import { SafeWordsCard } from "@/components/safe-words/safe-words-card";
 import { ReminderPanel } from "@/components/spaces/reminder-panel";
 import { SpaceHeader } from "@/components/spaces/space-header";
-import { SpaceSearch, type SearchItem, type SearchOption } from "@/components/spaces/space-search";
+import { SpaceSearch } from "@/components/spaces/space-search";
 import { SpaceTools } from "@/components/spaces/space-tools";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { getSession, getSpace, getMyReminder, getNegotiationLog, getSpaceRounds } from "@/lib/dal";
+import { toSearchItem, type SearchItem, type SearchOption } from "@/lib/search";
 import {
   AGREEMENT_CATEGORIES,
-  agreementParties,
-  agreementStatus,
   displayName,
   roundParties,
   type AgreementCategory,
@@ -167,23 +166,7 @@ async function SpaceDetail({
 
 /** What the space search needs: only what the viewer can already read (RLS). */
 function searchData(space: SpaceDetail, userId: string, dict: Dictionary) {
-  const items: SearchItem[] = space.agreements.map((a) => {
-    const status = agreementStatus(a);
-    const parties = agreementParties(a);
-    return {
-      id: a.id,
-      category: a.category,
-      title: a.title,
-      description: a.description,
-      needs: a.needs,
-      notes: a.notes.map((n) => n.body),
-      people: [...parties.map((id) => `m:${id}`), ...a.externalIds.map((id) => `x:${id}`)],
-      status,
-      needsMe: status === "proposed" && parties.includes(userId) && !a.confirmedBy.includes(userId),
-      reviewDue: a.reviewPending,
-      values: a.valueTags.map((t) => (t.catalog_key ? `c:${t.catalog_key}` : `t:${t.custom_tag_id}`)),
-    };
-  });
+  const items: SearchItem[] = space.agreements.map((a) => toSearchItem(a, userId));
 
   const byLabel = (a: SearchOption, b: SearchOption) => a.label.localeCompare(b.label);
   const members: SearchOption[] = space.members

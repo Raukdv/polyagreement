@@ -12,7 +12,9 @@ import { AgreementLinks } from "@/components/agreements/agreement-links";
 import { AgreementParticipants } from "@/components/agreements/agreement-participants";
 import { AgreementReview } from "@/components/agreements/agreement-review";
 import { AgreementStatus } from "@/components/agreements/agreement-status";
+import { useCategoryMatch } from "@/components/agreements/category-search";
 import { ConfirmAction } from "@/components/confirm-action";
+import { Highlight } from "@/components/spaces/search-highlight";
 import { PrincipleValues } from "@/components/values/principle-values";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -112,6 +114,8 @@ export function AgreementItem({
   const [historyOpen, setHistoryOpen] = useState(false);
   const [talkOpen, setTalkOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  // The category search hides the cards that do not match (they keep their state).
+  const search = useCategoryMatch(agreement.id);
   const isAuthor = agreement.author_id === currentUserId;
   const isParticipant = agreement.participants.some((p) => p.user_id === currentUserId);
   const wholeSpace = agreement.visibility === "space";
@@ -141,6 +145,7 @@ export function AgreementItem({
     <li
       id={`agreement-${agreement.id}`}
       data-tour="agreement"
+      hidden={search.hidden}
       className={cn(
         "scroll-mt-24 rounded-2xl border border-l-4 bg-card p-4 shadow-sm transition-shadow target:ring-3 target:ring-ring/50",
         focused && "ring-3 ring-ring/50",
@@ -152,7 +157,15 @@ export function AgreementItem({
       ) : (
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <h3 className="font-medium text-pretty break-words">{agreement.title}</h3>
+            {search.match && (
+              <p className="mb-1.5 text-xs break-words text-muted-foreground">
+                <span className="font-medium">{search.match.label}: </span>
+                <Highlight text={search.match.text} query={search.query} />
+              </p>
+            )}
+            <h3 className="font-medium text-pretty break-words">
+              <Highlight text={agreement.title} query={search.match ? "" : search.query} />
+            </h3>
             {description && (
               <p className="mt-1.5 max-w-prose text-sm leading-relaxed whitespace-pre-line text-muted-foreground break-words">
                 {description.text}

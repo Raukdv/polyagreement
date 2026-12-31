@@ -6,6 +6,8 @@ import { Suspense } from "react";
 import { NewAgreementForm } from "@/components/agreements/agreement-form";
 import { AgreementItem } from "@/components/agreements/agreement-item";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
+import { CategorySearch } from "@/components/agreements/category-search";
+import { FilterChip } from "@/components/agreements/filter-chip";
 import { valueLabel } from "@/components/values/value-meta";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
@@ -13,11 +15,13 @@ import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
 import { buildConversationInput, isReviewConfigured } from "@/lib/ai/review";
 import { getMyConversationPreps, getSession, getSpace } from "@/lib/dal";
+import { toSearchItem, type SearchOption } from "@/lib/search";
 import {
   AGREEMENT_CATEGORIES,
   categoryFromSlug,
   categorySlug,
   conversationMode,
+  displayName,
   valueKeyOf,
   type Agreement,
 } from "@/lib/types";
@@ -115,6 +119,14 @@ async function CategoryView({
     common: dict.common,
   };
   const spaceHref = `/${lang}/spaces/${space.id}`;
+  const categoryHref = `${spaceHref}/${slug}`;
+  // Category search: over the agreements listed (after the chips), in the browser.
+  const searchItems = agreements.map((a) => toSearchItem(a, userId));
+  const inUse = new Set(searchItems.flatMap((item) => item.people));
+  const searchMembers: SearchOption[] = space.members
+    .filter((m) => inUse.has(`m:${m.user_id}`))
+    .map((m) => ({ value: `m:${m.user_id}`, label: displayName(m.profile) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 
   return (
     <>
@@ -192,79 +204,101 @@ async function CategoryView({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-label={copy.label} className="flex flex-col gap-3">
-          {externalsInUse.length > 0 && (
-            <nav data-tour="categoryFilters" aria-label={dict.externals.filterLabel} className="flex flex-wrap items-center gap-1.5">
-              <UserRound className="size-4 text-muted-foreground" aria-hidden />
-              <span className="sr-only">{dict.externals.filterLabel}</span>
-              <FilterChip href={`${spaceHref}/${slug}`} active={!activeExternal}>
-                {dict.externals.filterAll}
-              </FilterChip>
-              {externalsInUse.map(({ person, count }) => (
-                <FilterChip
-                  key={person.id}
-                  href={`${spaceHref}/${slug}?external=${encodeURIComponent(person.id)}`}
-                  active={activeExternal?.id === person.id}
-                >
-                  {person.name}
-                  <span className="opacity-70">{count}</span>
-                </FilterChip>
-              ))}
-            </nav>
-          )}
-          {values.length > 0 && (
-            <nav data-tour="categoryFilters" aria-label={dict.values.filterLabel} className="flex flex-wrap items-center gap-1.5">
-              <Sparkles className="size-4 text-muted-foreground" aria-hidden />
-              <span className="sr-only">{dict.values.filterLabel}</span>
-              <FilterChip href={`${spaceHref}/${slug}`} active={!activeValue}>
-                {dict.values.filterAll}
-              </FilterChip>
-              {values.map((v) => (
-                <FilterChip
-                  key={v.key}
-                  href={`${spaceHref}/${slug}?value=${encodeURIComponent(v.key)}`}
-                  active={activeValue?.key === v.key}
-                >
-                  {valueLabel(v.tag, space.valueTags, dict.values)}
-                  <span className="opacity-70">{v.count}</span>
-                </FilterChip>
-              ))}
-            </nav>
-          )}
-          {agreements.length === 0 ? (
+          {inCategory.length === 0 ? (
             <p className="rounded-2xl border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
-              {activeValue
-                ? dict.values.filterEmpty
-                : activeExternal
-                  ? dict.externals.filterEmpty
-                  : dict.agreements.empty}
+              {dict.agreements.empty}
             </p>
           ) : (
-            <ul className="flex flex-col gap-3">
-              {ordered.map((agreement) => {
-                const isAuthor = agreement.author_id === userId;
-                return (
-                  <AgreementItem
-                    key={agreement.id}
-                    lang={lang}
-                    agreement={agreement}
-                    accent={meta.accent}
-                    focused={agreement === focused}
-                    canEdit={isAuthor}
-                    canDelete={isAuthor || (isOwner && agreement.visibility === "space")}
-                    members={space.members}
-                    customTags={space.valueTags}
-                    externals={space.externals}
-                    allAgreements={space.agreements}
-                    links={space.links}
-                    safeWords={space.safeWords}
-                    currentUserId={userId}
-                    isOwner={isOwner}
-                    conversation={conversations.get(agreement.id) ?? null}
-                    copy={itemCopy}
-                  />
-                );
-              })}
-            </ul>
+            <CategorySearch
+              items={searchItems}
+              members={searchMembers}
+              showStatus={category !== "base"}
+              copy={dict.search}
+              statusLabels={dict.history.status}
+              filters={
+                <>
+                  {externalsInUse.length > 0 && (
+                    <nav data-tour="categoryFilters" aria-label={dict.externals.filterLabel} className="flex flex-wrap items-center gap-1.5">
+                      <UserRound className="size-4 text-muted-foreground" aria-hidden />
+                      <span className="sr-only">{dict.externals.filterLabel}</span>
+                      <FilterChip base={categoryHref} param="external" value={null} active={!activeExternal}>
+                        {dict.externals.filterAll}
+                      </FilterChip>
+                      {externalsInUse.map(({ person, count }) => (
+                        <FilterChip
+                          key={person.id}
+                          base={categoryHref}
+                          param="external"
+                          value={person.id}
+                          active={activeExternal?.id === person.id}
+                        >
+                          {person.name}
+                          <span className="opacity-70">{count}</span>
+                        </FilterChip>
+                      ))}
+                    </nav>
+                  )}
+                  {values.length > 0 && (
+                    <nav data-tour="categoryFilters" aria-label={dict.values.filterLabel} className="flex flex-wrap items-center gap-1.5">
+                      <Sparkles className="size-4 text-muted-foreground" aria-hidden />
+                      <span className="sr-only">{dict.values.filterLabel}</span>
+                      <FilterChip base={categoryHref} param="value" value={null} active={!activeValue}>
+                        {dict.values.filterAll}
+                      </FilterChip>
+                      {values.map((v) => (
+                        <FilterChip
+                          key={v.key}
+                          base={categoryHref}
+                          param="value"
+                          value={v.key}
+                          active={activeValue?.key === v.key}
+                        >
+                          {valueLabel(v.tag, space.valueTags, dict.values)}
+                          <span className="opacity-70">{v.count}</span>
+                        </FilterChip>
+                      ))}
+                    </nav>
+                  )}
+                </>
+              }
+            >
+              {agreements.length === 0 ? (
+                <p className="rounded-2xl border border-dashed bg-card px-4 py-10 text-center text-sm text-muted-foreground">
+                  {activeValue
+                    ? dict.values.filterEmpty
+                    : activeExternal
+                      ? dict.externals.filterEmpty
+                      : dict.agreements.empty}
+                </p>
+              ) : (
+                <ul className="flex flex-col gap-3">
+                  {ordered.map((agreement) => {
+                    const isAuthor = agreement.author_id === userId;
+                    return (
+                      <AgreementItem
+                        key={agreement.id}
+                        lang={lang}
+                        agreement={agreement}
+                        accent={meta.accent}
+                        focused={agreement === focused}
+                        canEdit={isAuthor}
+                        canDelete={isAuthor || (isOwner && agreement.visibility === "space")}
+                        members={space.members}
+                        customTags={space.valueTags}
+                        externals={space.externals}
+                        allAgreements={space.agreements}
+                        links={space.links}
+                        safeWords={space.safeWords}
+                        currentUserId={userId}
+                        isOwner={isOwner}
+                        conversation={conversations.get(agreement.id) ?? null}
+                        copy={itemCopy}
+                      />
+                    );
+                  })}
+                </ul>
+              )}
+            </CategorySearch>
           )}
         </section>
 
@@ -308,24 +342,6 @@ function valuesInUse(principles: Agreement[]) {
     }
   }
   return [...byKey.values()].sort((a, b) => b.count - a.count);
-}
-
-function FilterChip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      scroll={false}
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition",
-        active
-          ? "border-transparent bg-rb-blue-100 font-medium text-rb-blue-800"
-          : "bg-card text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {children}
-    </Link>
-  );
 }
 
 function CategorySkeleton() {

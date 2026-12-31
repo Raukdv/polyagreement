@@ -454,6 +454,7 @@ export const es = {
   },
   search: {
     label: "Buscar en este espacio",
+    categoryLabel: "Buscar en esta categoría",
     placeholder: "Buscar en títulos, detalles y notas",
     person: "Persona",
     personAll: "Todas las personas",
@@ -472,6 +473,7 @@ export const es = {
     clear: "Limpiar",
     inNote: "En una nota",
     inNeeds: "En qué necesito y cómo",
+    inDetails: "En el detalle",
   },
   pending: {
     title: "Pendiente para ti",
@@ -1236,12 +1238,26 @@ export const es = {
     noneLeft: "Ya usaste tus {total} revisiones de las últimas 24 h.",
     privacyTitle: "Qué se envía",
     privacy:
-      "Solo los títulos, detalles y categorías de los acuerdos se envían a Groq, un proveedor externo de IA. Nunca nombres, correos ni notas. Groq no entrena con estos datos y no los guarda por defecto. El resultado solo lo ves tú.",
+      "Solo los títulos, detalles, «Qué necesito y cómo» y categorías de los acuerdos se envían a Groq, un proveedor externo de IA. Nunca nombres, correos ni notas. Groq no entrena con estos datos y no los guarda por defecto. El resultado solo lo ves tú.",
     disclaimer: "La IA puede equivocarse: toma las sugerencias como ideas, no como decisiones.",
     lastReview: "Última revisión: {date}",
     changed: "Hubo cambios desde la última revisión.",
     upToDate: "Al día con los acuerdos actuales.",
     partial: "Se revisaron {reviewed} de {total} acuerdos (límite de texto por revisión).",
+    leftOut: "{count} acuerdos no entran en una revisión por el límite de texto",
+    leftOutOne: "1 acuerdo no entra en una revisión por el límite de texto",
+    leftOutHint: "Con los acuerdos de hoy, estos quedan fuera de la revisión:",
+    filterLabel: "Filtrar sugerencias",
+    filterAll: "Todas",
+    filterMine: "Solo mis acuerdos",
+    filterEmpty: "Ninguna sugerencia pendiente coincide con el filtro.",
+    noneOpen: "No quedan sugerencias pendientes.",
+    appliedSection: "Ya aplicadas",
+    outdatedSection: "Desactualizadas",
+    outdatedHint: "Sus acuerdos cambiaron o se borraron después de la revisión. Revisa de nuevo para tener sugerencias al día.",
+    removedNote: "Uno de estos acuerdos ya no existe.",
+    before: "Antes",
+    after: "Después",
     summary: "Resumen",
     clean: "No se encontraron problemas.",
     neverRun: "Todavía no revisaste este espacio.",
@@ -1563,6 +1579,10 @@ export const es = {
           title: "Qué es esta categoría",
           text: "Presiona (i) para ver qué significa y un ejemplo. En Negociables, aquí está también el enlace a Negociados.",
         },
+        categorySearch: {
+          title: "Buscar en la categoría",
+          text: "Encuentra un acuerdo por sus palabras (también en detalles, «Qué necesito y cómo» y notas), por persona y, fuera de Principios, por estado. Los que no coinciden se ocultan hasta que borras la búsqueda.",
+        },
         categoryFilters: {
           title: "Filtrar",
           text: "Muestra solo los acuerdos de un valor o los que afectan a una persona externa.",
@@ -1726,6 +1746,10 @@ export const es = {
         reviewResults: {
           title: "Resultados",
           text: "Sugerencias agrupadas por tipo. En algunas puedes presionar «Corregir este acuerdo» y luego «Aplicar». En «Enlaces sugeridos», la IA propone relaciones entre acuerdos: «Enlazar» o «Descartar».",
+        },
+        reviewFilters: {
+          title: "Filtrar sugerencias",
+          text: "Muestra solo las de una categoría o las de tus acuerdos. Las que ya aplicaste y las que quedaron viejas porque el acuerdo cambió se guardan plegadas al final.",
         },
       },
       templates: {

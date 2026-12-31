@@ -6,82 +6,26 @@ import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { STATUS_TONES } from "@/components/agreements/agreement-status";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
+import { Highlight } from "@/components/spaces/search-highlight";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
-import { AGREEMENT_CATEGORIES, agreementHref, categorySlug, type AgreementCategory, type AgreementStatus } from "@/lib/types";
+import {
+  SEARCH_PARAMS,
+  STATUS_FILTERS,
+  fold,
+  searchActive,
+  searchItems,
+  statusFromParam,
+  syncSearchParams,
+  type SearchItem,
+  type SearchOption,
+  type StatusFilter,
+} from "@/lib/search";
+import { AGREEMENT_CATEGORIES, agreementHref, categorySlug, type AgreementCategory } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-/** One agreement as the search sees it (built on the server from what the viewer may read). */
-export type SearchItem = {
-  id: string;
-  category: AgreementCategory;
-  title: string;
-  description: string | null;
-  /** "What I need and how" (not on principles). */
-  needs: string | null;
-  /** Bodies of the notes the viewer can read. */
-  notes: string[];
-  /** "m:<userId>" for the author and people involved, "x:<externalId>" for external people. */
-  people: string[];
-  status: AgreementStatus | null;
-  /** Proposed and still waiting for the viewer's "I agree". */
-  needsMe: boolean;
-  /** Its review date arrived and it has not been checked again yet. */
-  reviewDue: boolean;
-  /** "c:<catalogKey>" or "t:<customTagId>" (principles only). */
-  values: string[];
-};
-
-export type SearchOption = { value: string; label: string };
-
 type Copy = Dictionary["search"];
-type StatusFilter = AgreementStatus | "mine" | "due" | "";
-
-const STATUS_FILTERS: Exclude<StatusFilter, "">[] = ["mine", "due", "proposed", "accepted", "review"];
-const PARAMS = { q: "q", person: "person", status: "status", value: "value" } as const;
-
-/** Lower case without accents, so "dialogo" finds "Diálogo". */
-function fold(text: string): string {
-  return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-}
-
-/** Start and end of the first match of `query` (already folded) in `text`, in `text` indices. */
-function findMatch(text: string, query: string): [number, number] | null {
-  // Fold char by char to keep a map back to the original positions.
-  let folded = "";
-  const origin: number[] = [];
-  for (let i = 0; i < text.length; i++) {
-    const part = fold(text[i]);
-    for (let j = 0; j < part.length; j++) origin.push(i);
-    folded += part;
-  }
-  const at = folded.indexOf(query);
-  if (at < 0) return null;
-  return [origin[at], origin[at + query.length - 1] + 1];
-}
-
-function Highlight({ text, query }: { text: string; query: string }) {
-  const match = query ? findMatch(text, query) : null;
-  if (!match) return <>{text}</>;
-  const [start, end] = match;
-  return (
-    <>
-      {text.slice(0, start)}
-      <mark className="rounded-sm bg-rb-yellow-100 px-0.5 text-inherit">{text.slice(start, end)}</mark>
-      {text.slice(end)}
-    </>
-  );
-}
-
-/** A short piece of `text` around the match, with ellipses where it was cut. */
-function snippet(text: string, query: string, room = 50): string {
-  const match = findMatch(text, query);
-  if (!match) return text.slice(0, room * 2);
-  const start = Math.max(0, match[0] - room);
-  const end = Math.min(text.length, match[1] + room);
-  return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
-}
 
 /**
  * Search and filters over every agreement of the space the viewer can read.
@@ -113,56 +57,21 @@ export function SpaceSearch({
   children: ReactNode;
 }) {
   const params = useSearchParams();
-  const [query, setQuery] = useState(() => params.get(PARAMS.q) ?? "");
-  const [person, setPerson] = useState(() => params.get(PARAMS.person) ?? "");
-  const [status, setStatus] = useState<StatusFilter>(() => {
-    const value = params.get(PARAMS.status) ?? "";
-    return (STATUS_FILTERS as string[]).includes(value) ? (value as StatusFilter) : "";
-  });
-  const [value, setValue] = useState(() => params.get(PARAMS.value) ?? "");
+  const [query, setQuery] = useState(() => params.get(SEARCH_PARAMS.q) ?? "");
+  const [person, setPerson] = useState(() => params.get(SEARCH_PARAMS.person) ?? "");
+  const [status, setStatus] = useState<StatusFilter>(() => statusFromParam(params.get(SEARCH_PARAMS.status)));
+  const [value, setValue] = useState(() => params.get(SEARCH_PARAMS.value) ?? "");
   const ids = { query: useId(), person: useId(), status: useId(), value: useId(), results: useId() };
-
-  // Keep the URL in step without a navigation (Next integrates replaceState).
-  function sync(next: Partial<Record<keyof typeof PARAMS, string>>) {
-    const url = new URL(window.location.href);
-    for (const [key, val] of Object.entries(next)) {
-      const name = PARAMS[key as keyof typeof PARAMS];
-      if (val) url.searchParams.set(name, val);
-      else url.searchParams.delete(name);
-    }
-    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-  }
+  const sync = syncSearchParams;
 
   const folded = fold(query.trim());
-  const active = folded !== "" || person !== "" || status !== "" || value !== "";
+  const filters = { query: folded, person, status, value };
+  const active = searchActive(filters);
 
-  const results = useMemo(() => {
-    if (!active) return [];
-    return items
-      .filter((item) => {
-        if (person && !item.people.includes(person)) return false;
-        if (status === "mine") {
-          if (!item.needsMe) return false;
-        } else if (status === "due") {
-          if (!item.reviewDue) return false;
-        } else if (status && item.status !== status) return false;
-        if (value && !item.values.includes(value)) return false;
-        return true;
-      })
-      .map((item) => {
-        if (!folded) return { item, where: "title" as const, text: null };
-        if (fold(item.title).includes(folded)) return { item, where: "title" as const, text: null };
-        if (item.description && fold(item.description).includes(folded)) {
-          return { item, where: "details" as const, text: snippet(item.description, folded) };
-        }
-        if (item.needs && fold(item.needs).includes(folded)) {
-          return { item, where: "needs" as const, text: snippet(item.needs, folded) };
-        }
-        const note = item.notes.find((body) => fold(body).includes(folded));
-        return note ? { item, where: "note" as const, text: snippet(note, folded) } : null;
-      })
-      .filter((hit) => hit !== null);
-  }, [active, items, person, status, value, folded]);
+  const results = useMemo(
+    () => (active ? searchItems(items, { query: folded, person, status, value }) : []),
+    [active, items, person, status, value, folded],
+  );
 
   function clear() {
     setQuery("");

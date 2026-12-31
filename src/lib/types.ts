@@ -641,8 +641,12 @@ export const TOUR_REVISIONS: Partial<Record<TourId, readonly TourRevision[]>> = 
         "categoryNew",
       ],
     },
+    { key: "categoryThree", steps: ["categorySearch"] },
   ],
-  review: [{ key: "reviewTwo", steps: ["reviewResults"] }],
+  review: [
+    { key: "reviewTwo", steps: ["reviewResults"] },
+    { key: "reviewThree", steps: ["reviewFilters"] },
+  ],
   profile: [
     { key: "profileTwo", steps: ["profileAvatar", "profilePassword", "profileDelete"] },
     { key: "profileThree", steps: ["profileData"] },

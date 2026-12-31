@@ -2,6 +2,17 @@
 
 Entradas más recientes arriba.
 
+## 2026-12-31 — Búsqueda por categoría y vista de revisión con IA
+
+- **Búsqueda en cada categoría** (pedido del usuario): barra en Principios, Negociables, No negociables y Límites (`src/components/agreements/category-search.tsx`). Busca en título, detalle, «Qué necesito y cómo» y notas; filtra por persona (solo las que aparecen en esa categoría) y, fuera de Principios, por estado. Las tarjetas no se vuelven a pedir: las que no coinciden se ocultan con `hidden` (conservan su estado), el título resalta la coincidencia y, si coincidió en otro texto, la tarjeta lo dice arriba. Filtros en la URL (`?q=&person=&status=`, los mismos nombres que en la página del espacio).
+- La lógica de búsqueda pasó a `src/lib/search.ts` (la usan la página del espacio y la de categoría); `Highlight` en `src/components/spaces/search-highlight.tsx`.
+- Los chips de valor y de persona externa ahora son de cliente (`src/components/agreements/filter-chip.tsx`) y conservan la búsqueda al cambiar de chip; van debajo de la barra. `?focus=` sigue igual.
+- Tutorial de categoría: paso nuevo `categorySearch` (revisión `categoryThree`, quien ya vio el tutorial ve solo lo nuevo).
+- **Vista de revisión con IA** (pedido del usuario): cada sugerencia se clasifica en pendiente, «Ya aplicadas» (el texto actual ya es el propuesto, también si se corrigió a mano o con «Corregir este acuerdo») o «Desactualizadas» (su acuerdo se borró o cambió después de la revisión: texto distinto del revisado o, sin corrección directa, `updated_at` posterior). Las dos últimas van plegadas al final. Filtros en la URL (`?category=<slug>&mine=1`): por categoría con contadores y «Solo mis acuerdos»; también filtran los enlaces sugeridos. Botón «Revisar de nuevo» junto a «Hubo cambios…». Si hay acuerdos que no entran en una revisión por el límite de texto, una lista plegable los muestra. Correcciones largas (más de 140 caracteres o con saltos de línea) se ven en dos líneas: «Antes» y «Después». Tutorial: paso `reviewFilters` (revisión `reviewThree`).
+- El aviso «Qué se envía» de la revisión decía «títulos, detalles y categorías»; desde que existe «Qué necesito y cómo» también se envía (la política de privacidad ya lo decía). Texto corregido en es/en (pendiente de aprobación del usuario).
+- «Qué necesito y cómo» ya va a la revisión como contexto; las correcciones directas siguen siendo solo de título y detalle.
+- Verificado: `tsc`, `eslint` (sin avisos nuevos) y `next build`. Falta la prueba del usuario en el navegador.
+
 ## 2026-12-29 — Licencia del código
 
 - Pedido del usuario: permitir usar y compartir el código, pero no ganar dinero con él. Ninguna Creative Commons ni licencia de «código visible» exige permiso previo, y CC no se recomienda para software; elegida **PolyForm Noncommercial 1.0.0** (texto oficial sin cambios, comparado con el repositorio de PolyForm, más la línea `Required Notice: Copyright (c) 2026 Raúl Díaz (https://github.com/Raukdv/polyagreement)`). Permite uso, cambios y distribución con fines no comerciales (incluidas organizaciones sin fines de lucro, educativas y públicas aunque tengan financiamiento); el uso comercial pide licencia aparte por el correo de contacto. Sección «License» en el README y `license` en `package.json`/`package-lock.json` (SPDX `PolyForm-Noncommercial-1.0.0`). Aprobada por el usuario. Los Términos de la app no cambian.

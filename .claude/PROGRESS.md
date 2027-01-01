@@ -2,6 +2,67 @@
 
 Entradas más recientes arriba.
 
+## 2027-01-01 — Notas del espacio
+
+- **Pedido del usuario:** herramienta «Notas», interactiva y amigable, con la misma visibilidad que los acuerdos y aviso a quien agregan.
+- **Base de datos** (`supabase/migrations/20270127000000_space_notes.sql`, aplicada en producción el 2027-01-01 y verificada):
+  - Tablas `space_notes` (texto de hasta 4000 caracteres, visibilidad `space`/`involved`, 6 colores, `pinned`, `edited_at`), `space_note_participants`, `space_note_replies` (hasta 1000 caracteres) y `space_note_agreements`. Todas con RLS y permisos por columna.
+  - Reglas:
+    - Quien escribe la nota la edita, la fija, cambia el color, suma o quita personas y enlaza acuerdos.
+    - La borra quien la escribió, o quien creó el espacio si es para todo el espacio.
+    - Quien fue agregado puede salirse.
+    - Cada respuesta la borra quien la escribió.
+    - Solo se enlazan acuerdos del mismo espacio que quien enlaza puede ver.
+    - Límites: 300 notas por espacio, 200 respuestas por nota y 20 enlaces por nota.
+  - `toggle_space_note_item(nota, línea, texto, marcado)`: cualquiera que vea la nota marca una casilla. Solo cambia esa línea y rechaza con `note_changed` si el texto cambió entretanto. No marca la nota como editada.
+  - Aviso nuevo `note_shared` («X te agregó a una nota en …»): llega solo a quien agregan, con el id de la nota en `detail`. Al salir del espacio, la persona deja de estar en sus notas.
+  - Probado en Postgres local: 15 casos.
+- **Interfaz** (`/spaces/[id]/notes`, `src/components/notes/`):
+  - Tablero tipo notas adhesivas en columnas: primero las fijadas, luego el resto.
+  - Filtros «Todas», «Fijadas», «Para mí» y «Mías».
+  - Formulario de nota:
+    - texto y botón «Agregar casilla»;
+    - colores y «Quién la ve»;
+    - personas, con aviso;
+    - acuerdos enlazados y «Fijar arriba».
+  - Tarjeta de nota:
+    - casillas que se marcan al instante (optimista) y barra de progreso;
+    - acuerdos enlazados como chips;
+    - autor, fecha y «editada»;
+    - respuestas plegables.
+  - Herramientas del espacio: tarjeta «Notas» con contador. Tutorial nuevo `notes`. El texto de «Herramientas» menciona Notas.
+- **Búsqueda y PDF:**
+  - La búsqueda del espacio encuentra notas por texto y por persona (autor o agregada) y enlaza a `#note-<id>`.
+  - El PDF agrega la sección «Notas» con casillas `[x]`/`[ ]`, acuerdos enlazados, a quién va y respuestas.
+- La política de privacidad ya cubre «notas (compartidas o privadas)». Las notas no se envían a la IA.
+
+## 2027-01-01 — Categorías modulares por espacio
+
+- **Pedido del usuario:** no todos los espacios necesitan las 4 categorías ni las palabras de seguridad. Cada espacio elige qué usa; lo apagado se oculta y se conserva.
+- **Base de datos** (`supabase/migrations/20270126000000_space_modules.sql`, aplicada en producción el 2027-01-01 y verificada; los 2 espacios existentes quedaron con todo activado):
+  - `spaces.categories text[]` (1 a 4 categorías, sin repetir; `valid_space_categories`) y `spaces.safe_words_enabled` (solo con Negociables, No negociables o Límites activos).
+  - Triggers que rechazan con `category_off` los acuerdos nuevos (o movidos) en una categoría apagada y las propuestas con Negociables apagado. Con `safe_words_off` rechazan palabras de seguridad nuevas y enlaces nuevos a ellas mientras están apagadas.
+  - `run_due_reviews`, `round_is_party`, `round_complete` y `start_space_round` solo cuentan las categorías activas. Una fecha de revisión de algo oculto queda pendiente y se procesa al reactivarlo.
+  - Probado en Postgres local: 15 casos.
+- **Datos:**
+  - `getSpace` entrega solo lo activo y cuenta lo oculto (`hiddenCounts`, `hiddenSafeWords`). Los enlaces solo aparecen si ambos extremos se ven.
+  - `getSpaces` cuenta solo lo activo.
+  - «Pendiente para ti» ignora lo oculto.
+  - Las plantillas solo insertan acuerdos de categorías activas.
+- **Interfaz:**
+  - El asistente tiene 5 pasos; el nuevo paso «Categorías» va después de Etiquetas (`src/components/spaces/modules-field.tsx`).
+  - Atajos: «Todo», «Negociables y no negociables», «Solo límites» y «Solo principios». Además hay una casilla por categoría y otra para palabras de seguridad, que se desactiva si solo hay Principios.
+  - Siempre queda al menos una categoría.
+  - El resumen del asistente muestra las categorías elegidas. Las plantillas del último paso se filtran por ellas.
+  - En «Editar espacio» (solo el owner) se ven las mismas casillas y cuántos acuerdos y palabras quedan guardados en lo apagado.
+- **Herramientas y páginas que se adaptan:**
+  - La página del espacio muestra solo las tarjetas activas.
+  - Sin Negociables no aparece «Negociados»; sin Principios no aparece «Valores».
+  - Categoría apagada, Negociados, Valores o palabras de seguridad apagados muestran un aviso (`module-off.tsx`) si se llega por un enlace viejo.
+  - La navegación entre categorías, la búsqueda, el PDF (resumen, secciones y Negociados), la página de plantillas, la revisión con IA y el repaso usan solo lo activo.
+  - Los errores `category_off` y `safe_words_off` se muestran como «Esa parte está apagada en este espacio».
+- **Textos:** tutoriales (asistente y cabecera del espacio) y guía («Cómo se relacionan») mencionan que las categorías se eligen y se pueden apagar.
+
 ## 2026-12-31 — Búsqueda por categoría y vista de revisión con IA
 
 - **Búsqueda en cada categoría** (pedido del usuario): barra en Principios, Negociables, No negociables y Límites (`src/components/agreements/category-search.tsx`). Busca en título, detalle, «Qué necesito y cómo» y notas; filtra por persona (solo las que aparecen en esa categoría) y, fuera de Principios, por estado. Las tarjetas no se vuelven a pedir: las que no coinciden se ocultan con `hidden` (conservan su estado), el título resalta la coincidencia y, si coincidió en otro texto, la tarjeta lo dice arriba. Filtros en la URL (`?q=&person=&status=`, los mismos nombres que en la página del espacio).

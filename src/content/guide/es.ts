@@ -92,6 +92,7 @@ export const es: GuideContent = {
             "Principio «cuidarnos» → no negociable «protección con otras parejas» → negociable «cada cuánto nos hacemos pruebas».",
           more: [
             "En la app puedes enlazar acuerdos («nace de», «condiciona a», «relacionado con») y verlos en un diagrama.",
+            "No hace falta usar las cuatro: al crear el espacio eliges cuáles (por ejemplo, solo límites) y si usarán palabras de seguridad. Quien creó el espacio puede encender o apagar categorías después; lo apagado no se borra.",
           ],
         },
         {

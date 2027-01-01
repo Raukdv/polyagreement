@@ -12,6 +12,7 @@ type DbError = { code?: string; message?: string };
 /** Turns the database's errors about safe words into messages for people. */
 function safeWordError(dict: Dictionary, error: DbError): ActionState {
   if (error.code === "23505") return fail(dict.safeWords.duplicate);
+  if (error.message === "safe_words_off") return fail(dict.errors.moduleOff);
   if (error.code === "54000") return fail(dict.safeWords.full);
   if (error.code === "42501") return fail(dict.errors.notAllowed);
   if (error.code === "P0002" || error.code === "23503") return fail(dict.errors.notFound);

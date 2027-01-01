@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ChangeComparison } from "@/components/agreements/change-comparison";
+import { ModuleOff } from "@/components/spaces/module-off";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -43,6 +44,17 @@ async function NegotiatedView({
   if (!userId) notFound();
 
   const spaceHref = `/${lang}/spaces/${space.id}`;
+  if (!space.categories.includes("negotiable")) {
+    return (
+      <ModuleOff
+        spaceHref={spaceHref}
+        spaceName={space.name}
+        title={dict.spaces.modules.offNegotiated}
+        isOwner={space.owner_id === userId}
+        copy={dict.spaces.modules}
+      />
+    );
+  }
   const t = dict.negotiated;
   const nameOf = (id: string | null) =>
     id ? displayName(space.members.find((m) => m.user_id === id)?.profile) : "—";

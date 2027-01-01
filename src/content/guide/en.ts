@@ -92,6 +92,7 @@ export const en: GuideContent = {
             "Principle “look after each other” → non-negotiable “protection with other partners” → negotiable “how often we get tested”.",
           more: [
             "In the app you can link agreements (“comes from”, “conditions”, “related to”) and see them in a diagram.",
+            "You don't need all four: when you create the space you choose which ones (for example, boundaries only) and whether to use safe words. Whoever created the space can turn categories on or off later; nothing turned off is deleted.",
           ],
         },
         {

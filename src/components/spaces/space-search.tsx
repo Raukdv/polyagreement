@@ -1,6 +1,6 @@
 "use client";
 
-import { Search, X } from "lucide-react";
+import { Search, StickyNote, X } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useId, useMemo, useState, type ReactNode } from "react";
@@ -16,8 +16,10 @@ import {
   fold,
   searchActive,
   searchItems,
+  searchNotes,
   statusFromParam,
   syncSearchParams,
+  type NoteSearchItem,
   type SearchItem,
   type SearchOption,
   type StatusFilter,
@@ -30,13 +32,15 @@ type Copy = Dictionary["search"];
 /**
  * Search and filters over every agreement of the space the viewer can read.
  * With nothing typed or chosen it shows `children` (the category cards);
- * otherwise a list of matches grouped by category. Filters live in the URL
+ * otherwise a list of matches grouped by category, then the space notes
+ * that match (words and person only). Filters live in the URL
  * (?q=&person=&status=&value=) so coming back from an agreement keeps them.
  */
 export function SpaceSearch({
   lang,
   spaceId,
   items,
+  notes = [],
   members,
   externals,
   values,
@@ -48,6 +52,7 @@ export function SpaceSearch({
   lang: Locale;
   spaceId: string;
   items: SearchItem[];
+  notes?: NoteSearchItem[];
   members: SearchOption[];
   externals: SearchOption[];
   values: SearchOption[];
@@ -72,6 +77,10 @@ export function SpaceSearch({
     () => (active ? searchItems(items, { query: folded, person, status, value }) : []),
     [active, items, person, status, value, folded],
   );
+  const noteHits = useMemo(
+    () => (active ? searchNotes(notes, { query: folded, person, status, value }) : []),
+    [active, notes, person, status, value, folded],
+  );
 
   function clear() {
     setQuery("");
@@ -83,7 +92,16 @@ export function SpaceSearch({
 
   const selectClass =
     "h-8 min-w-0 rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
-  const countLabel = results.length === 1 ? copy.resultsOne : copy.results.replace("{count}", String(results.length));
+  const countLabel = [
+    results.length === 1 ? copy.resultsOne : copy.results.replace("{count}", String(results.length)),
+    noteHits.length === 0
+      ? null
+      : noteHits.length === 1
+        ? copy.notesResultsOne
+        : copy.notesResults.replace("{count}", String(noteHits.length)),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="flex flex-col gap-4">
@@ -201,7 +219,7 @@ export function SpaceSearch({
             </Button>
           </div>
 
-          {results.length === 0 ? (
+          {results.length === 0 && noteHits.length === 0 ? (
             <p className="rounded-2xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
               {copy.none}
             </p>
@@ -266,6 +284,33 @@ export function SpaceSearch({
                 </div>
               );
             })
+          )}
+
+          {noteHits.length > 0 && (
+            <div className="rounded-2xl border bg-card p-4 shadow-sm">
+              <h3 className="mb-2 flex items-center gap-2 text-sm font-medium">
+                <span className="flex size-7 items-center justify-center rounded-lg bg-rb-yellow-100 text-rb-yellow-800">
+                  <StickyNote className="size-4" aria-hidden />
+                </span>
+                {copy.notesGroup}
+                <span className="text-muted-foreground">· {noteHits.length}</span>
+              </h3>
+              <ul className="flex flex-col gap-0.5">
+                {noteHits.map(({ item, text }) => (
+                  <li key={item.id}>
+                    <Link
+                      href={`/${lang}/spaces/${spaceId}/notes#note-${item.id}`}
+                      className="-mx-1.5 flex items-start gap-2 rounded-lg px-1.5 py-1.5 text-sm transition outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                      <span className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-rb-yellow-400" aria-hidden />
+                      <span className="min-w-0 flex-1 break-words">
+                        <Highlight text={text} query={folded} />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </section>
       )}

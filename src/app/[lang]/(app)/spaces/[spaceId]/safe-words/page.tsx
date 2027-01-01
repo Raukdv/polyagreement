@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CATEGORY_META } from "@/components/agreements/category-meta";
 import { ConfirmAction } from "@/components/confirm-action";
 import { AddSafeWordForm, EditSafeWordForm } from "@/components/safe-words/safe-word-forms";
+import { ModuleOff } from "@/components/spaces/module-off";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -44,6 +45,17 @@ async function SafeWordsView({
   const t = dict.safeWords;
   const isOwner = space.owner_id === userId;
   const spaceHref = `/${lang}/spaces/${space.id}`;
+  if (!space.safeWordsEnabled) {
+    return (
+      <ModuleOff
+        spaceHref={spaceHref}
+        spaceName={space.name}
+        title={dict.spaces.modules.offSafeWords}
+        isOwner={isOwner}
+        copy={dict.spaces.modules}
+      />
+    );
+  }
   const words = space.safeWords;
   const full = words.length >= SAFE_WORDS_MAX;
   const nameOf = (id: string) => {

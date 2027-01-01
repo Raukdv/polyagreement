@@ -9,6 +9,7 @@ import { CATEGORY_META } from "@/components/agreements/category-meta";
 import { CategorySearch } from "@/components/agreements/category-search";
 import { FilterChip } from "@/components/agreements/filter-chip";
 import { valueLabel } from "@/components/values/value-meta";
+import { ModuleOff } from "@/components/spaces/module-off";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -17,7 +18,6 @@ import { buildConversationInput, isReviewConfigured } from "@/lib/ai/review";
 import { getMyConversationPreps, getSession, getSpace } from "@/lib/dal";
 import { toSearchItem, type SearchOption } from "@/lib/search";
 import {
-  AGREEMENT_CATEGORIES,
   categoryFromSlug,
   categorySlug,
   conversationMode,
@@ -63,6 +63,17 @@ async function CategoryView({
   if (!userId) notFound();
 
   const isOwner = space.owner_id === userId;
+  if (!space.categories.includes(category)) {
+    return (
+      <ModuleOff
+        spaceHref={`/${lang}/spaces/${space.id}`}
+        spaceName={space.name}
+        title={dict.spaces.modules.offCategory.replace("{category}", dict.agreements.categories[category].label)}
+        isOwner={isOwner}
+        copy={dict.spaces.modules}
+      />
+    );
+  }
   const meta = CATEGORY_META[category];
   const Icon = meta.icon;
   const copy = dict.agreements.categories[category];
@@ -140,7 +151,7 @@ async function CategoryView({
 
       <nav data-tour="categoryNav" aria-label={dict.agreements.categoriesNav} className="-mx-4 overflow-x-auto px-4">
         <ul className="flex w-max gap-2">
-          {AGREEMENT_CATEGORIES.map((c) => {
+          {space.categories.map((c) => {
             const current = c === category;
             const CIcon = CATEGORY_META[c].icon;
             const count = space.agreements.filter((a) => a.category === c).length;

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { CompareValuesForm, DeleteValueTag } from "@/components/values/compare-values-form";
 import { STANCE_META, valueLabel } from "@/components/values/value-meta";
+import { ModuleOff } from "@/components/spaces/module-off";
 import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -71,6 +72,17 @@ async function ValuesView({
 
   const t = dict.values;
   const spaceHref = `/${lang}/spaces/${space.id}`;
+  if (!space.categories.includes("base")) {
+    return (
+      <ModuleOff
+        spaceHref={spaceHref}
+        spaceName={space.name}
+        title={dict.spaces.modules.offValues}
+        isOwner={space.owner_id === userId}
+        copy={dict.spaces.modules}
+      />
+    );
+  }
   const principlesHref = `${spaceHref}/${categorySlug("base")}`;
   const principles = space.agreements.filter((a) => a.category === "base");
   const byId = new Map(principles.map((p) => [p.id, p]));

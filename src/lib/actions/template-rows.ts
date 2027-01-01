@@ -2,6 +2,7 @@ import "server-only";
 import { isTemplateId, templateRows, type TemplateId } from "@/content/templates";
 import type { Locale } from "@/i18n/config";
 import type { requireUser } from "@/lib/dal";
+import type { AgreementCategory } from "@/lib/types";
 
 type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
 
@@ -25,7 +26,8 @@ export function readTemplateChoice(formData: FormData): { id: TemplateId; keys: 
 /**
  * Adds the chosen template agreements to a space as the user's own, visible
  * to the whole space and with no one else involved. Text comes from the
- * template, never from the form. Returns how many were added, or null on error.
+ * template, never from the form. Only the categories the space uses (the
+ * database refuses the rest). Returns how many were added, or null on error.
  */
 export async function insertTemplateAgreements(
   supabase: Supabase,
@@ -33,8 +35,9 @@ export async function insertTemplateAgreements(
   spaceId: string,
   lang: Locale,
   choice: { id: TemplateId; keys: string[] },
+  categories: readonly AgreementCategory[],
 ): Promise<number | null> {
-  const rows = templateRows(lang, choice.id, choice.keys);
+  const rows = templateRows(lang, choice.id, choice.keys).filter((row) => categories.includes(row.category));
   if (rows.length === 0) return 0;
   const { error } = await supabase.from("agreements").insert(
     rows.map((row) => ({

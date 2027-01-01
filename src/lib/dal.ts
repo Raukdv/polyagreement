@@ -47,10 +47,11 @@ import type {
   SpaceInvitation,
   SpaceKind,
   SpaceMember,
+  SpaceNote,
   SpaceSummary,
   TourState,
 } from "@/lib/types";
-import { displayName, reviewedByAuthor, ROUND_ANSWERS } from "@/lib/types";
+import { displayName, NOTE_COLORS, reviewedByAuthor, ROUND_ANSWERS, spaceCategories } from "@/lib/types";
 
 /**
  * Data Access Layer. Every read goes through the signed-in user's Supabase
@@ -176,23 +177,29 @@ export async function getSpaces(lang: Locale): Promise<SpaceSummary[]> {
   const { data, error } = await supabase
     .from("spaces")
     .select(
-      "id, owner_id, name, description, kind, relationship_types, custom_relationship_types, space_members!space_members_space_id_fkey(count), agreements(count)",
+      "id, owner_id, name, description, kind, relationship_types, custom_relationship_types, categories, safe_words_enabled, space_members!space_members_space_id_fkey(count), agreements(category)",
     )
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
 
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    owner_id: row.owner_id,
-    name: row.name,
-    description: row.description,
-    kind: row.kind as SpaceKind,
-    relationship_types: (row.relationship_types ?? []) as SpaceSummary["relationship_types"],
-    custom_relationship_types: row.custom_relationship_types ?? [],
-    membersCount: row.space_members?.[0]?.count ?? 0,
-    agreementsCount: row.agreements?.[0]?.count ?? 0,
-  }));
+  return (data ?? []).map((row) => {
+    const categories = spaceCategories(row.categories);
+    return {
+      id: row.id,
+      owner_id: row.owner_id,
+      name: row.name,
+      description: row.description,
+      kind: row.kind as SpaceKind,
+      relationship_types: (row.relationship_types ?? []) as SpaceSummary["relationship_types"],
+      custom_relationship_types: row.custom_relationship_types ?? [],
+      categories,
+      safeWordsEnabled: row.safe_words_enabled ?? true,
+      membersCount: row.space_members?.[0]?.count ?? 0,
+      // Only the categories in use count (the rest are hidden).
+      agreementsCount: (row.agreements ?? []).filter((a) => categories.includes(a.category as AgreementCategory)).length,
+    };
+  });
 }
 
 export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDetail> {
@@ -202,7 +209,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
   const { data: space, error } = await supabase
     .from("spaces")
     .select(
-      `id, owner_id, name, description, kind, relationship_types, custom_relationship_types,
+      `id, owner_id, name, description, kind, relationship_types, custom_relationship_types, categories, safe_words_enabled,
        space_members!space_members_space_id_fkey ( user_id, role, created_at, profiles ( first_name, last_name, email, avatar, photo_path ) ),
        agreements ( id, space_id, author_id, category, title, description, needs, visibility, created_at, updated_at,
                     review_on, is_trial, review_pending,
@@ -251,7 +258,10 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     profile: one<ProfileSummary>(m.profiles),
   }));
 
-  const agreements: Agreement[] = (space.agreements ?? []).map((a) => ({
+  const categories = spaceCategories(space.categories);
+  const safeWordsEnabled = space.safe_words_enabled ?? true;
+
+  const allAgreements: Agreement[] = (space.agreements ?? []).map((a) => ({
     id: a.id,
     space_id: a.space_id,
     author_id: a.author_id,
@@ -302,6 +312,20 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     reviewPending: a.review_pending,
   }));
 
+  // Categories the space turned off are hidden, not deleted: every page and
+  // tool reads from here, so they all see the same thing.
+  const agreements: Agreement[] = [];
+  const hiddenCounts: SpaceDetail["hiddenCounts"] = {};
+  for (const agreement of allAgreements) {
+    if (categories.includes(agreement.category)) {
+      agreements.push(safeWordsEnabled ? agreement : { ...agreement, safeWords: [] });
+    } else {
+      hiddenCounts[agreement.category] = (hiddenCounts[agreement.category] ?? 0) + 1;
+    }
+  }
+  const shown = new Set(agreements.map((a) => a.id));
+  const safeWordRows = space.safe_words ?? [];
+
   return {
     id: space.id,
     owner_id: space.owner_id,
@@ -310,8 +334,12 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
     kind: space.kind as SpaceKind,
     relationship_types: (space.relationship_types ?? []) as SpaceDetail["relationship_types"],
     custom_relationship_types: space.custom_relationship_types ?? [],
+    categories,
+    safeWordsEnabled,
     members,
     agreements,
+    hiddenCounts,
+    hiddenSafeWords: safeWordsEnabled ? 0 : safeWordRows.length,
     valueTags: (space.space_value_tags ?? []).map(
       (t): SpaceValueTag => ({ id: t.id, label: t.label, created_by: t.created_by }),
     ),
@@ -337,7 +365,9 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
         updated_at: b.updated_at,
       }),
     ),
-    links: (space.agreement_links ?? []).map(
+    links: (space.agreement_links ?? [])
+      .filter((l) => shown.has(l.from_id) && shown.has(l.to_id))
+      .map(
       (l): AgreementLink => ({
         id: l.id,
         from_id: l.from_id,
@@ -346,7 +376,7 @@ export async function getSpace(lang: Locale, spaceId: string): Promise<SpaceDeta
         created_by: l.created_by,
       }),
     ),
-    safeWords: (space.safe_words ?? []).map(
+    safeWords: (safeWordsEnabled ? safeWordRows : []).map(
       (w): SafeWord => ({
         id: w.id,
         word: w.word,
@@ -400,6 +430,42 @@ export async function getNegotiationLog(lang: Locale, spaceId: string): Promise<
     agreement_title: agreements?.title ?? entry.new_title,
   }));
 }
+
+/**
+ * Notes of a space the signed-in person can read (RLS), pinned first, then
+ * newest first; replies oldest first.
+ */
+export const getSpaceNotes = cache(async (lang: Locale, spaceId: string): Promise<SpaceNote[]> => {
+  if (!z.uuid().safeParse(spaceId).success) notFound();
+  const { supabase } = await requireUser(lang);
+  const { data, error } = await supabase
+    .from("space_notes")
+    .select(
+      `id, author_id, body, visibility, color, pinned, created_at, edited_at,
+       space_note_participants ( user_id ),
+       space_note_agreements ( agreement_id ),
+       space_note_replies ( id, author_id, body, created_at )`,
+    )
+    .eq("space_id", spaceId)
+    .order("pinned", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    authorId: row.author_id,
+    body: row.body,
+    visibility: row.visibility === "involved" ? "involved" : "space",
+    color: (NOTE_COLORS as readonly string[]).includes(row.color) ? (row.color as SpaceNote["color"]) : "yellow",
+    pinned: row.pinned,
+    createdAt: row.created_at,
+    editedAt: row.edited_at,
+    participantIds: row.space_note_participants.map((p) => p.user_id),
+    agreementIds: row.space_note_agreements.map((l) => l.agreement_id),
+    replies: [...row.space_note_replies]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((r) => ({ id: r.id, authorId: r.author_id, body: r.body, createdAt: r.created_at })),
+  }));
+});
 
 /** The signed-in person's reminder for a space, or null when it is off. */
 export async function getMyReminder(lang: Locale, spaceId: string): Promise<SpaceReminder | null> {
@@ -582,7 +648,7 @@ export async function getNotifications(lang: Locale): Promise<NotificationFeed> 
 
 /** Agreement fields needed to tell whether it waits for the person's "I agree". */
 const PENDING_AGREEMENT = `id, title, category, space_id, author_id, updated_at,
-  spaces ( name ),
+  spaces ( name, categories ),
   agreement_participants ( user_id ),
   agreement_confirmations ( user_id ),
   negotiation_requests ( status )`;
@@ -594,11 +660,16 @@ type PendingAgreementRow = {
   space_id: string;
   author_id: string;
   updated_at: string;
-  spaces: { name: string } | null;
+  spaces: { name: string; categories: string[] } | null;
   agreement_participants: { user_id: string }[];
   agreement_confirmations: { user_id: string }[];
   negotiation_requests: { status: string }[];
 };
+
+/** Whether an agreement's category is in use in its space (hidden ones wait for nothing). */
+function inUse(category: string, space: { categories: string[] } | null): boolean {
+  return space !== null && spaceCategories(space.categories).includes(category as AgreementCategory);
+}
 
 /**
  * What waits for the signed-in person across all their spaces: agreements to
@@ -613,28 +684,36 @@ export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe>
     supabase.from("agreement_participants").select(`agreements ( ${PENDING_AGREEMENT} )`).eq("user_id", userId),
     supabase
       .from("negotiation_requests")
-      .select("created_at, negotiation_votes ( user_id ), agreements ( id, title, category, space_id, spaces ( name ) )")
+      .select(
+        "created_at, negotiation_votes ( user_id ), agreements ( id, title, category, space_id, spaces ( name, categories ) )",
+      )
       .eq("status", "open"),
     supabase
       .from("notifications")
-      .select("id, count, created_at, agreements ( id, title, category, space_id ), spaces ( name )")
+      .select("id, count, created_at, agreements ( id, title, category, space_id ), spaces ( name, categories )")
       .eq("type", "note_added")
       .is("read_at", null)
       .order("created_at", { ascending: false }),
     // Reviews the person closes alone (principles, single-person agreements).
     supabase
       .from("agreements")
-      .select("id, title, category, space_id, author_id, review_on, spaces ( name ), agreement_participants ( user_id )")
+      .select(
+        "id, title, category, space_id, author_id, review_on, spaces ( name, categories ), agreement_participants ( user_id )",
+      )
       .eq("author_id", userId)
       .eq("review_pending", true),
     // Open rounds of the person's spaces (RLS: members only).
-    supabase.from("space_rounds").select("id, space_id, started_at, spaces ( name )").is("closed_at", null),
+    supabase.from("space_rounds").select("id, space_id, started_at, spaces ( name, categories )").is("closed_at", null),
   ]);
 
   const rows = new Map<string, PendingAgreementRow>();
-  for (const row of (authored.data ?? []) as PendingAgreementRow[]) rows.set(row.id, row);
+  for (const row of (authored.data ?? []) as PendingAgreementRow[]) {
+    if (inUse(row.category, row.spaces)) rows.set(row.id, row);
+  }
   for (const link of (involved.data ?? []) as { agreements: PendingAgreementRow | null }[]) {
-    if (link.agreements) rows.set(link.agreements.id, link.agreements);
+    if (link.agreements && inUse(link.agreements.category, link.agreements.spaces)) {
+      rows.set(link.agreements.id, link.agreements);
+    }
   }
 
   const confirm: PendingItem[] = [];
@@ -657,6 +736,7 @@ export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe>
   for (const request of proposals.data ?? []) {
     const agreement = request.agreements;
     if (!agreement?.spaces || request.negotiation_votes.some((v) => v.user_id === userId)) continue;
+    if (!inUse(agreement.category, agreement.spaces)) continue;
     vote.push({
       agreementId: agreement.id,
       title: agreement.title,
@@ -669,7 +749,7 @@ export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe>
 
   const pendingNotes: PendingNotes[] = [];
   for (const notice of notes.data ?? []) {
-    if (!notice.agreements || !notice.spaces) continue;
+    if (!notice.agreements || !notice.spaces || !inUse(notice.agreements.category, notice.spaces)) continue;
     pendingNotes.push({
       agreementId: notice.agreements.id,
       title: notice.agreements.title,
@@ -684,7 +764,7 @@ export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe>
 
   const review: PendingItem[] = [];
   for (const row of toReview.data ?? []) {
-    if (!row.spaces || !row.review_on) continue;
+    if (!row.spaces || !row.review_on || !inUse(row.category, row.spaces)) continue;
     const participants = row.agreement_participants.map((p) => ({ user_id: p.user_id, profile: null }));
     if (!reviewedByAuthor({ category: row.category as AgreementCategory, author_id: row.author_id, participants })) continue;
     review.push({
@@ -722,7 +802,9 @@ export const getPendingForMe = cache(async (lang: Locale): Promise<PendingForMe>
     for (const round of open) {
       if (!round.spaces) continue;
       const ids = new Set([...rows.values()].filter((a) => a.space_id === round.space_id).map((a) => a.id));
-      for (const base of bases.data ?? []) if (base.space_id === round.space_id) ids.add(base.id);
+      if (inUse("base", round.spaces)) {
+        for (const base of bases.data ?? []) if (base.space_id === round.space_id) ids.add(base.id);
+      }
       const answered = new Set((mine.data ?? []).filter((x) => x.round_id === round.id).map((x) => x.agreement_id));
       const left = [...ids].filter((id) => !answered.has(id)).length;
       if (left > 0) rounds.push({ spaceId: round.space_id, spaceName: round.spaces.name, left, at: round.started_at });

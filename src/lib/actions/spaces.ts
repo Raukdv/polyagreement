@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/dal";
 import {
+  AGREEMENT_CATEGORIES,
+  allowsSafeWords,
+  spaceCategories,
   CUSTOM_RELATIONSHIP_TYPES_MAX,
   RELATIONSHIP_TYPE_LABEL_MAX,
   RELATIONSHIP_TYPES,
@@ -25,8 +28,12 @@ const createSpaceSchema = z
     customRelationshipTypes: z
       .array(z.string().min(1).max(RELATIONSHIP_TYPE_LABEL_MAX))
       .max(CUSTOM_RELATIONSHIP_TYPES_MAX),
+    // Modules: at least one category; safe words only with a category that uses them.
+    categories: z.array(z.enum(AGREEMENT_CATEGORIES)).min(1).max(AGREEMENT_CATEGORIES.length),
+    safeWords: z.boolean(),
   })
-  .refine((v) => v.relationshipTypes.length + v.customRelationshipTypes.length <= RELATIONSHIP_TYPES_MAX);
+  .refine((v) => v.relationshipTypes.length + v.customRelationshipTypes.length <= RELATIONSHIP_TYPES_MAX)
+  .refine((v) => !v.safeWords || allowsSafeWords(v.categories));
 
 /** Repeated form fields, trimmed, without empties or duplicates (case-insensitive). */
 function list(formData: FormData, key: string): string[] {
@@ -43,12 +50,17 @@ function list(formData: FormData, key: string): string[] {
 }
 
 function spaceFields(formData: FormData) {
+  const picked = formData.getAll("categories").filter((v): v is string => typeof v === "string");
+  // In display order, without repeats; an empty pick stays empty (and fails validation).
+  const categories = picked.length > 0 ? spaceCategories(picked).filter((c) => picked.includes(c)) : [];
   return {
     name: str(formData, "name"),
     description: str(formData, "description"),
     kind: str(formData, "kind"),
     relationshipTypes: list(formData, "relationshipTypes"),
     customRelationshipTypes: list(formData, "customRelationshipTypes"),
+    categories,
+    safeWords: formData.get("safeWords") === "on",
   };
 }
 
@@ -71,6 +83,8 @@ export async function createSpace(_prev: ActionState, formData: FormData): Promi
       kind: parsed.data.kind,
       relationship_types: parsed.data.relationshipTypes,
       custom_relationship_types: parsed.data.customRelationshipTypes,
+      categories: parsed.data.categories,
+      safe_words_enabled: parsed.data.safeWords,
     })
     .select("id")
     .single();
@@ -79,7 +93,7 @@ export async function createSpace(_prev: ActionState, formData: FormData): Promi
 
   // The creator is a member from the insert on (trigger), so the agreements pass
   // RLS. If they fail, the space still exists: the template can be added from it.
-  if (template) await insertTemplateAgreements(supabase, userId, data.id, lang, template);
+  if (template) await insertTemplateAgreements(supabase, userId, data.id, lang, template, parsed.data.categories);
 
   redirect(`/${lang}/spaces/${data.id}`);
 }
@@ -101,6 +115,8 @@ export async function updateSpace(_prev: ActionState, formData: FormData): Promi
       kind: parsed.data.kind,
       relationship_types: parsed.data.relationshipTypes,
       custom_relationship_types: parsed.data.customRelationshipTypes,
+      categories: parsed.data.categories,
+      safe_words_enabled: parsed.data.safeWords,
     })
     .eq("id", parsed.data.spaceId)
     .select("id");

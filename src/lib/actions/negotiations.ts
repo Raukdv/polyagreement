@@ -13,6 +13,7 @@ type DbError = { code?: string; message?: string } | null;
 function negotiationError(dict: Dictionary, error: NonNullable<DbError>): ActionState {
   const message = error.message ?? "";
   if (error.code === "23505") return fail(dict.negotiation.alreadyOpen);
+  if (message === "category_off") return fail(dict.errors.moduleOff);
   if (message.includes("does not change")) return fail(dict.negotiation.noChange);
   if (message.includes("at least two parties")) return fail(dict.negotiation.needsParties);
   if (message.includes("no longer open") || message.includes("not open")) return fail(dict.negotiation.notOpen);

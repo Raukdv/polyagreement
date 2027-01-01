@@ -1324,6 +1324,186 @@ export type Database = {
           },
         ]
       }
+      space_note_agreements: {
+        Row: {
+          agreement_id: string
+          created_at: string
+          created_by: string | null
+          note_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          agreement_id: string
+          created_at?: string
+          created_by?: string | null
+          note_id: string
+        }
+        Update: {
+          agreement_id?: string
+          created_at?: string
+          created_by?: string | null
+          note_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_note_agreements_agreement_id_fkey"
+            columns: ["agreement_id"]
+            isOneToOne: false
+            referencedRelation: "agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_note_agreements_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_note_agreements_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "space_notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      space_note_participants: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          note_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          note_id: string
+          user_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          note_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_note_participants_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_note_participants_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "space_notes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_note_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      space_note_replies: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          note_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          body: string
+          created_at?: string
+          id?: string
+          note_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          note_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_note_replies_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_note_replies_note_id_fkey"
+            columns: ["note_id"]
+            isOneToOne: false
+            referencedRelation: "space_notes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      space_notes: {
+        Row: {
+          author_id: string
+          body: string
+          color: string
+          created_at: string
+          edited_at: string | null
+          id: string
+          pinned: boolean
+          space_id: string
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id?: string
+          body: string
+          color?: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          pinned?: boolean
+          space_id: string
+          visibility?: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          color?: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          pinned?: boolean
+          space_id?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "space_notes_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "space_notes_space_id_fkey"
+            columns: ["space_id"]
+            isOneToOne: false
+            referencedRelation: "spaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       space_reminders: {
         Row: {
           created_at: string
@@ -1512,6 +1692,7 @@ export type Database = {
       }
       spaces: {
         Row: {
+          categories: string[]
           created_at: string
           custom_relationship_types: string[]
           description: string | null
@@ -1520,10 +1701,12 @@ export type Database = {
           name: string
           owner_id: string
           relationship_types: string[]
+          safe_words_enabled: boolean
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          categories?: string[]
           created_at?: string
           custom_relationship_types?: string[]
           description?: string | null
@@ -1532,9 +1715,11 @@ export type Database = {
           name: string
           owner_id?: string
           relationship_types?: string[]
+          safe_words_enabled?: boolean
           updated_at?: string
         }
         Update: {
+          categories?: string[]
           created_at?: string
           custom_relationship_types?: string[]
           description?: string | null
@@ -1543,6 +1728,7 @@ export type Database = {
           name?: string
           owner_id?: string
           relationship_types?: string[]
+          safe_words_enabled?: boolean
           updated_at?: string
         }
         Relationships: [
@@ -1752,6 +1938,10 @@ export type Database = {
       shares_space_with: { Args: { p_user_id: string }; Returns: boolean }
       space_reviews_left: { Args: Record<PropertyKey, never>; Returns: number }
       start_space_round: { Args: { p_space_id: string }; Returns: string }
+      toggle_space_note_item: {
+        Args: { p_checked: boolean; p_line: number; p_note_id: string; p_text: string }
+        Returns: undefined
+      }
       start_space_review: {
         Args: {
           p_content_hash: string

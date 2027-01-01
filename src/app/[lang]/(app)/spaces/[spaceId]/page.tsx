@@ -13,14 +13,15 @@ import { buttonVariants } from "@/components/ui/button";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getI18n } from "@/i18n/server";
-import { getSession, getSpace, getMyReminder, getNegotiationLog, getSpaceRounds } from "@/lib/dal";
-import { toSearchItem, type SearchItem, type SearchOption } from "@/lib/search";
+import { getSession, getSpace, getMyReminder, getNegotiationLog, getSpaceNotes, getSpaceRounds } from "@/lib/dal";
+import { notePlainText } from "@/lib/note-body";
+import { toSearchItem, type NoteSearchItem, type SearchItem, type SearchOption } from "@/lib/search";
 import {
-  AGREEMENT_CATEGORIES,
   displayName,
   roundParties,
   type AgreementCategory,
   type SpaceDetail,
+  type SpaceNote,
 } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { SectionTour } from "@/components/tours/tour-provider";
@@ -58,12 +59,13 @@ async function SpaceDetail({
   params: Promise<{ spaceId: string }>;
 }) {
   const { spaceId } = await params;
-  const [space, { userId }, negotiated, reminder, rounds] = await Promise.all([
+  const [space, { userId }, negotiated, reminder, rounds, notes] = await Promise.all([
     getSpace(lang, spaceId),
     getSession(),
     getNegotiationLog(lang, spaceId),
     getMyReminder(lang, spaceId),
     getSpaceRounds(lang, spaceId),
+    getSpaceNotes(lang, spaceId),
   ]);
   if (!userId) notFound();
   // Open check-in: the viewer's agreements still without an answer.
@@ -78,7 +80,7 @@ async function SpaceDetail({
       }
     : null;
   const isOwner = space.owner_id === userId;
-  const search = searchData(space, userId, dict);
+  const search = searchData(space, notes, userId, dict);
 
   return (
     <>
@@ -92,9 +94,18 @@ async function SpaceDetail({
             kind: space.kind,
             relationship_types: space.relationship_types,
             custom_relationship_types: space.custom_relationship_types,
+            categories: space.categories,
+            safeWordsEnabled: space.safeWordsEnabled,
+            hiddenCounts: space.hiddenCounts,
+            hiddenSafeWords: space.hiddenSafeWords,
           }}
           isOwner={isOwner}
-          copy={{ spaces: dict.spaces, common: dict.common, pdf: dict.pdf }}
+          copy={{
+            spaces: dict.spaces,
+            categories: dict.agreements.categories,
+            common: dict.common,
+            pdf: dict.pdf,
+          }}
         />
       </div>
 
@@ -108,6 +119,7 @@ async function SpaceDetail({
               lang={lang}
               spaceId={space.id}
               items={search.items}
+              notes={search.notes}
               members={search.members}
               externals={search.externals}
               values={search.values}
@@ -116,7 +128,7 @@ async function SpaceDetail({
               categoryLabels={search.categoryLabels}
             >
               <div className="grid gap-4 md:grid-cols-2">
-                {AGREEMENT_CATEGORIES.map((category) => (
+                {space.categories.map((category) => (
                   <CategoryCard
                     key={category}
                     lang={lang}
@@ -128,7 +140,9 @@ async function SpaceDetail({
                     currentUserId={userId}
                   />
                 ))}
-                <SafeWordsCard lang={lang} spaceId={space.id} safeWords={space.safeWords} copy={dict.safeWords} />
+                {space.safeWordsEnabled && (
+                  <SafeWordsCard lang={lang} spaceId={space.id} safeWords={space.safeWords} copy={dict.safeWords} />
+                )}
               </div>
             </SpaceSearch>
           </section>
@@ -140,7 +154,9 @@ async function SpaceDetail({
               lang={lang}
               spaceId={space.id}
               negotiatedCount={negotiated.length}
+              notesCount={notes.length}
               linksCount={space.links.length}
+              categories={space.categories}
               round={round}
               dict={dict}
             />
@@ -165,8 +181,13 @@ async function SpaceDetail({
 }
 
 /** What the space search needs: only what the viewer can already read (RLS). */
-function searchData(space: SpaceDetail, userId: string, dict: Dictionary) {
+function searchData(space: SpaceDetail, spaceNotes: SpaceNote[], userId: string, dict: Dictionary) {
   const items: SearchItem[] = space.agreements.map((a) => toSearchItem(a, userId));
+  const notes: NoteSearchItem[] = spaceNotes.map((n) => ({
+    id: n.id,
+    text: notePlainText(n.body),
+    people: [n.authorId, ...n.participantIds].map((id) => `m:${id}`),
+  }));
 
   const byLabel = (a: SearchOption, b: SearchOption) => a.label.localeCompare(b.label);
   const members: SearchOption[] = space.members
@@ -187,10 +208,10 @@ function searchData(space: SpaceDetail, userId: string, dict: Dictionary) {
   const values: SearchOption[] = [...used].map(([value, label]) => ({ value, label })).sort(byLabel);
 
   const categoryLabels = Object.fromEntries(
-    AGREEMENT_CATEGORIES.map((c) => [c, dict.agreements.categories[c].label]),
+    space.categories.map((c) => [c, dict.agreements.categories[c].label]),
   ) as Record<AgreementCategory, string>;
 
-  return { items, members, externals, values, categoryLabels };
+  return { items, notes, members, externals, values, categoryLabels };
 }
 
 function DetailSkeleton() {

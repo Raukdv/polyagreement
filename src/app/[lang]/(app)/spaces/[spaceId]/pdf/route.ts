@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { createElement, type ReactElement } from "react";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { getNegotiationLog, getSpace, requireUser } from "@/lib/dal";
+import { getNegotiationLog, getSpace, getSpaceNotes, requireUser } from "@/lib/dal";
 import { SpacePdf } from "@/lib/pdf/space-pdf";
 
 /** "Mi espacio: Ana & Leo" -> "mi-espacio-ana-leo" (ASCII, safe in headers). */
@@ -29,7 +29,11 @@ export async function GET(_request: Request, ctx: RouteContext<"/[lang]/spaces/[
   if (!hasLocale(lang)) notFound();
 
   const { userId } = await requireUser(lang);
-  const [space, negotiated] = await Promise.all([getSpace(lang, spaceId), getNegotiationLog(lang, spaceId)]);
+  const [space, negotiated, notes] = await Promise.all([
+    getSpace(lang, spaceId),
+    getNegotiationLog(lang, spaceId),
+    getSpaceNotes(lang, spaceId),
+  ]);
   const dict = getDictionary(lang);
 
   const document = createElement(SpacePdf, {
@@ -37,6 +41,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/[lang]/spaces/[
     dict,
     space,
     negotiated,
+    notes,
     viewerId: userId,
     generatedAt: new Date(),
   }) as unknown as ReactElement<DocumentProps>;

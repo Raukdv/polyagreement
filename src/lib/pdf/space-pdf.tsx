@@ -4,8 +4,8 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { diffWords } from "@/lib/diff";
 import { linksOf, otherEnd, relationFrom } from "@/lib/links";
+import { parseNoteBody } from "@/lib/note-body";
 import {
-  AGREEMENT_CATEGORIES,
   LINK_RELATIONS,
   agreementParties,
   agreementStatus,
@@ -15,7 +15,9 @@ import {
   type AgreementCategory,
   type AgreementStatus,
   type NegotiationLogEntry,
+  type NoteColor,
   type SpaceDetail,
+  type SpaceNote,
   type SpaceValueTag,
   type Stance,
 } from "@/lib/types";
@@ -109,8 +111,20 @@ export type SpacePdfProps = {
   dict: Dictionary;
   space: SpaceDetail;
   negotiated: NegotiationLogEntry[];
+  /** Space notes the viewer can read. */
+  notes: SpaceNote[];
   viewerId: string;
   generatedAt: Date;
+};
+
+/** Notes' colours in the PDF palette ("pink" is the soft red, as on screen). */
+const NOTE_HUE: Record<NoteColor, keyof typeof RB> = {
+  yellow: "yellow",
+  pink: "red",
+  blue: "blue",
+  green: "green",
+  violet: "violet",
+  orange: "orange",
 };
 
 function fill(template: string, values: Record<string, string | number>): string {
@@ -154,7 +168,7 @@ function DiffText({ before, after, side }: { before: string; after: string; side
   );
 }
 
-export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt }: SpacePdfProps) {
+export function SpacePdf({ lang, dict, space, negotiated, notes, viewerId, generatedAt }: SpacePdfProps) {
   const t = dict.pdf;
   const bondText = (types: string[], label: string | null) =>
     [label, ...types.map((key) => dict.bonds.labels[key as keyof typeof dict.bonds.labels] ?? key)]
@@ -180,6 +194,8 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
     id ? displayName(space.members.find((m) => m.user_id === id)?.profile) : "—";
   const viewer = nameOf(viewerId);
   const byCategory = (category: AgreementCategory) => space.agreements.filter((a) => a.category === category);
+  // Only what the space uses (the data layer already leaves the rest out).
+  const withNegotiated = space.categories.includes("negotiable");
   const statusCount = STATUSES.map((status) => ({
     status,
     count: space.agreements.filter((a) => agreementStatus(a) === status).length,
@@ -262,16 +278,18 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
 
         <View style={s.box}>
           <Text style={s.boxTitle}>{t.summary}</Text>
-          {AGREEMENT_CATEGORIES.map((category) => (
+          {space.categories.map((category) => (
             <View key={category} style={s.summaryRow}>
               <Text>{dict.agreements.categories[category].label}</Text>
               <Text style={{ color: MUTED }}>{byCategory(category).length}</Text>
             </View>
           ))}
-          <View style={s.summaryRow}>
-            <Text>{dict.negotiated.title}</Text>
-            <Text style={{ color: MUTED }}>{negotiated.length}</Text>
-          </View>
+          {withNegotiated ? (
+            <View style={s.summaryRow}>
+              <Text>{dict.negotiated.title}</Text>
+              <Text style={{ color: MUTED }}>{negotiated.length}</Text>
+            </View>
+          ) : null}
           {statusCount.some((row) => row.count > 0) ? (
             <View style={s.summaryDivider}>
               <Text style={s.subLabel}>{t.status}</Text>
@@ -285,12 +303,12 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
           ) : null}
         </View>
 
-        {AGREEMENT_CATEGORIES.map((category) => {
+        {space.categories.map((category, index) => {
           const hue = CATEGORY_HUE[category];
           const copy = dict.agreements.categories[category];
           const agreements = byCategory(category);
           return (
-            <View key={category} break={category === "base"}>
+            <View key={category} break={index === 0}>
               <View style={s.sectionHeader} minPresenceAhead={60}>
                 <View style={[s.sectionChip, { backgroundColor: RB[hue][300] }]} />
                 <Text style={s.sectionTitle}>
@@ -327,52 +345,111 @@ export function SpacePdf({ lang, dict, space, negotiated, viewerId, generatedAt 
           );
         })}
 
-        <View break>
-          <View style={s.sectionHeader}>
-            <View style={[s.sectionChip, { backgroundColor: RB.green[300] }]} />
-            <Text style={s.sectionTitle}>
-              {dict.negotiated.title} <Text style={{ color: MUTED, fontFamily: "Helvetica" }}>· {negotiated.length}</Text>
-            </Text>
-          </View>
-          <Text style={s.sectionHint}>{dict.negotiated.hint}</Text>
-          {negotiated.length === 0 ? (
-            <Text style={s.empty}>{dict.negotiated.empty}</Text>
-          ) : (
-            negotiated.map((entry) => (
-              <View key={entry.id} style={[s.card, { borderLeftColor: RB.green[300], backgroundColor: RB.green[50] }]} wrap={false}>
-                <Text style={s.cardTitle}>{entry.agreement_title}</Text>
-                <Text style={s.meta}>{shortDate.format(new Date(entry.created_at))}</Text>
-                <View style={s.compare}>
-                  {(["before", "after"] as const).map((side, index) => (
-                    <View key={side} style={[s.compareCol, { backgroundColor: "#ffffff", marginLeft: index ? 6 : 0 }]}>
-                      <Text style={s.compareLabel}>{side === "before" ? dict.negotiated.before : dict.negotiated.after}</Text>
-                      <Text style={{ fontFamily: "Helvetica-Bold" }}>
-                        <DiffText before={entry.old_title} after={entry.new_title} side={side} />
-                      </Text>
-                      {entry.old_description || entry.new_description ? (
-                        <Text style={{ marginTop: 3, fontSize: 9 }}>
-                          <DiffText before={entry.old_description ?? ""} after={entry.new_description ?? ""} side={side} />
+        {withNegotiated ? (
+          <View break>
+            <View style={s.sectionHeader}>
+              <View style={[s.sectionChip, { backgroundColor: RB.green[300] }]} />
+              <Text style={s.sectionTitle}>
+                {dict.negotiated.title} <Text style={{ color: MUTED, fontFamily: "Helvetica" }}>· {negotiated.length}</Text>
+              </Text>
+            </View>
+            <Text style={s.sectionHint}>{dict.negotiated.hint}</Text>
+            {negotiated.length === 0 ? (
+              <Text style={s.empty}>{dict.negotiated.empty}</Text>
+            ) : (
+              negotiated.map((entry) => (
+                <View key={entry.id} style={[s.card, { borderLeftColor: RB.green[300], backgroundColor: RB.green[50] }]} wrap={false}>
+                  <Text style={s.cardTitle}>{entry.agreement_title}</Text>
+                  <Text style={s.meta}>{shortDate.format(new Date(entry.created_at))}</Text>
+                  <View style={s.compare}>
+                    {(["before", "after"] as const).map((side, index) => (
+                      <View key={side} style={[s.compareCol, { backgroundColor: "#ffffff", marginLeft: index ? 6 : 0 }]}>
+                        <Text style={s.compareLabel}>{side === "before" ? dict.negotiated.before : dict.negotiated.after}</Text>
+                        <Text style={{ fontFamily: "Helvetica-Bold" }}>
+                          <DiffText before={entry.old_title} after={entry.new_title} side={side} />
                         </Text>
-                      ) : null}
-                      {entry.old_needs || entry.new_needs ? (
-                        <View style={{ marginTop: 4 }}>
-                          <Text style={s.needsLabel}>{dict.agreements.needsField}</Text>
-                          <Text style={{ fontSize: 9 }}>
-                            <DiffText before={entry.old_needs ?? ""} after={entry.new_needs ?? ""} side={side} />
+                        {entry.old_description || entry.new_description ? (
+                          <Text style={{ marginTop: 3, fontSize: 9 }}>
+                            <DiffText before={entry.old_description ?? ""} after={entry.new_description ?? ""} side={side} />
                           </Text>
-                        </View>
-                      ) : null}
-                    </View>
-                  ))}
+                        ) : null}
+                        {entry.old_needs || entry.new_needs ? (
+                          <View style={{ marginTop: 4 }}>
+                            <Text style={s.needsLabel}>{dict.agreements.needsField}</Text>
+                            <Text style={{ fontSize: 9 }}>
+                              <DiffText before={entry.old_needs ?? ""} after={entry.new_needs ?? ""} side={side} />
+                            </Text>
+                          </View>
+                        ) : null}
+                      </View>
+                    ))}
+                  </View>
+                  <Text style={s.meta}>
+                    {dict.negotiated.proposedBy}: {nameOf(entry.proposer_id)} · {dict.negotiated.acceptedBy}:{" "}
+                    {entry.accepted_by.map((id) => nameOf(id)).join(", ")}
+                  </Text>
                 </View>
-                <Text style={s.meta}>
-                  {dict.negotiated.proposedBy}: {nameOf(entry.proposer_id)} · {dict.negotiated.acceptedBy}:{" "}
-                  {entry.accepted_by.map((id) => nameOf(id)).join(", ")}
-                </Text>
-              </View>
-            ))
-          )}
-        </View>
+              ))
+            )}
+          </View>
+        ) : null}
+
+        {notes.length > 0 ? (
+          <View break>
+            <View style={s.sectionHeader}>
+              <View style={[s.sectionChip, { backgroundColor: RB.yellow[300] }]} />
+              <Text style={s.sectionTitle}>{fill(t.notes, { count: notes.length })}</Text>
+            </View>
+            <Text style={s.sectionHint}>{dict.spaceNotes.hint}</Text>
+            {notes.map((note) => {
+              const hue = NOTE_HUE[note.color];
+              const names = note.participantIds.map((id) => nameOf(id));
+              const audience =
+                note.visibility === "space"
+                  ? names.length > 0
+                    ? fill(dict.spaceNotes.withPeople, { names: names.join(", ") })
+                    : dict.spaceNotes.forSpace
+                  : names.length > 0
+                    ? fill(dict.spaceNotes.onlyPeople, { names: [nameOf(note.authorId), ...names].join(", ") })
+                    : dict.spaceNotes.onlyAuthor;
+              const linked = note.agreementIds.flatMap((id) => (titleOf.has(id) ? [titleOf.get(id)!] : []));
+              return (
+                <View key={note.id} style={[s.card, { borderLeftColor: RB[hue][300], backgroundColor: RB[hue][50] }]}>
+                  {note.pinned ? <Text style={s.subLabel}>{t.pinnedNote}</Text> : null}
+                  {parseNoteBody(note.body).map((line, index) =>
+                    line.kind === "item" ? (
+                      <Text key={index} style={{ fontSize: 9.5, marginTop: 1 }}>
+                        {line.checked ? "[x]" : "[ ]"} {line.text}
+                      </Text>
+                    ) : line.text.trim() ? (
+                      <Text key={index} style={{ fontSize: 9.5, marginTop: 1 }}>
+                        {line.text}
+                      </Text>
+                    ) : null,
+                  )}
+                  {linked.length > 0 ? (
+                    <Text style={s.meta}>
+                      {dict.spaceNotes.linkedAgreements}: {linked.join(" · ")}
+                    </Text>
+                  ) : null}
+                  <Text style={s.meta}>
+                    {nameOf(note.authorId)} · {shortDate.format(new Date(note.createdAt))} · {audience}
+                  </Text>
+                  {note.replies.length > 0 ? (
+                    <View style={s.notes}>
+                      {note.replies.map((reply) => (
+                        <Text key={reply.id} style={s.note}>
+                          <Text style={s.noteAuthor}>{nameOf(reply.authorId)}: </Text>
+                          {reply.body}
+                        </Text>
+                      ))}
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+          </View>
+        ) : null}
 
       </Page>
     </Document>

@@ -106,6 +106,25 @@ export function searchItems(items: SearchItem[], filters: SearchFilters): Search
     .filter((hit) => hit !== null);
 }
 
+/** One space note as the search sees it: its text on one line and its people ("m:<userId>"). */
+export type NoteSearchItem = { id: string; text: string; people: string[] };
+
+export type NoteHit = { item: NoteSearchItem; text: string };
+
+/**
+ * Notes that match the words and the person filter. Notes have no status or
+ * value, so those filters leave them out.
+ */
+export function searchNotes(notes: NoteSearchItem[], filters: SearchFilters): NoteHit[] {
+  const { query, person, status, value } = filters;
+  if (status || value || (!query && !person)) return [];
+  return notes.flatMap((item) => {
+    if (person && !item.people.includes(person)) return [];
+    if (!query) return [{ item, text: item.text.slice(0, 140) }];
+    return fold(item.text).includes(query) ? [{ item, text: snippet(item.text, query, 60) }] : [];
+  });
+}
+
 /** What the search needs from one agreement: only what the viewer can already read (RLS). */
 export function toSearchItem(agreement: Agreement, userId: string): SearchItem {
   const status = agreementStatus(agreement);

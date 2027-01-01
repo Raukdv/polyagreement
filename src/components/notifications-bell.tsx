@@ -20,6 +20,7 @@ import {
   MessageSquare,
   MessageSquareX,
   OctagonPause,
+  StickyNote,
   Pencil,
   Scale,
   Tags,
@@ -76,9 +77,12 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   round_started: { icon: ClipboardList, tone: "bg-rb-teal-100 text-rb-teal-800" },
   round_closed: { icon: ClipboardCheck, tone: "bg-rb-green-100 text-rb-green-800" },
   safe_word_added: { icon: OctagonPause, tone: "bg-rb-teal-100 text-rb-teal-800" },
+  note_shared: { icon: StickyNote, tone: "bg-rb-yellow-100 text-rb-yellow-800" },
 };
 
 type Copy = Dictionary["notifications"];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Notices whose text already names the space (no "space ·" prefix underneath). */
 const SPACE_IN_TEXT = new Set<NotificationType>([
@@ -90,12 +94,15 @@ const SPACE_IN_TEXT = new Set<NotificationType>([
   "round_started",
   "round_closed",
   "safe_word_added",
+  "note_shared",
 ]);
 
 function hrefFor(lang: Locale, n: AppNotification): string {
   const space = `/${lang}/spaces/${n.spaceId}`;
   if (n.type === "round_started" || n.type === "round_closed") return `${space}/round`;
   if (n.type === "safe_word_added") return `${space}/safe-words`;
+  // The note id comes in `detail`.
+  if (n.type === "note_shared") return `${space}/notes${n.detail && UUID.test(n.detail) ? `#note-${n.detail}` : ""}`;
   if (!n.agreementId || !n.agreementCategory) return space;
   return agreementHref(space, n.agreementCategory, n.agreementId);
 }

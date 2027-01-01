@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/dal";
-import type { ActionState } from "@/lib/types";
+import { spaceCategories, type ActionState } from "@/lib/types";
 import { dictFor, fail, ok, str } from "./shared";
 import { insertTemplateAgreements, readTemplateChoice } from "./template-rows";
 
@@ -18,7 +18,10 @@ export async function applyTemplate(_prev: ActionState, formData: FormData): Pro
   if (choice === null || choice.keys.length === 0) return fail(dict.templates.noneChecked);
 
   const { supabase, userId } = await requireUser(lang);
-  const added = await insertTemplateAgreements(supabase, userId, spaceId.data, lang, choice);
+  // Only the categories the space uses (RLS: members only).
+  const { data: space } = await supabase.from("spaces").select("categories").eq("id", spaceId.data).maybeSingle();
+  if (!space) return fail(dict.errors.generic);
+  const added = await insertTemplateAgreements(supabase, userId, spaceId.data, lang, choice, spaceCategories(space.categories));
   if (added === null) return fail(dict.errors.generic);
   if (added === 0) return fail(dict.templates.noneChecked);
 

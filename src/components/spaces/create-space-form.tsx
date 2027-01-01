@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, BookOpen, Briefcase, Check, Heart, Shapes } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useEffect, useId, useRef, useState } from "react";
+import { ModulesField, type SpaceModules } from "@/components/spaces/modules-field";
 import { RelationshipTypesField } from "@/components/spaces/relationship-types-field";
 import { TemplatePicker } from "@/components/templates/template-picker";
 import { SubmitButton } from "@/components/submit-button";
@@ -16,7 +17,14 @@ import { useActionToast } from "@/hooks/use-action-toast";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { createSpace, updateSpace } from "@/lib/actions/spaces";
-import { SPACE_KINDS, initialActionState, type RelationshipType, type SpaceKind } from "@/lib/types";
+import {
+  AGREEMENT_CATEGORIES,
+  SPACE_KINDS,
+  initialActionState,
+  type AgreementCategory,
+  type RelationshipType,
+  type SpaceKind,
+} from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type SpaceValues = {
@@ -25,9 +33,22 @@ type SpaceValues = {
   kind: SpaceKind;
   relationship_types: RelationshipType[];
   custom_relationship_types: string[];
+  categories: AgreementCategory[];
+  safeWordsEnabled: boolean;
+  /** What the space keeps in what is off. */
+  hiddenCounts: Partial<Record<AgreementCategory, number>>;
+  hiddenSafeWords: number;
 };
 
-function SpaceFields({ copy, defaults }: { copy: Dictionary["spaces"]; defaults?: SpaceValues }) {
+function SpaceFields({
+  copy,
+  categoryCopy,
+  defaults,
+}: {
+  copy: Dictionary["spaces"];
+  categoryCopy: Dictionary["agreements"]["categories"];
+  defaults: SpaceValues;
+}) {
   const nameId = useId();
   const descriptionId = useId();
   const [kind, setKind] = useState<SpaceKind>(defaults?.kind ?? SPACE_KINDS[0]);
@@ -93,6 +114,13 @@ function SpaceFields({ copy, defaults }: { copy: Dictionary["spaces"]; defaults?
           placeholder={copy.descriptionPlaceholder}
         />
       </div>
+
+      <ModulesField
+        copy={copy.modules}
+        categoryCopy={categoryCopy}
+        defaults={{ categories: defaults.categories, safeWords: defaults.safeWordsEnabled }}
+        hidden={{ counts: defaults.hiddenCounts, safeWords: defaults.hiddenSafeWords }}
+      />
     </>
   );
 }
@@ -102,8 +130,8 @@ const KIND_ICON = { relationship: Heart, professional: Briefcase, other: Shapes 
 const KIND_GUIDE = { relationship: "enm", professional: "professional", other: "agreements" } as const;
 
 /**
- * New space in four steps (name and type → tags → description → optional
- * template). Every step lives in the same form, so the last one sends
+ * New space in five steps (name and type → tags → categories → description →
+ * optional template). Every step lives in the same form, so the last one sends
  * everything; steps that are out of view are only hidden.
  */
 export function NewSpaceWizard({
@@ -132,6 +160,7 @@ export function NewSpaceWizard({
   const [nameError, setNameError] = useState(false);
   const [kind, setKind] = useState<SpaceKind>(SPACE_KINDS[0]);
   const [tags, setTags] = useState<{ types: RelationshipType[]; custom: string[] }>({ types: [], custom: [] });
+  const [modules, setModules] = useState<SpaceModules>({ categories: [...AGREEMENT_CATEGORIES], safeWords: true });
   const nameId = useId();
   const nameErrorId = useId();
   const descriptionId = useId();
@@ -158,6 +187,15 @@ export function NewSpaceWizard({
     setStep((s) => Math.min(s + 1, last));
   };
   const tagLabels = [...tags.types.map((key) => copy.relationshipTypes.labels[key]), ...tags.custom];
+  // Templates only offer agreements of the categories in use.
+  const shownTemplates = templates
+    .map((tpl) => ({ ...tpl, items: tpl.items.filter((item) => modules.categories.includes(item.category)) }))
+    .filter((tpl) => tpl.items.length > 0);
+  const suggested = suggestTemplates(kind, tags.types).filter((id) => shownTemplates.some((tpl) => tpl.id === id));
+  const moduleLabels = [
+    ...modules.categories.map((c) => templateCopy.categories[c].label),
+    ...(modules.safeWords ? [copy.modules.safeWords] : []),
+  ];
 
   return (
     <form
@@ -173,7 +211,7 @@ export function NewSpaceWizard({
     >
       <input type="hidden" name="lang" value={lang} />
 
-      <ol data-tour="wizardProgress" className="grid grid-cols-4 gap-2" aria-label={t.progress}>
+      <ol data-tour="wizardProgress" className="grid grid-cols-5 gap-2" aria-label={t.progress}>
         {t.steps.map((label, index) => {
           const done = index < step;
           const current = index === step;
@@ -279,8 +317,21 @@ export function NewSpaceWizard({
         <RelationshipTypesField kind={kind} copy={copy.relationshipTypes} onChange={setTags} />
       </div>
 
-      {/* Step 3: description and summary */}
-      <div hidden={step !== 2} className="flex flex-col gap-5">
+      {/* Step 3: categories */}
+      <div hidden={step !== 2}>
+        <ModulesField
+          copy={copy.modules}
+          categoryCopy={templateCopy.categories}
+          onChange={(value) => {
+            setModules(value);
+            // The template picker starts over with the new categories.
+            setTemplateCount(0);
+          }}
+        />
+      </div>
+
+      {/* Step 4: description and summary */}
+      <div hidden={step !== 3} className="flex flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={descriptionId}>
             {copy.description} <span className="font-normal text-muted-foreground">({common.optional})</span>
@@ -311,15 +362,24 @@ export function NewSpaceWizard({
               ))
             )}
           </dd>
+          <dt className="text-muted-foreground">{t.modules}</dt>
+          <dd className="flex flex-wrap gap-1">
+            {moduleLabels.map((label) => (
+              <span key={label} className="rounded-full border bg-card px-2 py-0.5 text-xs">
+                {label}
+              </span>
+            ))}
+          </dd>
         </dl>
       </div>
 
-      {/* Step 4: template (optional) */}
-      <div hidden={step !== 3}>
+      {/* Step 5: template (optional) */}
+      <div hidden={step !== 4}>
         <TemplatePicker
-          templates={templates}
+          key={modules.categories.join()}
+          templates={shownTemplates}
           groups={templateGroups}
-          suggested={suggestTemplates(kind, tags.types)}
+          suggested={suggested}
           noneHint={tt.noneHint}
           onCountChange={setTemplateCount}
           copy={templateCopy}
@@ -361,6 +421,7 @@ export function EditSpaceForm({
   spaceId,
   defaults,
   copy,
+  categoryCopy,
   common,
   onDone,
 }: {
@@ -368,6 +429,7 @@ export function EditSpaceForm({
   spaceId: string;
   defaults: SpaceValues;
   copy: Dictionary["spaces"];
+  categoryCopy: Dictionary["agreements"]["categories"];
   common: Dictionary["common"];
   onDone: () => void;
 }) {
@@ -378,7 +440,7 @@ export function EditSpaceForm({
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="lang" value={lang} />
       <input type="hidden" name="spaceId" value={spaceId} />
-      <SpaceFields copy={copy} defaults={defaults} />
+      <SpaceFields copy={copy} categoryCopy={categoryCopy} defaults={defaults} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onDone}>
           {common.cancel}

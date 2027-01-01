@@ -73,6 +73,7 @@ async function addSafeWordLinks(formData: FormData): Promise<ActionState> {
     .insert(parsed.data.safeWordIds.map((id) => ({ agreement_id: parsed.data.agreementId, safe_word_id: id })));
   if (error) {
     if (error.code === "23505") return fail(dict.safeWords.alreadyLinked);
+    if (error.message === "safe_words_off") return fail(dict.errors.moduleOff);
     if (error.code === "42501") return fail(dict.errors.notAllowed);
     if (error.code === "P0002" || error.code === "23503") return fail(dict.errors.notFound);
     if (error.code === "22023" || error.code === "23514") return fail(dict.errors.invalid);

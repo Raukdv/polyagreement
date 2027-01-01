@@ -39,6 +39,13 @@ async function TemplatesView({
   if (!userId) notFound();
 
   const t = dict.templates;
+  // Only agreements of the categories the space uses; templates left empty go away.
+  const templates = templateViews(lang)
+    .map((tpl) => ({ ...tpl, items: tpl.items.filter((item) => space.categories.includes(item.category)) }))
+    .filter((tpl) => tpl.items.length > 0);
+  const suggested = suggestTemplates(space.kind, space.relationship_types).filter((id) =>
+    templates.some((tpl) => tpl.id === id),
+  );
 
   return (
     <>
@@ -63,9 +70,9 @@ async function TemplatesView({
       <ApplyTemplateForm
         lang={lang}
         spaceId={space.id}
-        templates={templateViews(lang)}
+        templates={templates}
         groups={templateGroupLabels(lang)}
-        suggested={suggestTemplates(space.kind, space.relationship_types)}
+        suggested={suggested}
         existingTitles={space.agreements.map((a) => a.title)}
         copy={{ templates: t, categories: dict.agreements.categories }}
       />

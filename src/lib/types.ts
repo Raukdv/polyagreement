@@ -291,7 +291,12 @@ export type SpaceSummary = {
   kind: SpaceKind;
   relationship_types: RelationshipType[];
   custom_relationship_types: string[];
+  /** Categories the space uses (at least one); the rest are hidden, not deleted. */
+  categories: AgreementCategory[];
+  /** Whether the space uses safe words (needs a category other than principles). */
+  safeWordsEnabled: boolean;
   membersCount: number;
+  /** Agreements of the categories in use. */
   agreementsCount: number;
 };
 
@@ -569,13 +574,59 @@ export type AgreementHistoryEvent = {
 
 export type SpaceDetail = Omit<SpaceSummary, "membersCount" | "agreementsCount"> & {
   members: SpaceMember[];
+  /** Only the categories in use; see `hiddenCounts` for the rest. */
   agreements: Agreement[];
+  /** Agreements kept in categories the space turned off, by category. */
+  hiddenCounts: Partial<Record<AgreementCategory, number>>;
+  /** Safe words kept while the space has them turned off. */
+  hiddenSafeWords: number;
   /** Custom value tags of the space. */
   valueTags: SpaceValueTag[];
   bonds: MemberBond[];
   externals: ExternalPerson[];
   links: AgreementLink[];
   safeWords: SafeWord[];
+};
+
+/** Categories with safe words: every one but principles. */
+export const SAFE_WORD_CATEGORIES: readonly AgreementCategory[] = ["negotiable", "non_negotiable", "boundary"];
+
+/** Whether a set of categories can use safe words. */
+export function allowsSafeWords(categories: readonly AgreementCategory[]): boolean {
+  return categories.some((c) => SAFE_WORD_CATEGORIES.includes(c));
+}
+
+/** Categories as stored (any order, maybe unknown), cleaned and in display order; all when empty. */
+export function spaceCategories(value: readonly string[] | null | undefined): AgreementCategory[] {
+  const set = new Set(value ?? []);
+  const list = AGREEMENT_CATEGORIES.filter((c) => set.has(c));
+  return list.length > 0 ? list : [...AGREEMENT_CATEGORIES];
+}
+
+/** Pastel colours of space notes. */
+export const NOTE_COLORS = ["yellow", "pink", "blue", "green", "violet", "orange"] as const;
+export type NoteColor = (typeof NOTE_COLORS)[number];
+export const SPACE_NOTE_MAX = 4000;
+export const SPACE_NOTE_REPLY_MAX = 1000;
+export const SPACE_NOTE_LINKS_MAX = 20;
+
+export type SpaceNoteReply = { id: string; authorId: string; body: string; createdAt: string };
+
+/** A space note the viewer can read (RLS). */
+export type SpaceNote = {
+  id: string;
+  authorId: string;
+  body: string;
+  visibility: AgreementVisibility;
+  color: NoteColor;
+  pinned: boolean;
+  createdAt: string;
+  editedAt: string | null;
+  /** People the author added (not the author). */
+  participantIds: string[];
+  /** Linked agreements (any; show only the ones the viewer can see). */
+  agreementIds: string[];
+  replies: SpaceNoteReply[];
 };
 
 /** Result returned by every Server Action used with useActionState. */
@@ -612,6 +663,7 @@ export const TOUR_IDS = [
   "profile",
   "round",
   "safeWords",
+  "notes",
 ] as const;
 export type TourId = (typeof TOUR_IDS)[number];
 
@@ -715,6 +767,7 @@ export const NOTIFICATION_TYPES = [
   "round_started",
   "round_closed",
   "safe_word_added",
+  "note_shared",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

@@ -1,7 +1,18 @@
-import { ClipboardList, Compass, History, LayoutTemplate, Network, Sparkles, Waypoints, type LucideIcon } from "lucide-react";
+import {
+  ClipboardList,
+  Compass,
+  History,
+  LayoutTemplate,
+  Network,
+  Sparkles,
+  StickyNote,
+  Waypoints,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
+import type { AgreementCategory } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Tool = {
@@ -16,25 +27,32 @@ type Tool = {
   /** Full row with its description shown (the check-in), and an optional status chip. */
   wide?: boolean;
   status?: { label: string; tone: string };
+  /** Shown only while the space uses this category. */
+  needs?: AgreementCategory;
 };
 
 /**
  * Compact links to the space tools: the check-in as a full row on top, then
- * negotiated, values, map, links, AI review and templates. Each one's description is the tooltip and is read
- * by screen readers; the tour explains them on first visit.
+ * negotiated, notes, values, map, links, AI review and templates. Each one's description is the tooltip and is read
+ * by screen readers; the tour explains them on first visit. Negotiated needs
+ * Negotiables and values needs Principles: without them they don't show.
  */
 export function SpaceTools({
   lang,
   spaceId,
   negotiatedCount,
+  notesCount,
   linksCount,
+  categories,
   round,
   dict,
 }: {
   lang: Locale;
   spaceId: string;
   negotiatedCount: number;
+  notesCount: number;
   linksCount: number;
+  categories: AgreementCategory[];
   /** Open check-in: how many agreements the viewer still has to answer. */
   round: { left: number } | null;
   dict: Dictionary;
@@ -65,6 +83,16 @@ export function SpaceTools({
       title: dict.negotiated.title,
       hint: dict.negotiated.hint,
       count: negotiatedCount,
+      needs: "negotiable",
+    },
+    {
+      path: "notes",
+      icon: StickyNote,
+      chip: "bg-rb-yellow-100 text-rb-yellow-800",
+      hover: "hover:border-rb-yellow-300",
+      title: dict.spaceNotes.title,
+      hint: dict.spaceNotes.cardHint,
+      count: notesCount,
     },
     {
       path: "values",
@@ -73,6 +101,7 @@ export function SpaceTools({
       hover: "hover:border-rb-teal-300",
       title: dict.values.title,
       hint: dict.values.cardHint,
+      needs: "base",
     },
     {
       path: "map",
@@ -111,7 +140,7 @@ export function SpaceTools({
 
   return (
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {tools.map((tool) => {
+      {tools.filter((tool) => !tool.needs || categories.includes(tool.needs)).map((tool) => {
         const Icon = tool.icon;
         return (
           <li key={tool.path} className={cn("flex", tool.wide && "col-span-2 sm:col-span-3")}>

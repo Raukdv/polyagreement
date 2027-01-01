@@ -89,6 +89,7 @@ export async function createAgreement(_prev: ActionState, formData: FormData): P
     .select("id")
     .single();
 
+  if (error?.message === "category_off") return fail(dict.errors.moduleOff);
   if (error || !agreement) return fail(dict.errors.generic);
 
   // Base agreements apply to everyone; the author is always involved.

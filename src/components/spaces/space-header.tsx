@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { deleteSpace } from "@/lib/actions/spaces";
 import { RAINBOW, hueFor } from "@/lib/rainbow";
-import type { RelationshipType, SpaceKind } from "@/lib/types";
+import type { AgreementCategory, RelationshipType, SpaceKind } from "@/lib/types";
 import { RelationshipTypeTags } from "@/components/spaces/relationship-type-tags";
 import { cn } from "@/lib/utils";
 
@@ -23,10 +23,15 @@ type Props = {
     kind: SpaceKind;
     relationship_types: RelationshipType[];
     custom_relationship_types: string[];
+    categories: AgreementCategory[];
+    safeWordsEnabled: boolean;
+    hiddenCounts: Partial<Record<AgreementCategory, number>>;
+    hiddenSafeWords: number;
   };
   isOwner: boolean;
   copy: {
     spaces: Dictionary["spaces"];
+    categories: Dictionary["agreements"]["categories"];
     common: Dictionary["common"];
     pdf: Dictionary["pdf"];
   };
@@ -47,6 +52,7 @@ export function SpaceHeader({ lang, space, isOwner, copy }: Props) {
           spaceId={space.id}
           defaults={space}
           copy={copy.spaces}
+          categoryCopy={copy.categories}
           common={copy.common}
           onDone={() => setEditing(false)}
         />

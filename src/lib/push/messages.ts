@@ -41,6 +41,7 @@ export function pushUrl(message: PushMessage): string {
   const space = `/${message.lang}/spaces/${message.space}`;
   if (message.type === "round_started" || message.type === "round_closed") return `${space}/round`;
   if (message.type === "safe_word_added") return `${space}/safe-words`;
+  if (message.type === "note_shared") return `${space}/notes`;
   if (message.agreement && message.category) return agreementHref(space, message.category, message.agreement);
   return space;
 }

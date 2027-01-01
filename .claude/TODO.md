@@ -32,14 +32,14 @@
 
 ## Pedidos nuevos (2027-01-01)
 
-- [x] (hecho 2027-01-01, migración aplicada y verificada; pendiente de commit, push y prueba) **Categorías modulares por espacio** (pedido del usuario 2027-01-01). No todos los espacios necesitan las 4 categorías ni las palabras de seguridad (p. ej. solo Negociables y No negociables, o solo Límites). Decidido con el usuario:
+- [x] (probado por el usuario 2027-01-01; migración aplicada y verificada) **Categorías modulares por espacio** (pedido del usuario 2027-01-01). No todos los espacios necesitan las 4 categorías ni las palabras de seguridad (p. ej. solo Negociables y No negociables, o solo Límites). Decidido con el usuario:
   - Se eligen al **crear el espacio**: paso nuevo del asistente con atajos («Todo», «Negociables y no negociables», «Solo límites»…) que marcan casillas ajustables; por defecto todo activado.
   - Se cambian después en el **panel de edición del espacio**; **solo quien lo creó** (owner), igual que editar nombre o tipo.
   - **Desactivar oculta y conserva**: los acuerdos, notas, historial y enlaces quedan guardados y vuelven al reactivar. Nada se borra.
   - **Las herramientas no se activan por separado; se adaptan**: sin Principios no hay Valores (ni etiquetas ni postura); sin Negociables no hay Negociados ni propuestas; Repaso, Revisión con IA, Relaciones, Mapa de acuerdos, Plantillas, PDF, búsqueda, «Pendiente para ti» y contadores solo cuentan lo activo.
   - Criterios propios (a confirmar al implementar): al menos una categoría activa; palabras de seguridad solo si hay Negociables, No negociables o Límites activos; los espacios existentes quedan con todo activado; la base de datos impide crear acuerdos en una categoría desactivada (y palabras de seguridad si están apagadas); una categoría desactivada muestra un aviso (con enlace al panel para el owner) si se llega por un enlace o aviso viejo; enlaces hacia acuerdos ocultos no se muestran; tutoriales y guía lo mencionan.
 
-- [x] (hecho 2027-01-01, migración aplicada y verificada; pendiente de commit, push y prueba) **Notas del espacio** (pedido del usuario 2027-01-01): nueva herramienta «Notas», interactiva y amigable. Decidido con el usuario:
+- [x] (probado por el usuario 2027-01-01; migración aplicada y verificada) **Notas del espacio** (pedido del usuario 2027-01-01): nueva herramienta «Notas», interactiva y amigable. Decidido con el usuario:
   - Cada nota tiene **solo un texto**. Visibilidad igual que los acuerdos: todo el espacio o solo las personas involucradas (quien la escribe elige a quién suma).
   - **Quien la escribió la edita y la borra**; quien creó el espacio puede borrar las visibles para todo el espacio.
   - **Aviso solo a quien agregan**: «X te agregó a una nota» (al crearla o al sumar a alguien después). Las notas para todo el espacio no avisan.

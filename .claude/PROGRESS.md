@@ -4,6 +4,7 @@ Entradas más recientes arriba.
 
 ## 2027-01-01 — Notas del espacio
 
+- Commits `186e753` (feat) y `3469cb9` (docs); push del usuario, Vercel `success`. **Probado por el usuario en producción: todo funciona.**
 - **Pedido del usuario:** herramienta «Notas», interactiva y amigable, con la misma visibilidad que los acuerdos y aviso a quien agregan.
 - **Base de datos** (`supabase/migrations/20270127000000_space_notes.sql`, aplicada en producción el 2027-01-01 y verificada):
   - Tablas `space_notes` (texto de hasta 4000 caracteres, visibilidad `space`/`involved`, 6 colores, `pinned`, `edited_at`), `space_note_participants`, `space_note_replies` (hasta 1000 caracteres) y `space_note_agreements`. Todas con RLS y permisos por columna.
@@ -38,6 +39,7 @@ Entradas más recientes arriba.
 
 ## 2027-01-01 — Categorías modulares por espacio
 
+- Commits `186e753` (feat) y `3469cb9` (docs); push del usuario, Vercel `success`. **Probado por el usuario en producción: todo funciona.**
 - **Pedido del usuario:** no todos los espacios necesitan las 4 categorías ni las palabras de seguridad. Cada espacio elige qué usa; lo apagado se oculta y se conserva.
 - **Base de datos** (`supabase/migrations/20270126000000_space_modules.sql`, aplicada en producción el 2027-01-01 y verificada; los 2 espacios existentes quedaron con todo activado):
   - `spaces.categories text[]` (1 a 4 categorías, sin repetir; `valid_space_categories`) y `spaces.safe_words_enabled` (solo con Negociables, No negociables o Límites activos).
